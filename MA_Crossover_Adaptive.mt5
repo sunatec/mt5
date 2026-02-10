@@ -1,0 +1,76 @@
+//+------------------------------------------------------------------+
+//|                                     MA_Crossover_Adaptive_V1.70  |
+//|                                                           Fitian |
+//|                                             https://www.mql5.com |
+//+------------------------------------------------------------------+
+#property copyright "Fitian"
+#property link      "https://www.mql5.com"
+#property version   "1.70"
+#property strict
+
+#include <Trade/Trade.mqh>
+
+// --- 枚举定义 ---
+enum ENUM_LOT_MODE { LOT_FIXED = 0, LOT_BALANCE = 1 };
+enum ENUM_MARKET_STATE { STATE_SMALL = 0, STATE_LARGE = 1 };
+
+// --- 输入参数 ---
+input group "==== 0. 权限管理 (有效期) ===="
+input datetime InpExpiryDate        = D'2026.04.10 00:00'; // 脚本失效日期 (格式:年.月.日)
+
+input group "==== 1. 资金管理 ===="
+input ENUM_LOT_MODE InpRiskMode     = LOT_BALANCE; // 开仓模式: 0-固定, 1-余额比例
+input double InpLots                = 0.01;        // 固定手数 (模式0生效)
+input double InpBalanceStep         = 100.0;       // 余额步长 (每100余额开0.01)
+input int    InpMagicNum            = 888168;      // 策略魔术编码
+
+// ... (中间的 2, 3, 4 组参数保持不变) ...
+
+input group "==== 5. 保护开关与策略 ===="
+input bool   InpUseTFSwitch         = true;        // 连损切换周期开关
+input bool   InpUseHFTGuard         = true;        // 频繁交易震荡保护开关
+input int    InpCheckMinutes        = 30;          
+input int    InpTradeCount          = 3;           
+
+// --- 全局变量 ---
+CTrade trade;
+int    handleShortMA = INVALID_HANDLE, handleLongMA = INVALID_HANDLE;
+datetime lastBarTime = 0;
+bool   isSuspended = false;       
+double upperLine = 0, lowerLine = 0; 
+ENUM_MARKET_STATE currentState = STATE_SMALL;
+int    g_smallCount = 0, g_largeCount = 0; 
+
+//+------------------------------------------------------------------+
+//| 初始化                                                            |
+//+------------------------------------------------------------------+
+int OnInit() {
+   // --- 权限校验: 检查是否过期 ---
+   if(TimeCurrent() >= InpExpiryDate) {
+      string msg = "此脚本已于 " + TimeToString(InpExpiryDate, TIME_DATE) + " 失效。请联系作者更新！";
+      Alert(msg);
+      Print(msg);
+      Comment(msg);
+      return(INIT_FAILED); // 强制卸载 EA
+   }
+
+   trade.SetExpertMagicNumber(InpMagicNum);
+   UpdateHandles();
+   return(INIT_SUCCEEDED);
+}
+
+// ... (UpdateHandles, OnTick, DetectMarketState 等后续逻辑与 V1.60 完全一致) ...
+
+//+------------------------------------------------------------------+
+//| 看板更新 (增加过期提醒显示)                                        |
+//+------------------------------------------------------------------+
+void UpdateDashboard() {
+   string text = "=== MA 自适应智能防护系统 (授权版) ===\n";
+   text += "授权有效期至: " + TimeToString(InpExpiryDate, TIME_DATE) + "\n";
+   text += "当前模式: " + (currentState == STATE_SMALL ? "【小波动环境】" : "【大波动环境】") + "\n";
+   text += "---------------------------------\n";
+   // ... (其余看板显示代码) ...
+   Comment(text);
+}
+
+// ... (其余辅助函数保持不变) ...
