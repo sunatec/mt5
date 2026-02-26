@@ -1,27 +1,48 @@
 //+------------------------------------------------------------------+
-//|                                     AutoClose_TotalProfit_v2.mq5 |
+//|                                     AutoClose_TotalProfit_v3.mq5 |
 //|                                Copyright 2024, MetaQuotes Ltd.   |
 //+------------------------------------------------------------------+
 #property copyright "Gemini AI"
-#property version   "2.10"
+#property version   "3.00"
 #property strict
 
-#include <Trade\Trade.mqh> // 引入交易库
+#include <Trade\Trade.mqh>
 
 //--- 输入参数 ---
 input double TargetProfit   = 50.0;  // 目标盈利金额 (USD)
-input bool   FilterBySymbol = false; // 止盈范围模式: false=所有品种总和, true=仅当前图表品种
-input bool   UseEquity      = false; // (保留功能) 是否使用净值
+input bool   OnlyMetals     = false; // 【新功能】仅监控黄金(XAU)和白银(XAG)
+input bool   FilterBySymbol = false; // 止盈范围: false=全账户, true=仅当前图表 (若开启贵金属模式，此项无效)
 
-CTrade trade; // 创建交易对象
+CTrade trade; 
+
+//+------------------------------------------------------------------+
+//| 辅助函数：判断是否为贵金属
+//+------------------------------------------------------------------+
+bool IsMetal(string symbol)
+{
+   // 将品种名转为大写，防止大小写差异 (例如 Gold vs GOLD)
+   string upperSym = symbol;
+   if(!StringToUpper(upperSym)) upperSym = symbol;
+   
+   // 检查是否包含 XAU, XAG, GOLD, SILVER 关键字
+   if(StringFind(upperSym, "XAU") != -1) return true;
+   if(StringFind(upperSym, "XAG") != -1) return true;
+   if(StringFind(upperSym, "GOLD") != -1) return true; 
+   if(StringFind(upperSym, "SILVER") != -1) return true;
+   
+   return false;
+}
 
 //+------------------------------------------------------------------+
 //| 初始化函数
 //+------------------------------------------------------------------+
 int OnInit()
 {
-   string modeStr = FilterBySymbol ? "仅当前品种 [" + _Symbol + "]" : "全账户所有品种";
-   Print("自动止盈 EA 已启动。");
+   string modeStr = "全账户所有品种";
+   if(OnlyMetals)     modeStr = "仅贵金属 (XAU/XAG)";
+   else if(FilterBySymbol) modeStr = "仅当前品种 [" + _Symbol + "]";
+   
+   Print("自动止盈 EA 已启动 (v3.0)。");
    Print("目标: ", TargetProfit, " USD | 模式: ", modeStr);
    
    trade.SetExpertMagicNumber(0); 
@@ -37,50 +58,62 @@ void OnDeinit(const int reason)
 }
 
 //+------------------------------------------------------------------+
-//| 核心逻辑：报价函数
+//| 核心逻辑
 //+------------------------------------------------------------------+
 void OnTick()
 {
-   // 1. 获取当前监控的浮动盈亏
+   // 1. 获取盈利
    double currentProfit = CalculateCurrentProfit();
    
-   // 如果当前没有任何相关的持仓，显示等待
-   if(PositionsTotal() == 0 || (currentProfit == 0.0 && FilterBySymbol && !HasCurrentSymbolPosition()))
+   // 2. 构建显示信息
+   string modeText = "全账户总盈亏";
+   string statusText = "平所有品种";
+   
+   if(OnlyMetals)
    {
-      Comment("当前无相关持仓，等待中...\n",
-              "模式: ", FilterBySymbol ? "仅当前品种" : "全账户");
+      modeText = "贵金属(XAU/XAG)总盈亏";
+      statusText = "只平 XAU/XAG";
+   }
+   else if(FilterBySymbol)
+   {
+      modeText = "当前品种 [" + _Symbol + "] 盈亏";
+      statusText = "只平当前品种";
+   }
+
+   // 如果没持仓，简单显示
+   if(PositionsTotal() == 0)
+   {
+      Comment("等待持仓中...\n模式: ", statusText);
       return;
    }
 
-   // 2. 在图表显示实时状态
-   string modeText = FilterBySymbol ? "当前品种 [" + _Symbol + "] 盈亏" : "全账户总盈亏";
-   
-   Comment("=== 自动止盈监控中 (v2.1) ===\n",
-           "模式: ", FilterBySymbol ? "只平当前品种" : "平所有品种", "\n",
+   // 3. 面板显示
+   Comment("=== 自动止盈监控中 (v3.0) ===\n",
+           "模式: ", statusText, "\n",
            modeText, ": ", DoubleToString(currentProfit, 2), " USD\n",
            "目标止盈金额: ", TargetProfit, " USD\n",
            "------------------");
 
-   // 3. 判断是否达标
+   // 4. 判断并执行
    if(currentProfit >= TargetProfit)
    {
-      Print("【触发止盈】当前盈利 (", currentProfit, ") >= 目标 (", TargetProfit, ")，正在执行平仓...");
-      CloseTargetPositions(); // 调用平仓函数
+      Print("【触发止盈】当前盈利 (", currentProfit, ") >= 目标 (", TargetProfit, ")，执行平仓...");
+      CloseTargetPositions();
    }
 }
 
 //+------------------------------------------------------------------+
-//| 功能：计算当前的浮动盈亏 (根据模式不同)
+//| 计算盈亏
 //+------------------------------------------------------------------+
 double CalculateCurrentProfit()
 {
-   // 模式A: 监控全账户 (直接读取账户总浮动盈亏)
-   if(!FilterBySymbol) 
+   // 模式A: 纯全账户监控 (且未开启贵金属过滤)
+   if(!OnlyMetals && !FilterBySymbol) 
    {
       return AccountInfoDouble(ACCOUNT_PROFIT);
    }
    
-   // 模式B: 仅监控当前品种 (需要遍历所有订单手动累加)
+   // 模式B & C: 需要遍历过滤 (贵金属模式 OR 单品种模式)
    double sumProfit = 0.0;
    
    for(int i = 0; i < PositionsTotal(); i++)
@@ -88,10 +121,22 @@ double CalculateCurrentProfit()
       ulong ticket = PositionGetTicket(i);
       if(ticket > 0)
       {
-         // 如果订单的品种 == 当前图表的品种
-         if(PositionGetString(POSITION_SYMBOL) == _Symbol)
+         string symbol = PositionGetString(POSITION_SYMBOL);
+         bool shouldCount = false;
+         
+         if(OnlyMetals)
          {
-            // 累加：浮动盈亏 + 库存费(隔夜息)
+            // 贵金属模式：只算 XAU/XAG
+            if(IsMetal(symbol)) shouldCount = true;
+         }
+         else if(FilterBySymbol)
+         {
+            // 单品种模式：只算当前图表品种
+            if(symbol == _Symbol) shouldCount = true;
+         }
+         
+         if(shouldCount)
+         {
             sumProfit += PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP); 
          }
       }
@@ -100,11 +145,10 @@ double CalculateCurrentProfit()
 }
 
 //+------------------------------------------------------------------+
-//| 功能：执行平仓 (根据模式不同)
+//| 执行平仓
 //+------------------------------------------------------------------+
 void CloseTargetPositions()
 {
-   // 从后往前遍历
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       ulong ticket = PositionGetTicket(i); 
@@ -112,36 +156,33 @@ void CloseTargetPositions()
       if(ticket > 0)
       {
          string symbol = PositionGetString(POSITION_SYMBOL); 
+         bool shouldClose = false;
          
-         // --- 关键判断逻辑 ---
-         // 如果开启了"FilterBySymbol"，且订单品种不等于当前品种，则跳过不平仓
-         if(FilterBySymbol && symbol != _Symbol)
+         // --- 判断逻辑 ---
+         if(OnlyMetals)
          {
-            continue; 
+            // 开启贵金属模式：非金属跳过，是金属则平仓
+            if(IsMetal(symbol)) shouldClose = true;
          }
-         // ------------------
-         
-         // 执行平仓
-         if(trade.PositionClose(ticket))
+         else if(FilterBySymbol)
          {
-            Print("成功平仓: ", symbol, " 单号: ", ticket);
+            // 开启单品种模式：非当前品种跳过
+            if(symbol == _Symbol) shouldClose = true;
          }
          else
          {
-            Print("平仓失败: ", symbol, " 错误: ", trade.ResultRetcode());
+            // 全账户模式：全部平仓
+            shouldClose = true;
+         }
+         
+         // --- 执行 ---
+         if(shouldClose)
+         {
+            if(trade.PositionClose(ticket))
+               Print("成功平仓: ", symbol, " 单号: ", ticket);
+            else
+               Print("平仓失败: ", symbol, " 错误: ", trade.ResultRetcode());
          }
       }
    }
-}
-
-//+------------------------------------------------------------------+
-//| 辅助：检查是否有当前品种的持仓 (用于显示优化)
-//+------------------------------------------------------------------+
-bool HasCurrentSymbolPosition()
-{
-   for(int i = 0; i < PositionsTotal(); i++)
-   {
-      if(PositionGetSymbol(i) == _Symbol) return true;
-   }
-   return false;
 }
