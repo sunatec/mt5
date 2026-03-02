@@ -35,6 +35,10 @@ input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT
 input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
 input bool     InpEnableBandReentry       = true;  // 启用布林带收回进场
+input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
+input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
+input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
+input int      InpTickReboundPoints        = 500;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
 
 input group "=== Indicator Settings ==="
 input int      InpBandsPeriod        = 20;     // 布林线周期
@@ -43,7 +47,7 @@ input int      InpBandsShift         = 0;      // 布林线位移
 input bool     InpUseClosedBarBands  = false;  // true=使用已收盘K线布林轨，false=使用当前K线（Tick级）
 input bool     InpRequireCandleColor = true;   // true=要求收回K线方向确认（买阳卖阴）
 input ENUM_TIMEFRAMES InpFractalTimeframe = PERIOD_M1; // 突破确认的分型周期
-input int      InpFractalLookback    = 20;     // 分型回看根数（用于找最近结构高低点）
+input int      InpFractalLookback    = 5;     // 分型回看根数（用于找最近结构高低点）
 input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
 
 input group "=== H1 Trend Filter ==="
@@ -66,6 +70,7 @@ input bool     InpDebugLog           = true;   // 是否打印调试日志
 input int      InpLogIntervalSec     = 10;     // 调试日志最小间隔秒数，<=0 表示不节流
 input bool     InpDiagReentryLog     = true;   // 是否打印布林收回信号摘要诊断
 input bool     InpDiagReentryDetailLog = false; // 是否打印布林收回详细诊断（字段较多）
+input bool     InpDiagTickReboundLog = true;   // 是否打印Tick反弹进场被拦截原因
 
 CTrade trade;                           // 交易执行对象
 int    hBands    = INVALID_HANDLE;      // 布林线句柄
@@ -86,6 +91,11 @@ datetime         signalTime          = 0;          // 进入等待状态时刻�
 int              failedSubmitCount   = 0;          // 当前等待信号下连续下单失败次数
 datetime         nextSubmitAllowedAt = 0;          // 下次允许重试下单的时间
 datetime         lastSignalBarTime   = 0;          // 最近一次处理过的已收盘信号K线时间
+datetime         lastTickBuyAttemptBarTime = 0;    // 当前K线反弹做多最近一次尝试下单K线时间
+datetime         lastTickSellAttemptBarTime = 0;   // 当前K线回落做空最近一次尝试下单K线时间
+datetime         lastTickBuyDiagBarTime = 0;       // 当前K线反弹做多最近一次打印诊断K线时间
+datetime         lastTickSellDiagBarTime = 0;      // 当前K线回落做空最近一次打印诊断K线时间
+int              lastKnownPositionCount = 0;       // 上一个tick记录的本EA持仓数（用于识别刚平仓）
 
 bool ShouldLog()
 {
@@ -692,6 +702,150 @@ bool ProcessStructureBreakout(const int currentGMT,
    return false;
 }
 
+bool ProcessTickReboundReentry(const int currentGMT,
+                               const double ask,
+                               const double bid,
+                               const double trendMA,
+                               const bool allowBuyTrend,
+                               const bool allowSellTrend)
+{
+   if(!InpEnableTickReboundReentry)
+      return false;
+
+   if(InpTickReboundPoints <= 0)
+      return false;
+
+   MqlRates liveBar;
+   if(!ReadBarByShift(0, liveBar))
+   {
+      LogInfo("Tick reentry skipped: CopyRates failed for live bar.");
+      return false;
+   }
+
+   double upperLive = 0.0;
+   double lowerLive = 0.0;
+   if(!ReadBandsByShift(0, upperLive, lowerLive))
+   {
+      LogInfo("Tick reentry skipped: CopyBuffer failed for live Bollinger Bands.");
+      return false;
+   }
+
+   double reboundDistance = InpTickReboundPoints * _Point;
+
+   bool buyPierce = (liveBar.low < lowerLive);
+   double buyBouncePoints = (ask - liveBar.low) / _Point;
+   bool buyBounce = ((ask - liveBar.low) >= reboundDistance);
+   bool buyAlreadyTried = (liveBar.time == lastTickBuyAttemptBarTime);
+   bool buyReady = (InpEnableTickReboundBuy &&
+                    buyPierce &&
+                    buyBounce &&
+                    allowBuyTrend &&
+                    !buyAlreadyTried);
+
+   bool sellPierce = (liveBar.high > upperLive);
+   double sellPullbackPoints = (liveBar.high - bid) / _Point;
+   bool sellPullback = ((liveBar.high - bid) >= reboundDistance);
+   bool sellAlreadyTried = (liveBar.time == lastTickSellAttemptBarTime);
+   bool sellReady = (InpEnableTickReboundSell &&
+                     sellPierce &&
+                     sellPullback &&
+                     allowSellTrend &&
+                     !sellAlreadyTried);
+
+   if(buyReady && sellReady)
+   {
+      LogInfo(StringFormat("Tick reentry skipped: BUY/SELL both matched (low=%s high=%s ask=%s bid=%s lower=%s upper=%s).",
+                           DoubleToString(liveBar.low, _Digits),
+                           DoubleToString(liveBar.high, _Digits),
+                           DoubleToString(ask, _Digits),
+                           DoubleToString(bid, _Digits),
+                           DoubleToString(lowerLive, _Digits),
+                           DoubleToString(upperLive, _Digits)));
+      return false;
+   }
+
+   if(InpDiagTickReboundLog)
+   {
+      if(buyPierce && !buyReady && liveBar.time != lastTickBuyDiagBarTime)
+      {
+         string buyReasons = "";
+         if(!InpEnableTickReboundBuy)
+            AppendFailReason(buyReasons, "buy_switch_off");
+         if(!buyBounce)
+            AppendFailReason(buyReasons, StringFormat("bounce_short(%.1f<%dpt)", buyBouncePoints, InpTickReboundPoints));
+         if(!allowBuyTrend)
+            AppendFailReason(buyReasons, StringFormat("trend_block(bid=%s<=ma=%s)",
+                             DoubleToString(bid, _Digits),
+                             DoubleToString(trendMA, _Digits)));
+         if(buyAlreadyTried)
+            AppendFailReason(buyReasons, "already_tried_this_bar");
+         if(buyReasons == "")
+            buyReasons = "unknown";
+
+         Print(StringFormat("Tick BUY skipped after lower touch: low=%s lower=%s ask=%s bounce=%.1f/%dpt allowBuyTrend=%s reason=%s",
+                            DoubleToString(liveBar.low, _Digits),
+                            DoubleToString(lowerLive, _Digits),
+                            DoubleToString(ask, _Digits),
+                            buyBouncePoints,
+                            InpTickReboundPoints,
+                            BoolToText(allowBuyTrend),
+                            buyReasons));
+         lastTickBuyDiagBarTime = liveBar.time;
+      }
+
+      if(sellPierce && !sellReady && liveBar.time != lastTickSellDiagBarTime)
+      {
+         string sellReasons = "";
+         if(!InpEnableTickReboundSell)
+            AppendFailReason(sellReasons, "sell_switch_off");
+         if(!sellPullback)
+            AppendFailReason(sellReasons, StringFormat("pullback_short(%.1f<%dpt)", sellPullbackPoints, InpTickReboundPoints));
+         if(!allowSellTrend)
+            AppendFailReason(sellReasons, StringFormat("trend_block(ask=%s>=ma=%s)",
+                             DoubleToString(ask, _Digits),
+                             DoubleToString(trendMA, _Digits)));
+         if(sellAlreadyTried)
+            AppendFailReason(sellReasons, "already_tried_this_bar");
+         if(sellReasons == "")
+            sellReasons = "unknown";
+
+         Print(StringFormat("Tick SELL skipped after upper touch: high=%s upper=%s bid=%s pullback=%.1f/%dpt allowSellTrend=%s reason=%s",
+                            DoubleToString(liveBar.high, _Digits),
+                            DoubleToString(upperLive, _Digits),
+                            DoubleToString(bid, _Digits),
+                            sellPullbackPoints,
+                            InpTickReboundPoints,
+                            BoolToText(allowSellTrend),
+                            sellReasons));
+         lastTickSellDiagBarTime = liveBar.time;
+      }
+   }
+
+   if(buyReady)
+   {
+      lastTickBuyAttemptBarTime = liveBar.time;
+      LogInfo(StringFormat("Tick BUY trigger: low=%s ask=%s rebound=%dpt lower=%s",
+                           DoubleToString(liveBar.low, _Digits),
+                           DoubleToString(ask, _Digits),
+                           InpTickReboundPoints,
+                           DoubleToString(lowerLive, _Digits)));
+      return TryOpenReentryOrder(ORDER_TYPE_BUY, ask, currentGMT);
+   }
+
+   if(sellReady)
+   {
+      lastTickSellAttemptBarTime = liveBar.time;
+      LogInfo(StringFormat("Tick SELL trigger: high=%s bid=%s rebound=%dpt upper=%s",
+                           DoubleToString(liveBar.high, _Digits),
+                           DoubleToString(bid, _Digits),
+                           InpTickReboundPoints,
+                           DoubleToString(upperLive, _Digits)));
+      return TryOpenReentryOrder(ORDER_TYPE_SELL, bid, currentGMT);
+   }
+
+   return false;
+}
+
 void ProcessReentrySignals(const int currentGMT,
                            const double ask,
                            const double bid,
@@ -861,11 +1015,12 @@ int OnInit()
    trade.SetExpertMagicNumber(InpMagicNumber);
    trade.SetDeviationInPoints(InpSlippagePoints);
    trade.SetTypeFilling(ORDER_FILLING_IOC);
+   lastKnownPositionCount = CountEAOpenPositions();
 
    if(InpEnableStructureBreakout && !InpUseClosedBarBands)
       Print("Note: Bands use current bar ticks. Backtest with 'Every tick based on real ticks'.");
-   if(!InpEnableStructureBreakout && !InpEnableBandReentry)
-      Print("Warning: both entry modes are disabled, EA will not open any order.");
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry)
+      Print("Warning: all entry modes are disabled, EA will not open any order.");
 
    Print("GoldScalper_Structure_TrendATR initialized.");
    return INIT_SUCCEEDED;
@@ -892,6 +1047,25 @@ void OnTick()
    long spread = SymbolInfoInteger(_Symbol, SYMBOL_SPREAD);
    bool allowSpread = (spread <= InpMaxSpreadPoints);
    int positionCount = CountEAOpenPositions();
+
+   // 刚平仓时跳过“旧信号”复用：只允许后续重新触发后的新信号再次开仓
+   bool justBecameFlat = (lastKnownPositionCount > 0 && positionCount == 0);
+   if(justBecameFlat)
+   {
+      datetime liveBarTime = iTime(_Symbol, _Period, 0);
+      datetime closedBarTime = iTime(_Symbol, _Period, 1);
+      if(liveBarTime > 0)
+      {
+         lastTickBuyAttemptBarTime = liveBarTime;
+         lastTickSellAttemptBarTime = liveBarTime;
+      }
+      if(closedBarTime > 0)
+         lastSignalBarTime = closedBarTime;
+
+      LogInfo("Position just closed: stale reentry signals skipped.");
+   }
+   lastKnownPositionCount = positionCount;
+
    // 单仓模式：已有本EA持仓时，禁止再次开仓
    bool allowPosition = (!InpSinglePositionOnly || positionCount == 0);
 
@@ -918,9 +1092,9 @@ void OnTick()
    bool allowBuyTrend = (bid > trendMA);
    bool allowSellTrend = (ask < trendMA);
 
-   if(!InpEnableStructureBreakout && !InpEnableBandReentry)
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry)
    {
-      LogInfo("Entry blocked: both entry modes are disabled.");
+      LogInfo("Entry blocked: all entry modes are disabled.");
       if(currentState != STATE_IDLE)
          ResetState("all entry modes disabled.");
       return;
@@ -930,8 +1104,9 @@ void OnTick()
    if(ProcessStructureBreakout(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend))
       return;
 
+   if(ProcessTickReboundReentry(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend))
+      return;
+
    ProcessReentrySignals(currentGMT, ask, bid, allowBuyTrend, allowSellTrend);
 }
 //+------------------------------------------------------------------+
-
-
