@@ -1,0 +1,937 @@
+﻿//+------------------------------------------------------------------+
+//| Gold Scalper Structure TrendATR (Structure + H1 MA + ATR Dynamic SL) |
+//| Copyright 2026                                                        |
+//+------------------------------------------------------------------+
+#property copyright "Copyright 2026, FullStack Engr."
+#property version   "1.00"
+#property strict
+
+#include <Trade\Trade.mqh>
+
+enum ENUM_TRADE_STATE
+{
+   STATE_IDLE = 0,         // 空闲：等待新的布林触发
+   STATE_WAIT_BUY_BREAK,   // 已触发做多观察：等待上破结构位
+   STATE_WAIT_SELL_BREAK   // 已触发做空观察：等待下破结构位
+};
+
+input group "=== Trading Settings ==="
+input double   InpLots               = 0.01;   // 下单手数
+input int      InpStopLossPoints     = 6000;   // 亚盘时段使用固定止损（点）
+input int      InpTakeProfitPoints   = 5000;   // 固定止盈（点），<=0 表示不设 TP
+input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
+input int      InpSlippagePoints     = 200;    // 允许滑点（点）
+input int      InpMaxOrderRetries    = 3;      // 等待突破状态下连续下单失败的最大重试次数（<=0 表示失败即重置）
+input int      InpRetryCooldownSec   = 5;      // 下单失败后的重试冷却秒数
+input long     InpMagicNumber        = 888888; // EA 魔术号，用于识别本EA订单
+input bool     InpSinglePositionOnly = true;   // true=同品种同Magic仅允许1单；false=允许同时持有多单
+
+input group "=== Time Settings (GMT Control) ==="
+input bool     InpUseTimeFilter      = true;   // 是否启用GMT时段过滤
+input int      InpBrokerGMTOffset    = 0;      // 经纪商服务器时间相对GMT偏移（小时）
+input int      InpStartHourGMT       = 1;      // 允许开仓起始小时（GMT，含）
+input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT，不含）
+
+input group "=== Entry Mode Switches ==="
+input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
+input bool     InpEnableBandReentry       = true;  // 启用布林带收回进场
+
+input group "=== Indicator Settings ==="
+input int      InpBandsPeriod        = 20;     // 布林线周期
+input double   InpBandsDeviation     = 2.0;    // 布林线标准差倍数
+input int      InpBandsShift         = 0;      // 布林线位移
+input bool     InpUseClosedBarBands  = false;  // true=使用已收盘K线布林轨，false=使用当前K线（Tick级）
+input bool     InpRequireCandleColor = true;   // true=要求收回K线方向确认（买阳卖阴）
+input ENUM_TIMEFRAMES InpFractalTimeframe = PERIOD_M1; // 突破确认的分型周期
+input int      InpFractalLookback    = 20;     // 分型回看根数（用于找最近结构高低点）
+input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
+
+input group "=== H1 Trend Filter ==="
+input int               InpTrendMAPeriod = 200;     // H1趋势均线周期（常用50或200）
+input ENUM_MA_METHOD    InpTrendMAMethod = MODE_EMA;    // H1均线类型
+input ENUM_APPLIED_PRICE InpTrendMAPrice = PRICE_CLOSE; // H1均线价格源
+
+input group "=== ATR Dynamic StopLoss ==="
+input int               InpATRPeriod         = 14;         // ATR周期
+input ENUM_TIMEFRAMES   InpATRTimeframe      = PERIOD_M15; // ATR计算周期
+input double            InpATRMultiplier     = 1.8;        // ATR止损倍数
+input bool              InpStrictATRInEuUs   = true; // 欧美盘若波动幅度指标获取失败则跳过下单
+input int               InpLondonStartGMT    = 7;   // 伦敦开盘小时（GMT，含）
+input int               InpLondonEndGMT      = 17;  // 伦敦收盘小时（GMT，不含）
+input int               InpNewYorkStartGMT   = 13;  // 纽约开盘小时（GMT，含）
+input int               InpNewYorkEndGMT     = 22;  // 纽约收盘小时（GMT，不含）
+
+input group "=== Debug ==="
+input bool     InpDebugLog           = true;   // 是否打印调试日志
+input int      InpLogIntervalSec     = 10;     // 调试日志最小间隔秒数，<=0 表示不节流
+input bool     InpDiagReentryLog     = true;   // 是否打印布林收回信号摘要诊断
+input bool     InpDiagReentryDetailLog = false; // 是否打印布林收回详细诊断（字段较多）
+
+CTrade trade;                           // 交易执行对象
+int    hBands    = INVALID_HANDLE;      // 布林线句柄
+int    hFractals = INVALID_HANDLE;      // 分型句柄
+int    hTrendMA  = INVALID_HANDLE;      // H1趋势均线句柄
+int    hATR      = INVALID_HANDLE;      // ATR句柄
+
+double upperBuff[];                     // 布林线上轨缓存
+double lowerBuff[];                     // 布林线下轨缓存
+double fractalUpBuff[];                 // 上分型缓存（结构高点）
+double fractalDownBuff[];               // 下分型缓存（结构低点）
+double trendMABuff[];                   // H1趋势均线缓存
+double atrBuff[];                       // ATR缓存
+
+ENUM_TRADE_STATE currentState        = STATE_IDLE; // 当前状态机状态
+double           targetBreakoutPrice = 0.0;        // 当前等待突破的结构位价格
+datetime         signalTime          = 0;          // 进入等待状态时刻（用于超时）
+int              failedSubmitCount   = 0;          // 当前等待信号下连续下单失败次数
+datetime         nextSubmitAllowedAt = 0;          // 下次允许重试下单的时间
+datetime         lastSignalBarTime   = 0;          // 最近一次处理过的已收盘信号K线时间
+
+bool ShouldLog()
+{
+   if(!InpDebugLog)
+      return false;
+
+   if(InpLogIntervalSec <= 0)
+      return true;
+
+   static datetime lastLog = 0;
+   datetime now = TimeCurrent();
+   if(now - lastLog >= InpLogIntervalSec)
+   {
+      lastLog = now;
+      return true;
+   }
+
+   return false;
+}
+
+void LogInfo(const string message)
+{
+   if(ShouldLog())
+      Print(message);
+}
+
+string BoolToText(const bool value)
+{
+   return (value ? "true" : "false");
+}
+
+string TradeStateToText(const ENUM_TRADE_STATE state)
+{
+   switch(state)
+   {
+      case STATE_IDLE:
+         return "IDLE";
+      case STATE_WAIT_BUY_BREAK:
+         return "WAIT_BUY_BREAK";
+      case STATE_WAIT_SELL_BREAK:
+         return "WAIT_SELL_BREAK";
+   }
+   return "UNKNOWN";
+}
+
+void AppendFailReason(string &reasons, const string reason)
+{
+   if(reasons != "")
+      reasons += "|";
+   reasons += reason;
+}
+
+void ResetState(const string reason = "")
+{
+   currentState = STATE_IDLE;
+   targetBreakoutPrice = 0.0;
+   signalTime = 0;
+   failedSubmitCount = 0;
+   nextSubmitAllowedAt = 0;
+
+   if(reason != "")
+      LogInfo("State reset: " + reason);
+}
+
+void BeginWatchState(const ENUM_TRADE_STATE newState,
+                     const double breakoutPrice,
+                     const string messagePrefix)
+{
+   currentState = newState;
+   targetBreakoutPrice = breakoutPrice;
+   signalTime = TimeCurrent();
+   failedSubmitCount = 0;
+   nextSubmitAllowedAt = 0;
+   Print(messagePrefix, DoubleToString(targetBreakoutPrice, _Digits));
+}
+
+bool IsFatalTradeRetcode(const uint retcode)
+{
+   switch(retcode)
+   {
+      case TRADE_RETCODE_INVALID:
+      case TRADE_RETCODE_INVALID_VOLUME:
+      case TRADE_RETCODE_INVALID_PRICE:
+      case TRADE_RETCODE_INVALID_STOPS:
+      case TRADE_RETCODE_INVALID_FILL:
+      case TRADE_RETCODE_INVALID_EXPIRATION:
+      case TRADE_RETCODE_TRADE_DISABLED:
+      case TRADE_RETCODE_MARKET_CLOSED:
+      case TRADE_RETCODE_NO_MONEY:
+      case TRADE_RETCODE_ONLY_REAL:
+      case TRADE_RETCODE_LIMIT_ORDERS:
+      case TRADE_RETCODE_LIMIT_VOLUME:
+      case TRADE_RETCODE_CLIENT_DISABLES_AT:
+      case TRADE_RETCODE_SERVER_DISABLES_AT:
+         return true;
+   }
+   return false;
+}
+
+void HandleOrderFailure(const string side)
+{
+   uint retcode = trade.ResultRetcode();
+   string retMsg = trade.ResultRetcodeDescription();
+   Print(side, " failed. retcode=", retcode, " msg=", retMsg);
+
+   if(IsFatalTradeRetcode(retcode))
+   {
+      ResetState(side + " fatal error retcode=" + IntegerToString((int)retcode));
+      return;
+   }
+
+   failedSubmitCount++;
+   if(InpMaxOrderRetries <= 0 || failedSubmitCount >= InpMaxOrderRetries)
+   {
+      ResetState(side + " retries exhausted.");
+      return;
+   }
+
+   if(InpRetryCooldownSec > 0)
+      nextSubmitAllowedAt = TimeCurrent() + InpRetryCooldownSec;
+   else
+      nextSubmitAllowedAt = 0;
+
+   LogInfo(StringFormat("%s retry scheduled: count=%d/%d cooldown=%d sec retcode=%u",
+                        side, failedSubmitCount, InpMaxOrderRetries, InpRetryCooldownSec, retcode));
+}
+
+int GetCurrentGMTHour()
+{
+   MqlDateTime dt;
+   TimeCurrent(dt);
+
+   int currentGMT = dt.hour - InpBrokerGMTOffset;
+   if(currentGMT < 0)
+      currentGMT += 24;
+   if(currentGMT >= 24)
+      currentGMT -= 24;
+   return currentGMT;
+}
+
+bool IsTradingTime(int &currentGMT)
+{
+   currentGMT = GetCurrentGMTHour();
+
+   if(!InpUseTimeFilter)
+      return true;
+
+   if(InpStartHourGMT < InpEndHourGMT)
+      return (currentGMT >= InpStartHourGMT && currentGMT < InpEndHourGMT);
+
+   return (currentGMT >= InpStartHourGMT || currentGMT < InpEndHourGMT);
+}
+
+bool IsHourInRange(const int hour, const int startHour, const int endHour)
+{
+   if(startHour == endHour)
+      return true;
+
+   if(startHour < endHour)
+      return (hour >= startHour && hour < endHour);
+
+   return (hour >= startHour || hour < endHour);
+}
+
+bool IsEuUsSession(const int currentGMT)
+{
+   bool londonOpen = IsHourInRange(currentGMT, InpLondonStartGMT, InpLondonEndGMT);
+   bool nyOpen = IsHourInRange(currentGMT, InpNewYorkStartGMT, InpNewYorkEndGMT);
+   return (londonOpen || nyOpen);
+}
+
+int CountEAOpenPositions()
+{
+   int count = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; --i)
+   {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket))
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) == _Symbol &&
+         PositionGetInteger(POSITION_MAGIC) == InpMagicNumber)
+      {
+         count++;
+      }
+   }
+   return count;
+}
+
+bool ReadBandsByShift(const int shift, double &upper, double &lower)
+{
+   // iBands: 0=中轨,1=上轨,2=下轨
+   if(CopyBuffer(hBands, 1, shift, 1, upperBuff) < 1)
+      return false;
+
+   if(CopyBuffer(hBands, 2, shift, 1, lowerBuff) < 1)
+      return false;
+
+   upper = upperBuff[0];
+   lower = lowerBuff[0];
+   return true;
+}
+
+bool ReadBands(double &upper, double &lower)
+{
+   int shift = (InpUseClosedBarBands ? 1 : 0);
+   return ReadBandsByShift(shift, upper, lower);
+}
+
+bool ReadTrendMA(double &trendMA)
+{
+   if(CopyBuffer(hTrendMA, 0, 1, 1, trendMABuff) < 1)
+      return false;
+
+   trendMA = trendMABuff[0];
+   return (MathIsValidNumber(trendMA) && trendMA > 0.0);
+}
+
+bool ReadATR(double &atrValue)
+{
+   if(CopyBuffer(hATR, 0, 1, 1, atrBuff) < 1)
+      return false;
+
+   atrValue = atrBuff[0];
+   return (MathIsValidNumber(atrValue) && atrValue > 0.0);
+}
+
+bool ReadBarByShift(const int shift, MqlRates &bar)
+{
+   MqlRates rates[1];
+   if(CopyRates(_Symbol, _Period, shift, 1, rates) < 1)
+      return false;
+
+   bar = rates[0];
+   return true;
+}
+
+bool IsValidPrice(const double value)
+{
+   if(!MathIsValidNumber(value))
+      return false;
+   if(value <= 0.0)
+      return false;
+   if(value == EMPTY_VALUE || value == DBL_MAX)
+      return false;
+   return true;
+}
+
+double GetRecentSwingHigh()
+{
+   int copied = CopyBuffer(hFractals, 0, 2, InpFractalLookback, fractalUpBuff);
+   if(copied <= 0)
+      return 0.0;
+
+   for(int i = 0; i < copied; i++)
+   {
+      if(IsValidPrice(fractalUpBuff[i]))
+         return fractalUpBuff[i];
+   }
+   return 0.0;
+}
+
+double GetRecentSwingLow()
+{
+   int copied = CopyBuffer(hFractals, 1, 2, InpFractalLookback, fractalDownBuff);
+   if(copied <= 0)
+      return 0.0;
+
+   for(int i = 0; i < copied; i++)
+   {
+      if(IsValidPrice(fractalDownBuff[i]))
+         return fractalDownBuff[i];
+   }
+   return 0.0;
+}
+
+bool IsSignalTimedOut()
+{
+   int periodSec = PeriodSeconds(_Period);
+   if(periodSec <= 0)
+      periodSec = 60;
+
+   return (TimeCurrent() - signalTime) > (periodSec * InpSignalTimeoutBars);
+}
+
+bool BuildStopLossPrice(const ENUM_ORDER_TYPE type,
+                        const double entryPrice,
+                        const int currentGMT,
+                        double &stopLossPrice,
+                        bool &usedATR)
+{
+   stopLossPrice = 0.0;
+   usedATR = false;
+
+   bool euUsSession = IsEuUsSession(currentGMT);
+   double slDistance = 0.0;
+
+   // 欧美盘优先使用ATR动态止损；其余时段回退固定止损
+   if(euUsSession)
+   {
+      double atrValue = 0.0;
+      if(ReadATR(atrValue))
+      {
+         slDistance = atrValue * InpATRMultiplier;
+         usedATR = true;
+      }
+      else if(InpStrictATRInEuUs)
+      {
+         return false;
+      }
+   }
+
+   if(slDistance <= 0.0)
+   {
+      if(InpStopLossPoints <= 0)
+         return true;
+
+      slDistance = InpStopLossPoints * _Point;
+      usedATR = false;
+   }
+
+   long stopsLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   double minStopDistance = stopsLevelPoints * _Point;
+   if(stopsLevelPoints > 0 && slDistance <= minStopDistance)
+   {
+      slDistance = minStopDistance + _Point; // 严格大于经纪商最小止损距离
+      LogInfo(StringFormat("SL distance adjusted by StopLevel: required>%d pt", (int)stopsLevelPoints));
+   }
+
+   if(type == ORDER_TYPE_BUY)
+      stopLossPrice = NormalizeDouble(entryPrice - slDistance, _Digits);
+   else
+      stopLossPrice = NormalizeDouble(entryPrice + slDistance, _Digits);
+
+   return true;
+}
+
+double BuildTakeProfitPrice(const ENUM_ORDER_TYPE type, const double price)
+{
+   if(InpTakeProfitPoints <= 0)
+      return 0.0;
+
+   if(type == ORDER_TYPE_BUY)
+      return NormalizeDouble(price + InpTakeProfitPoints * _Point, _Digits);
+
+   return NormalizeDouble(price - InpTakeProfitPoints * _Point, _Digits);
+}
+
+bool TryOpenReentryOrder(const ENUM_ORDER_TYPE type, const double price, const int currentGMT)
+{
+   string side = (type == ORDER_TYPE_BUY ? "BUY" : "SELL");
+
+   if(nextSubmitAllowedAt > 0 && TimeCurrent() < nextSubmitAllowedAt)
+   {
+      LogInfo(StringFormat("%s cooldown: wait %d sec before retry.", side, (int)(nextSubmitAllowedAt - TimeCurrent())));
+      return false;
+   }
+
+   double sl = 0.0;
+   bool usedATR = false;
+   if(!BuildStopLossPrice(type, price, currentGMT, sl, usedATR))
+   {
+      LogInfo(side + " blocked: ATR unavailable in EU/US session.");
+      return false;
+   }
+
+   double tp = BuildTakeProfitPrice(type, price);
+   LogInfo(StringFormat("%s submit(reentry): price=%s sl=%s tp=%s mode=%s",
+                        side,
+                        DoubleToString(price, _Digits),
+                        DoubleToString(sl, _Digits),
+                        DoubleToString(tp, _Digits),
+                        (usedATR ? "ATR" : "Fixed")));
+
+   bool isOpened = false;
+   if(type == ORDER_TYPE_BUY)
+      isOpened = trade.Buy(InpLots, _Symbol, price, sl, tp, "BB Reentry Buy");
+   else
+      isOpened = trade.Sell(InpLots, _Symbol, price, sl, tp, "BB Reentry Sell");
+
+   if(isOpened)
+   {
+      Print(side, " opened (reentry): ", DoubleToString(price, _Digits),
+            " SL=", DoubleToString(sl, _Digits),
+            " TP=", DoubleToString(tp, _Digits),
+            " mode=", (usedATR ? "ATR" : "Fixed"));
+      ResetState();
+      return true;
+   }
+
+   HandleOrderFailure(side);
+   return false;
+}
+
+bool ProcessStructureBreakout(const int currentGMT,
+                              const double ask,
+                              const double bid,
+                              const double trendMA,
+                              const bool allowBuyTrend,
+                              const bool allowSellTrend)
+{
+   if(!InpEnableStructureBreakout)
+   {
+      if(currentState != STATE_IDLE)
+         ResetState("structure breakout mode disabled.");
+      return false;
+   }
+
+   double upper = 0.0;
+   double lower = 0.0;
+   if(!ReadBands(upper, lower))
+   {
+      LogInfo("CopyBuffer failed for Bollinger Bands.");
+      return false;
+   }
+
+   switch(currentState)
+   {
+      case STATE_IDLE:
+      {
+         bool touchedLowerBand = (bid <= lower);
+         bool touchedUpperBand = (ask >= upper);
+
+         if(allowBuyTrend && touchedLowerBand)
+         {
+            double swingHigh = GetRecentSwingHigh();
+            if(IsValidPrice(swingHigh))
+            {
+               BeginWatchState(STATE_WAIT_BUY_BREAK, swingHigh, "Observe BUY: touched lower band, wait break above ");
+               return true;
+            }
+
+            LogInfo(StringFormat("Observe BUY canceled: lower band touched but no valid swing high. bid=%s lower=%s",
+                                 DoubleToString(bid, _Digits), DoubleToString(lower, _Digits)));
+         }
+         else if(allowSellTrend && touchedUpperBand)
+         {
+            double swingLow = GetRecentSwingLow();
+            if(IsValidPrice(swingLow))
+            {
+               BeginWatchState(STATE_WAIT_SELL_BREAK, swingLow, "Observe SELL: touched upper band, wait break below ");
+               return true;
+            }
+
+            LogInfo(StringFormat("Observe SELL canceled: upper band touched but no valid swing low. ask=%s upper=%s",
+                                 DoubleToString(ask, _Digits), DoubleToString(upper, _Digits)));
+         }
+         else
+         {
+            if(touchedLowerBand && !allowBuyTrend)
+            {
+               LogInfo(StringFormat("Lower band touched but BUY trend blocked: bid=%s lower=%s trendMA=%s",
+                                    DoubleToString(bid, _Digits), DoubleToString(lower, _Digits),
+                                    DoubleToString(trendMA, _Digits)));
+            }
+
+            if(touchedUpperBand && !allowSellTrend)
+            {
+               LogInfo(StringFormat("Upper band touched but SELL trend blocked: ask=%s upper=%s trendMA=%s",
+                                    DoubleToString(ask, _Digits), DoubleToString(upper, _Digits),
+                                    DoubleToString(trendMA, _Digits)));
+            }
+         }
+         return false;
+      }
+
+      case STATE_WAIT_BUY_BREAK:
+      {
+         if(!allowBuyTrend)
+         {
+            ResetState("trend filter no longer bullish.");
+            return true;
+         }
+
+         if(IsSignalTimedOut())
+         {
+            ResetState("buy confirmation timeout.");
+            return true;
+         }
+
+         if(bid <= lower)
+         {
+            double newSwingHigh = GetRecentSwingHigh();
+            if(IsValidPrice(newSwingHigh) && newSwingHigh < targetBreakoutPrice)
+            {
+               targetBreakoutPrice = newSwingHigh;
+               LogInfo("BUY level updated: " + DoubleToString(targetBreakoutPrice, _Digits));
+            }
+         }
+
+         if(ask > targetBreakoutPrice)
+         {
+            if(nextSubmitAllowedAt > 0 && TimeCurrent() < nextSubmitAllowedAt)
+            {
+               LogInfo(StringFormat("BUY cooldown: wait %d sec before retry.", (int)(nextSubmitAllowedAt - TimeCurrent())));
+               return true;
+            }
+
+            double sl = 0.0;
+            bool usedATR = false;
+            if(!BuildStopLossPrice(ORDER_TYPE_BUY, ask, currentGMT, sl, usedATR))
+            {
+               LogInfo("BUY blocked: ATR unavailable in EU/US session.");
+               return true;
+            }
+
+            double tp = BuildTakeProfitPrice(ORDER_TYPE_BUY, ask);
+            LogInfo(StringFormat("BUY submit: ask=%s target=%s sl=%s tp=%s mode=%s",
+                                 DoubleToString(ask, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits),
+                                 DoubleToString(sl, _Digits),
+                                 DoubleToString(tp, _Digits),
+                                 (usedATR ? "ATR" : "Fixed")));
+
+            if(trade.Buy(InpLots, _Symbol, ask, sl, tp, "Structure Break Buy"))
+            {
+               Print("BUY opened: ", DoubleToString(ask, _Digits), " SL=", DoubleToString(sl, _Digits),
+                     " TP=", DoubleToString(tp, _Digits), " mode=", (usedATR ? "ATR" : "Fixed"));
+               ResetState();
+            }
+            else
+            {
+               HandleOrderFailure("BUY");
+            }
+         }
+         else
+         {
+            LogInfo(StringFormat("BUY waiting breakout: ask=%s <= target=%s",
+                                 DoubleToString(ask, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits)));
+         }
+         return true;
+      }
+
+      case STATE_WAIT_SELL_BREAK:
+      {
+         if(!allowSellTrend)
+         {
+            ResetState("trend filter no longer bearish.");
+            return true;
+         }
+
+         if(IsSignalTimedOut())
+         {
+            ResetState("sell confirmation timeout.");
+            return true;
+         }
+
+         if(ask >= upper)
+         {
+            double newSwingLow = GetRecentSwingLow();
+            if(IsValidPrice(newSwingLow) && newSwingLow > targetBreakoutPrice)
+            {
+               targetBreakoutPrice = newSwingLow;
+               LogInfo("SELL level updated: " + DoubleToString(targetBreakoutPrice, _Digits));
+            }
+         }
+
+         if(bid < targetBreakoutPrice)
+         {
+            if(nextSubmitAllowedAt > 0 && TimeCurrent() < nextSubmitAllowedAt)
+            {
+               LogInfo(StringFormat("SELL cooldown: wait %d sec before retry.", (int)(nextSubmitAllowedAt - TimeCurrent())));
+               return true;
+            }
+
+            double sl = 0.0;
+            bool usedATR = false;
+            if(!BuildStopLossPrice(ORDER_TYPE_SELL, bid, currentGMT, sl, usedATR))
+            {
+               LogInfo("SELL blocked: ATR unavailable in EU/US session.");
+               return true;
+            }
+
+            double tp = BuildTakeProfitPrice(ORDER_TYPE_SELL, bid);
+            LogInfo(StringFormat("SELL submit: bid=%s target=%s sl=%s tp=%s mode=%s",
+                                 DoubleToString(bid, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits),
+                                 DoubleToString(sl, _Digits),
+                                 DoubleToString(tp, _Digits),
+                                 (usedATR ? "ATR" : "Fixed")));
+
+            if(trade.Sell(InpLots, _Symbol, bid, sl, tp, "Structure Break Sell"))
+            {
+               Print("SELL opened: ", DoubleToString(bid, _Digits), " SL=", DoubleToString(sl, _Digits),
+                     " TP=", DoubleToString(tp, _Digits), " mode=", (usedATR ? "ATR" : "Fixed"));
+               ResetState();
+            }
+            else
+            {
+               HandleOrderFailure("SELL");
+            }
+         }
+         else
+         {
+            LogInfo(StringFormat("SELL waiting breakout: bid=%s >= target=%s",
+                                 DoubleToString(bid, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits)));
+         }
+         return true;
+      }
+   }
+
+   return false;
+}
+
+void ProcessReentrySignals(const int currentGMT,
+                           const double ask,
+                           const double bid,
+                           const bool allowBuyTrend,
+                           const bool allowSellTrend)
+{
+   if(!InpEnableBandReentry)
+      return;
+
+   datetime closedBarTime = iTime(_Symbol, _Period, 1);
+   if(closedBarTime <= 0)
+   {
+      LogInfo("Signal skipped: failed to read closed bar time.");
+      return;
+   }
+
+   // 只在新收盘K线时判定一次，避免同一根K线重复触发
+   if(closedBarTime == lastSignalBarTime)
+      return;
+
+   MqlRates signalBar1;
+   if(!ReadBarByShift(1, signalBar1))
+   {
+      LogInfo("Signal skipped: CopyRates failed for closed bar.");
+      return;
+   }
+
+   MqlRates signalBar2;
+   bool hasPrevBar = ReadBarByShift(2, signalBar2);
+
+   double upperClosed1 = 0.0;
+   double lowerClosed1 = 0.0;
+   if(!ReadBandsByShift(1, upperClosed1, lowerClosed1))
+   {
+      LogInfo("Signal skipped: CopyBuffer failed for closed Bollinger Bands.");
+      return;
+   }
+
+   double upperClosed2 = 0.0;
+   double lowerClosed2 = 0.0;
+   bool hasPrevBands = ReadBandsByShift(2, upperClosed2, lowerClosed2);
+
+   bool buyPierceBar1 = (signalBar1.low < lowerClosed1);
+   bool buyPierceBar2 = (hasPrevBar && hasPrevBands && signalBar2.low < lowerClosed2);
+   bool buyPierce = (buyPierceBar1 || buyPierceBar2);
+   bool buyReentry = (signalBar1.close > lowerClosed1);
+   bool buyColorOK = (!InpRequireCandleColor || signalBar1.close > signalBar1.open);
+   bool buySignal = (buyPierce && buyReentry && buyColorOK);
+
+   bool sellPierceBar1 = (signalBar1.high > upperClosed1);
+   bool sellPierceBar2 = (hasPrevBar && hasPrevBands && signalBar2.high > upperClosed2);
+   bool sellPierce = (sellPierceBar1 || sellPierceBar2);
+   bool sellReentry = (signalBar1.close < upperClosed1);
+   bool sellColorOK = (!InpRequireCandleColor || signalBar1.close < signalBar1.open);
+   bool sellSignal = (sellPierce && sellReentry && sellColorOK);
+
+   if(InpDiagReentryLog)
+   {
+      string buyFail = "";
+      if(!buyPierce)
+         AppendFailReason(buyFail, "no_pierce");
+      if(!buyReentry)
+         AppendFailReason(buyFail, "no_reentry");
+      if(!buyColorOK)
+         AppendFailReason(buyFail, "color_fail");
+      if(!allowBuyTrend)
+         AppendFailReason(buyFail, "trend_block");
+      if(buyFail == "")
+         buyFail = "none";
+
+      string sellFail = "";
+      if(!sellPierce)
+         AppendFailReason(sellFail, "no_pierce");
+      if(!sellReentry)
+         AppendFailReason(sellFail, "no_reentry");
+      if(!sellColorOK)
+         AppendFailReason(sellFail, "color_fail");
+      if(!allowSellTrend)
+         AppendFailReason(sellFail, "trend_block");
+      if(sellFail == "")
+         sellFail = "none";
+
+      LogInfo(StringFormat(
+         "Reentry summary: C1=%.3f BUY(sig=%s p1=%s p2=%s fail=%s) SELL(sig=%s p1=%s p2=%s fail=%s)",
+         signalBar1.close,
+         BoolToText(buySignal), BoolToText(buyPierceBar1), BoolToText(buyPierceBar2), buyFail,
+         BoolToText(sellSignal), BoolToText(sellPierceBar1), BoolToText(sellPierceBar2), sellFail
+      ));
+
+      if(InpDiagReentryDetailLog)
+      {
+         LogInfo(StringFormat(
+            "Reentry detail: bar1(O=%.3f H=%.3f L=%.3f C=%.3f) bar2(H=%.3f L=%.3f has=%s/%s) "
+            "bands1(U=%.3f L=%.3f) bands2(U=%.3f L=%.3f) "
+            "BUY[p1=%s p2=%s re=%s color=%s sig=%s trend=%s] "
+            "SELL[p1=%s p2=%s re=%s color=%s sig=%s trend=%s]",
+            signalBar1.open, signalBar1.high, signalBar1.low, signalBar1.close,
+            signalBar2.high, signalBar2.low, BoolToText(hasPrevBar), BoolToText(hasPrevBands),
+            upperClosed1, lowerClosed1, upperClosed2, lowerClosed2,
+            BoolToText(buyPierceBar1), BoolToText(buyPierceBar2), BoolToText(buyReentry), BoolToText(buyColorOK), BoolToText(buySignal), BoolToText(allowBuyTrend),
+            BoolToText(sellPierceBar1), BoolToText(sellPierceBar2), BoolToText(sellReentry), BoolToText(sellColorOK), BoolToText(sellSignal), BoolToText(allowSellTrend)
+         ));
+      }
+   }
+
+   lastSignalBarTime = closedBarTime;
+
+   if(buySignal && sellSignal)
+   {
+      LogInfo("Signal skipped: both BUY/SELL reentry conditions matched on same bar.");
+      return;
+   }
+
+   if(buySignal)
+   {
+      if(!allowBuyTrend)
+      {
+         LogInfo("BUY signal ignored: trend filter blocked.");
+         return;
+      }
+
+      TryOpenReentryOrder(ORDER_TYPE_BUY, ask, currentGMT);
+      return;
+   }
+
+   if(sellSignal)
+   {
+      if(!allowSellTrend)
+      {
+         LogInfo("SELL signal ignored: trend filter blocked.");
+         return;
+      }
+
+      TryOpenReentryOrder(ORDER_TYPE_SELL, bid, currentGMT);
+      return;
+   }
+
+   LogInfo(StringFormat("No reentry signal: barClose=%s upper=%s lower=%s",
+                        DoubleToString(signalBar1.close, _Digits),
+                        DoubleToString(upperClosed1, _Digits),
+                        DoubleToString(lowerClosed1, _Digits)));
+}
+
+int OnInit()
+{
+   // 初始化指标句柄
+   hBands = iBands(_Symbol, _Period, InpBandsPeriod, InpBandsShift, InpBandsDeviation, PRICE_CLOSE);
+   hFractals = iFractals(_Symbol, InpFractalTimeframe);
+   hTrendMA = iMA(_Symbol, PERIOD_H1, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+   hATR = iATR(_Symbol, InpATRTimeframe, InpATRPeriod);
+
+   if(hBands == INVALID_HANDLE || hFractals == INVALID_HANDLE ||
+      hTrendMA == INVALID_HANDLE || hATR == INVALID_HANDLE)
+   {
+      Print("Failed to initialize indicators.");
+      return INIT_FAILED;
+   }
+
+   // 设置为时间序列：索引0代表最新K线
+   ArraySetAsSeries(upperBuff, true);
+   ArraySetAsSeries(lowerBuff, true);
+   ArraySetAsSeries(fractalUpBuff, true);
+   ArraySetAsSeries(fractalDownBuff, true);
+   ArraySetAsSeries(trendMABuff, true);
+   ArraySetAsSeries(atrBuff, true);
+
+   trade.SetExpertMagicNumber(InpMagicNumber);
+   trade.SetDeviationInPoints(InpSlippagePoints);
+   trade.SetTypeFilling(ORDER_FILLING_IOC);
+
+   if(InpEnableStructureBreakout && !InpUseClosedBarBands)
+      Print("Note: Bands use current bar ticks. Backtest with 'Every tick based on real ticks'.");
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry)
+      Print("Warning: both entry modes are disabled, EA will not open any order.");
+
+   Print("GoldScalper_Structure_TrendATR initialized.");
+   return INIT_SUCCEEDED;
+}
+
+void OnDeinit(const int reason)
+{
+   if(hBands != INVALID_HANDLE)
+      IndicatorRelease(hBands);
+   if(hFractals != INVALID_HANDLE)
+      IndicatorRelease(hFractals);
+   if(hTrendMA != INVALID_HANDLE)
+      IndicatorRelease(hTrendMA);
+   if(hATR != INVALID_HANDLE)
+      IndicatorRelease(hATR);
+
+   Print("GoldScalper_Structure_TrendATR deinitialized. reason=", reason);
+}
+
+void OnTick()
+{
+   int currentGMT = 0;
+   bool allowTime = IsTradingTime(currentGMT);
+   long spread = SymbolInfoInteger(_Symbol, SYMBOL_SPREAD);
+   bool allowSpread = (spread <= InpMaxSpreadPoints);
+   int positionCount = CountEAOpenPositions();
+   // 单仓模式：已有本EA持仓时，禁止再次开仓
+   bool allowPosition = (!InpSinglePositionOnly || positionCount == 0);
+
+   if(!allowTime || !allowSpread || !allowPosition)
+   {
+      LogInfo(StringFormat("Entry blocked: allowTime=%s gmt=%d spread=%d/%d allowPosition=%s pos=%d state=%s",
+                           BoolToText(allowTime), currentGMT, spread, InpMaxSpreadPoints,
+                           BoolToText(allowPosition), positionCount, TradeStateToText(currentState)));
+
+      if(currentState != STATE_IDLE)
+         ResetState("filters blocked during pending signal.");
+      return;
+   }
+
+   double trendMA = 0.0;
+   if(!ReadTrendMA(trendMA))
+   {
+      LogInfo("CopyBuffer failed for H1 trend MA.");
+      return;
+   }
+
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   bool allowBuyTrend = (bid > trendMA);
+   bool allowSellTrend = (ask < trendMA);
+
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry)
+   {
+      LogInfo("Entry blocked: both entry modes are disabled.");
+      if(currentState != STATE_IDLE)
+         ResetState("all entry modes disabled.");
+      return;
+   }
+
+   // 若结构突破模式正在等待/处理，则优先执行该状态机
+   if(ProcessStructureBreakout(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend))
+      return;
+
+   ProcessReentrySignals(currentGMT, ask, bid, allowBuyTrend, allowSellTrend);
+}
+//+------------------------------------------------------------------+
+
+

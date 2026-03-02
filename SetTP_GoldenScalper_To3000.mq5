@@ -33,17 +33,38 @@ void OnStart()
    int updated = 0;
    int skipped = 0;
    int failed = 0;
+   int skipped_magic = 0;
+   int skipped_symbol = 0;
+   int skipped_tp_equal = 0;
+   int skipped_tp_disabled = 0;
+   int skipped_select_fail = 0;
+   int skipped_ticket_zero = 0;
 
    for(int i = PositionsTotal() - 1; i >= 0; --i) {
       ulong ticket = PositionGetTicket(i);
-      if(ticket == 0) continue;
-      if(!PositionSelectByTicket(ticket)) continue;
+      if(ticket == 0) {
+         skipped_ticket_zero++;
+         continue;
+      }
+      if(!PositionSelectByTicket(ticket)) {
+         skipped_select_fail++;
+         Print("Skip: select failed. ticket=", ticket);
+         continue;
+      }
 
       string sym = PositionGetString(POSITION_SYMBOL);
-      if(InpOnlyCurrentSymbol && sym != _Symbol) continue;
+      if(InpOnlyCurrentSymbol && sym != _Symbol) {
+         skipped_symbol++;
+         Print("Skip: symbol mismatch. ticket=", ticket, " sym=", sym, " chart=", _Symbol);
+         continue;
+      }
 
       long magic = PositionGetInteger(POSITION_MAGIC);
-      if(magic != InpMagicNum) continue;
+      if(magic != InpMagicNum) {
+         skipped_magic++;
+         Print("Skip: magic mismatch. ticket=", ticket, " magic=", magic);
+         continue;
+      }
 
       total++;
 
@@ -54,18 +75,22 @@ void OnStart()
 
       double new_tp = 0.0;
       if(!ComputeTP(type, open_price, new_tp)) {
+         skipped_tp_disabled++;
+         Print("Skip: TP disabled or invalid. ticket=", ticket, " tp_points=", InpTakeProfitPoints);
          skipped++;
          continue;
       }
 
       if(MathAbs(tp - new_tp) < (_Point / 2.0)) {
+         skipped_tp_equal++;
+         Print("Skip: TP already near target. ticket=", ticket, " current_tp=", tp, " target_tp=", new_tp);
          skipped++;
          continue;
       }
 
       if(trade.PositionModify(sym, sl, new_tp)) {
          updated++;
-         Print("TP updated: ", sym, " ticket=", ticket, " tp=", new_tp);
+         Print("TP updated: ", sym, " ticket=", ticket, " tp=", new_tp, " sl=", sl, " open=", open_price);
       } else {
          failed++;
          Print("TP update failed: ", sym, " ticket=", ticket, " ret=", trade.ResultRetcode(),
@@ -74,5 +99,8 @@ void OnStart()
    }
 
    Print("SetTP_GoldenScalper_To3000 done. matched=", total,
-         " updated=", updated, " skipped=", skipped, " failed=", failed);
+         " updated=", updated, " skipped=", skipped, " failed=", failed,
+         " skip_magic=", skipped_magic, " skip_symbol=", skipped_symbol,
+         " skip_tp_equal=", skipped_tp_equal, " skip_tp_disabled=", skipped_tp_disabled,
+         " skip_select_fail=", skipped_select_fail, " skip_ticket_zero=", skipped_ticket_zero);
 }
