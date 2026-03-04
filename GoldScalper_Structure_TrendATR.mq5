@@ -17,8 +17,8 @@ enum ENUM_TRADE_STATE
 
 input group "=== Trading Settings ==="
 input double   InpLots               = 0.01;   // 下单手数
-input int      InpStopLossPoints     = 6000;   // 亚盘时段使用固定止损（点）
-input int      InpTakeProfitPoints   = 5000;   // 固定止盈（点），<=0 表示不设 TP
+input int      InpStopLossPoints     = 3000;   // 亚盘时段使用固定止损（点）
+input int      InpTakeProfitPoints   = 12000;   // 固定止盈（点），<=0 表示不设 TP
 input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
 input int      InpSlippagePoints     = 200;    // 允许滑点（点）
 input int      InpMaxOrderRetries    = 3;      // 等待突破状态下连续下单失败的最大重试次数（<=0 表示失败即重置）
@@ -34,11 +34,11 @@ input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT
 
 input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
-input bool     InpEnableBandReentry       = true;  // 启用布林带收回进场
+input bool     InpEnableBandReentry       = false;  // 启用布林带收回进场
 input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
 input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
-input int      InpTickReboundPoints        = 500;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
+input int      InpTickReboundPoints        = 1000;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
 
 input group "=== Indicator Settings ==="
 input int      InpBandsPeriod        = 20;     // 布林线周期
@@ -51,6 +51,7 @@ input int      InpFractalLookback    = 5;     // 分型回看根数（用于找�
 input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
 
 input group "=== H1 Trend Filter ==="
+input bool              InpUseTrendFilter = false;       // 是否启用H1趋势均线过滤
 input int               InpTrendMAPeriod = 200;     // H1趋势均线周期（常用50或200）
 input ENUM_MA_METHOD    InpTrendMAMethod = MODE_EMA;    // H1均线类型
 input ENUM_APPLIED_PRICE InpTrendMAPrice = PRICE_CLOSE; // H1均线价格源
@@ -64,6 +65,13 @@ input int               InpLondonStartGMT    = 7;   // 伦敦开盘小时（GMT�
 input int               InpLondonEndGMT      = 17;  // 伦敦收盘小时（GMT，不含）
 input int               InpNewYorkStartGMT   = 13;  // 纽约开盘小时（GMT，含）
 input int               InpNewYorkEndGMT     = 22;  // 纽约收盘小时（GMT，不含）
+
+input group "=== Profit Protection (Trailing Stop) ==="
+input bool              InpEnableProfitProtect      = true;  // 是否启用利润保护移动止损
+input int               InpProtectTriggerPoints     = 6000;  // 浮盈达到该点数后触发首次保本
+input int               InpProtectBreakevenOffsetPt = 100;   // 首次触发时止损移动到开仓价 +/- 该点数
+input int               InpProtectStepTriggerPoints = 2000;  // 浮盈每增加该点数，执行下一次抬升
+input int               InpProtectStepMovePoints    = 2000;  // 每一步止损推进点数
 
 input group "=== Debug ==="
 input bool     InpDebugLog           = true;   // 是否打印调试日志
@@ -265,6 +273,150 @@ bool IsEuUsSession(const int currentGMT)
    bool londonOpen = IsHourInRange(currentGMT, InpLondonStartGMT, InpLondonEndGMT);
    bool nyOpen = IsHourInRange(currentGMT, InpNewYorkStartGMT, InpNewYorkEndGMT);
    return (londonOpen || nyOpen);
+}
+
+bool ModifyPositionStops(const ulong ticket,
+                         const double stopLoss,
+                         const double takeProfit,
+                         uint &retcode,
+                         string &retMsg)
+{
+   MqlTradeRequest request;
+   MqlTradeResult result;
+   ZeroMemory(request);
+   ZeroMemory(result);
+
+   request.action = TRADE_ACTION_SLTP;
+   request.position = ticket;
+   request.symbol = _Symbol;
+   request.sl = stopLoss;
+   request.tp = takeProfit;
+
+   bool sent = OrderSend(request, result);
+   retcode = result.retcode;
+   retMsg = result.comment;
+
+   if(!sent && retcode == 0)
+      retcode = (uint)GetLastError();
+
+   return ((sent && retcode == TRADE_RETCODE_DONE) ||
+           retcode == TRADE_RETCODE_NO_CHANGES);
+}
+
+void ApplyProfitProtection(const double ask, const double bid)
+{
+   if(!InpEnableProfitProtect || InpProtectTriggerPoints <= 0)
+      return;
+
+   int stepTrigger = InpProtectStepTriggerPoints;
+   if(stepTrigger <= 0)
+      stepTrigger = InpProtectTriggerPoints;
+
+   int stepMove = InpProtectStepMovePoints;
+   if(stepMove < 0)
+      stepMove = 0;
+
+   long stopLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   long freezeLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL);
+   long minLimitPoints = (stopLevelPoints > freezeLevelPoints ? stopLevelPoints : freezeLevelPoints);
+   double minDistance = 0.0;
+   if(minLimitPoints > 0)
+      minDistance = (minLimitPoints + 1) * _Point; // 严格避开最小止损/冻结距离边界
+
+   for(int i = PositionsTotal() - 1; i >= 0; --i)
+   {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket))
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol ||
+         PositionGetInteger(POSITION_MAGIC) != InpMagicNumber)
+      {
+         continue;
+      }
+
+      ENUM_POSITION_TYPE posType = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
+      if(posType != POSITION_TYPE_BUY && posType != POSITION_TYPE_SELL)
+         continue;
+
+      double openPrice = PositionGetDouble(POSITION_PRICE_OPEN);
+      double currentSL = PositionGetDouble(POSITION_SL);
+      double currentTP = PositionGetDouble(POSITION_TP);
+
+      double profitPoints = 0.0;
+      if(posType == POSITION_TYPE_BUY)
+         profitPoints = (bid - openPrice) / _Point;
+      else
+         profitPoints = (openPrice - ask) / _Point;
+
+      if(profitPoints < InpProtectTriggerPoints)
+         continue;
+
+      int steps = 0;
+      if(stepTrigger > 0 && stepMove > 0)
+         steps = (int)MathFloor((profitPoints - InpProtectTriggerPoints) / stepTrigger);
+
+      double lockPoints = InpProtectBreakevenOffsetPt + (double)steps * stepMove;
+      if(lockPoints < InpProtectBreakevenOffsetPt)
+         lockPoints = InpProtectBreakevenOffsetPt;
+
+      double targetSL = 0.0;
+      if(posType == POSITION_TYPE_BUY)
+         targetSL = openPrice + lockPoints * _Point;
+      else
+         targetSL = openPrice - lockPoints * _Point;
+
+      if(posType == POSITION_TYPE_BUY)
+      {
+         double maxAllowedSL = bid - minDistance;
+         if(minDistance > 0.0 && targetSL > maxAllowedSL)
+            targetSL = maxAllowedSL;
+
+         if(currentTP > 0.0 && targetSL >= currentTP)
+            targetSL = currentTP - _Point;
+
+         targetSL = NormalizeDouble(targetSL, _Digits);
+         if(targetSL <= 0.0 || targetSL >= bid)
+            continue;
+         if(currentSL > 0.0 && targetSL <= currentSL + _Point * 0.5)
+            continue;
+      }
+      else
+      {
+         double minAllowedSL = ask + minDistance;
+         if(minDistance > 0.0 && targetSL < minAllowedSL)
+            targetSL = minAllowedSL;
+
+         if(currentTP > 0.0 && targetSL <= currentTP)
+            targetSL = currentTP + _Point;
+
+         targetSL = NormalizeDouble(targetSL, _Digits);
+         if(targetSL <= ask)
+            continue;
+         if(currentSL > 0.0 && targetSL >= currentSL - _Point * 0.5)
+            continue;
+      }
+
+      uint retcode = 0;
+      string retMsg = "";
+      if(ModifyPositionStops(ticket, targetSL, currentTP, retcode, retMsg))
+      {
+         LogInfo(StringFormat("Profit protect moved: ticket=%s type=%s profit=%.1fpt oldSL=%s newSL=%s",
+                              (string)ticket,
+                              (posType == POSITION_TYPE_BUY ? "BUY" : "SELL"),
+                              profitPoints,
+                              DoubleToString(currentSL, _Digits),
+                              DoubleToString(targetSL, _Digits)));
+      }
+      else
+      {
+         LogInfo(StringFormat("Profit protect failed: ticket=%s ret=%u msg=%s targetSL=%s",
+                              (string)ticket,
+                              retcode,
+                              retMsg,
+                              DoubleToString(targetSL, _Digits)));
+      }
+   }
 }
 
 int CountEAOpenPositions()
@@ -994,13 +1146,20 @@ int OnInit()
    // 初始化指标句柄
    hBands = iBands(_Symbol, _Period, InpBandsPeriod, InpBandsShift, InpBandsDeviation, PRICE_CLOSE);
    hFractals = iFractals(_Symbol, InpFractalTimeframe);
-   hTrendMA = iMA(_Symbol, PERIOD_H1, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+   if(InpUseTrendFilter)
+      hTrendMA = iMA(_Symbol, PERIOD_H1, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+   else
+      hTrendMA = INVALID_HANDLE;
    hATR = iATR(_Symbol, InpATRTimeframe, InpATRPeriod);
 
-   if(hBands == INVALID_HANDLE || hFractals == INVALID_HANDLE ||
-      hTrendMA == INVALID_HANDLE || hATR == INVALID_HANDLE)
+   if(hBands == INVALID_HANDLE || hFractals == INVALID_HANDLE || hATR == INVALID_HANDLE)
    {
       Print("Failed to initialize indicators.");
+      return INIT_FAILED;
+   }
+   if(InpUseTrendFilter && hTrendMA == INVALID_HANDLE)
+   {
+      Print("Failed to initialize H1 trend MA indicator.");
       return INIT_FAILED;
    }
 
@@ -1047,6 +1206,8 @@ void OnTick()
    long spread = SymbolInfoInteger(_Symbol, SYMBOL_SPREAD);
    bool allowSpread = (spread <= InpMaxSpreadPoints);
    int positionCount = CountEAOpenPositions();
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
 
    // 刚平仓时跳过“旧信号”复用：只允许后续重新触发后的新信号再次开仓
    bool justBecameFlat = (lastKnownPositionCount > 0 && positionCount == 0);
@@ -1066,6 +1227,9 @@ void OnTick()
    }
    lastKnownPositionCount = positionCount;
 
+   // 持仓管理独立于开仓过滤，避免浮盈回吐后再被打止损
+   ApplyProfitProtection(ask, bid);
+
    // 单仓模式：已有本EA持仓时，禁止再次开仓
    bool allowPosition = (!InpSinglePositionOnly || positionCount == 0);
 
@@ -1081,16 +1245,18 @@ void OnTick()
    }
 
    double trendMA = 0.0;
-   if(!ReadTrendMA(trendMA))
+   bool allowBuyTrend = true;
+   bool allowSellTrend = true;
+   if(InpUseTrendFilter)
    {
-      LogInfo("CopyBuffer failed for H1 trend MA.");
-      return;
+      if(!ReadTrendMA(trendMA))
+      {
+         LogInfo("CopyBuffer failed for H1 trend MA.");
+         return;
+      }
+      allowBuyTrend = (bid > trendMA);
+      allowSellTrend = (ask < trendMA);
    }
-
-   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
-   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
-   bool allowBuyTrend = (bid > trendMA);
-   bool allowSellTrend = (ask < trendMA);
 
    if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry)
    {
