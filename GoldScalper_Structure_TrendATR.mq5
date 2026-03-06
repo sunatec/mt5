@@ -16,9 +16,9 @@ enum ENUM_TRADE_STATE
 };
 
 input group "=== Trading Settings ==="
-input double   InpLots               = 0.01;   // 下单手数
+input double   InpLots               = 0.03;   // 下单手数
 input int      InpStopLossPoints     = 3000;   // 亚盘时段使用固定止损（点）
-input int      InpTakeProfitPoints   = 12000;   // 固定止盈（点），<=0 表示不设 TP
+input int      InpTakeProfitPoints   = 10000;   // 固定止盈（点），<=0 表示不设 TP
 input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
 input int      InpSlippagePoints     = 200;    // 允许滑点（点）
 input int      InpMaxOrderRetries    = 3;      // 等待突破状态下连续下单失败的最大重试次数（<=0 表示失败即重置）
@@ -27,7 +27,7 @@ input long     InpMagicNumber        = 888888; // EA 魔术号，用于识别本
 input bool     InpSinglePositionOnly = true;   // true=同品种同Magic仅允许1单；false=允许同时持有多单
 
 input group "=== Time Settings (GMT Control) ==="
-input bool     InpUseTimeFilter      = true;   // 是否启用GMT时段过滤
+input bool     InpUseTimeFilter      = false;   // 是否启用GMT时段过滤
 input int      InpBrokerGMTOffset    = 0;      // 经纪商服务器时间相对GMT偏移（小时）
 input int      InpStartHourGMT       = 1;      // 允许开仓起始小时（GMT，含）
 input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT，不含）
@@ -52,14 +52,15 @@ input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
 
 input group "=== H1 Trend Filter ==="
 input bool              InpUseTrendFilter = false;       // 是否启用H1趋势均线过滤
-input int               InpTrendMAPeriod = 200;     // H1趋势均线周期（常用50或200）
+input int               InpTrendMAPeriod = 50;     // H1趋势均线周期（常用50或200）
 input ENUM_MA_METHOD    InpTrendMAMethod = MODE_EMA;    // H1均线类型
 input ENUM_APPLIED_PRICE InpTrendMAPrice = PRICE_CLOSE; // H1均线价格源
 
 input group "=== ATR Dynamic StopLoss ==="
 input int               InpATRPeriod         = 14;         // ATR周期
-input ENUM_TIMEFRAMES   InpATRTimeframe      = PERIOD_M15; // ATR计算周期
-input double            InpATRMultiplier     = 1.8;        // ATR止损倍数
+input ENUM_TIMEFRAMES   InpATRTimeframe      = PERIOD_M5; // ATR计算周期
+input double            InpATRMultiplier     = 1.5;        // ATR止损倍数
+input int               InpATRMaxSLPoints    = 6000;       // ATR止损最大上限（点），<=0不限制
 input bool              InpStrictATRInEuUs   = true; // 欧美盘若波动幅度指标获取失败则跳过下单
 input int               InpLondonStartGMT    = 7;   // 伦敦开盘小时（GMT，含）
 input int               InpLondonEndGMT      = 17;  // 伦敦收盘小时（GMT，不含）
@@ -69,9 +70,9 @@ input int               InpNewYorkEndGMT     = 22;  // 纽约收盘小时（GMT�
 input group "=== Profit Protection (Trailing Stop) ==="
 input bool              InpEnableProfitProtect      = true;  // 是否启用利润保护移动止损
 input int               InpProtectTriggerPoints     = 6000;  // 浮盈达到该点数后触发首次保本
-input int               InpProtectBreakevenOffsetPt = 100;   // 首次触发时止损移动到开仓价 +/- 该点数
-input int               InpProtectStepTriggerPoints = 2000;  // 浮盈每增加该点数，执行下一次抬升
-input int               InpProtectStepMovePoints    = 2000;  // 每一步止损推进点数
+input int               InpProtectBreakevenOffsetPt = 1000;   // 首次触发时止损移动到开仓价 +/- 该点数
+input int               InpProtectStepTriggerPoints = 3000;  // 浮盈每增加该点数，执行下一次抬升
+input int               InpProtectStepMovePoints    = 1300;  // 每一步止损推进点数
 
 input group "=== Debug ==="
 input bool     InpDebugLog           = true;   // 是否打印调试日志
@@ -79,6 +80,7 @@ input int      InpLogIntervalSec     = 10;     // 调试日志最小间隔秒数
 input bool     InpDiagReentryLog     = true;   // 是否打印布林收回信号摘要诊断
 input bool     InpDiagReentryDetailLog = false; // 是否打印布林收回详细诊断（字段较多）
 input bool     InpDiagTickReboundLog = true;   // 是否打印Tick反弹进场被拦截原因
+input bool     InpLogTradeLifecycle  = true;   // 是否打印每笔交易开/平仓摘要（便于复盘调参）
 
 CTrade trade;                           // 交易执行对象
 int    hBands    = INVALID_HANDLE;      // 布林线句柄
@@ -104,6 +106,13 @@ datetime         lastTickSellAttemptBarTime = 0;   // 当前K线回落做空最�
 datetime         lastTickBuyDiagBarTime = 0;       // 当前K线反弹做多最近一次打印诊断K线时间
 datetime         lastTickSellDiagBarTime = 0;      // 当前K线回落做空最近一次打印诊断K线时间
 int              lastKnownPositionCount = 0;       // 上一个tick记录的本EA持仓数（用于识别刚平仓）
+bool             wasEntryBlocked = false;          // 上一tick是否处于开仓阻塞状态
+string           lastBlockReasonKey = "";          // 上一tick的阻塞原因（用于去重）
+long             trackedPosIds[];                  // 追踪中的持仓ID（用于平仓时计算点数）
+double           trackedPosEntryPrices[];          // 追踪持仓的开仓价
+int              trackedPosDirections[];           // 方向：1=BUY,-1=SELL
+double           trackedPosInitSLs[];              // 开仓初始SL
+double           trackedPosInitTPs[];              // 开仓初始TP
 
 bool ShouldLog()
 {
@@ -154,6 +163,237 @@ void AppendFailReason(string &reasons, const string reason)
    if(reasons != "")
       reasons += "|";
    reasons += reason;
+}
+
+int FindTrackedPositionIndex(const long positionId)
+{
+   int total = ArraySize(trackedPosIds);
+   for(int i = 0; i < total; ++i)
+   {
+      if(trackedPosIds[i] == positionId)
+         return i;
+   }
+   return -1;
+}
+
+void RemoveTrackedPositionByIndex(const int idx)
+{
+   int total = ArraySize(trackedPosIds);
+   if(idx < 0 || idx >= total)
+      return;
+
+   int last = total - 1;
+   if(idx != last)
+   {
+      trackedPosIds[idx] = trackedPosIds[last];
+      trackedPosEntryPrices[idx] = trackedPosEntryPrices[last];
+      trackedPosDirections[idx] = trackedPosDirections[last];
+      trackedPosInitSLs[idx] = trackedPosInitSLs[last];
+      trackedPosInitTPs[idx] = trackedPosInitTPs[last];
+   }
+
+   ArrayResize(trackedPosIds, last);
+   ArrayResize(trackedPosEntryPrices, last);
+   ArrayResize(trackedPosDirections, last);
+   ArrayResize(trackedPosInitSLs, last);
+   ArrayResize(trackedPosInitTPs, last);
+}
+
+void UpsertTrackedPosition(const long positionId,
+                           const double entryPrice,
+                           const int direction,
+                           const double initSL,
+                           const double initTP)
+{
+   if(positionId <= 0 || direction == 0)
+      return;
+
+   int idx = FindTrackedPositionIndex(positionId);
+   if(idx < 0)
+   {
+      int newSize = ArraySize(trackedPosIds) + 1;
+      ArrayResize(trackedPosIds, newSize);
+      ArrayResize(trackedPosEntryPrices, newSize);
+      ArrayResize(trackedPosDirections, newSize);
+      ArrayResize(trackedPosInitSLs, newSize);
+      ArrayResize(trackedPosInitTPs, newSize);
+      idx = newSize - 1;
+   }
+
+   trackedPosIds[idx] = positionId;
+   trackedPosEntryPrices[idx] = entryPrice;
+   trackedPosDirections[idx] = direction;
+   trackedPosInitSLs[idx] = initSL;
+   trackedPosInitTPs[idx] = initTP;
+}
+
+bool PopTrackedPosition(const long positionId,
+                        double &entryPrice,
+                        int &direction,
+                        double &initSL,
+                        double &initTP)
+{
+   int idx = FindTrackedPositionIndex(positionId);
+   if(idx < 0)
+      return false;
+
+   entryPrice = trackedPosEntryPrices[idx];
+   direction = trackedPosDirections[idx];
+   initSL = trackedPosInitSLs[idx];
+   initTP = trackedPosInitTPs[idx];
+   RemoveTrackedPositionByIndex(idx);
+   return true;
+}
+
+string DealTypeToText(const ENUM_DEAL_TYPE dealType)
+{
+   switch(dealType)
+   {
+      case DEAL_TYPE_BUY:  return "BUY";
+      case DEAL_TYPE_SELL: return "SELL";
+   }
+   return "OTHER";
+}
+
+string DealEntryToText(const ENUM_DEAL_ENTRY entryType)
+{
+   switch(entryType)
+   {
+      case DEAL_ENTRY_IN:     return "IN";
+      case DEAL_ENTRY_OUT:    return "OUT";
+      case DEAL_ENTRY_INOUT:  return "INOUT";
+      case DEAL_ENTRY_OUT_BY: return "OUT_BY";
+   }
+   return "UNKNOWN";
+}
+
+string DealReasonToText(const ENUM_DEAL_REASON reason)
+{
+   switch(reason)
+   {
+      case DEAL_REASON_CLIENT:    return "CLIENT";
+      case DEAL_REASON_MOBILE:    return "MOBILE";
+      case DEAL_REASON_WEB:       return "WEB";
+      case DEAL_REASON_EXPERT:    return "EXPERT";
+      case DEAL_REASON_SL:        return "SL";
+      case DEAL_REASON_TP:        return "TP";
+      case DEAL_REASON_SO:        return "SO";
+      case DEAL_REASON_ROLLOVER:  return "ROLLOVER";
+      case DEAL_REASON_VMARGIN:   return "VMARGIN";
+   }
+   return "OTHER";
+}
+
+void LogTradeLifecycleByDeal(const ulong dealTicket)
+{
+   if(!InpLogTradeLifecycle)
+      return;
+
+   if(dealTicket == 0 || !HistoryDealSelect(dealTicket))
+      return;
+
+   string symbol = HistoryDealGetString(dealTicket, DEAL_SYMBOL);
+   long magic = (long)HistoryDealGetInteger(dealTicket, DEAL_MAGIC);
+   if(symbol != _Symbol || magic != InpMagicNumber)
+      return;
+
+   ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(dealTicket, DEAL_ENTRY);
+   ENUM_DEAL_TYPE dealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(dealTicket, DEAL_TYPE);
+   ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(dealTicket, DEAL_REASON);
+   long positionId = (long)HistoryDealGetInteger(dealTicket, DEAL_POSITION_ID);
+   double dealPrice = HistoryDealGetDouble(dealTicket, DEAL_PRICE);
+   double dealVolume = HistoryDealGetDouble(dealTicket, DEAL_VOLUME);
+
+   if(entryType == DEAL_ENTRY_IN)
+   {
+      double sl = HistoryDealGetDouble(dealTicket, DEAL_SL);
+      double tp = HistoryDealGetDouble(dealTicket, DEAL_TP);
+      if(!MathIsValidNumber(sl) || sl <= 0.0)
+         sl = 0.0;
+      if(!MathIsValidNumber(tp) || tp <= 0.0)
+         tp = 0.0;
+
+      int direction = 0;
+      if(dealType == DEAL_TYPE_BUY)
+         direction = 1;
+      else if(dealType == DEAL_TYPE_SELL)
+         direction = -1;
+
+      if(direction != 0 && positionId > 0)
+         UpsertTrackedPosition(positionId, dealPrice, direction, sl, tp);
+
+      double slPoints = 0.0;
+      double tpPoints = 0.0;
+      if(direction == 1)
+      {
+         if(sl > 0.0)
+            slPoints = (dealPrice - sl) / _Point;
+         if(tp > 0.0)
+            tpPoints = (tp - dealPrice) / _Point;
+      }
+      else if(direction == -1)
+      {
+         if(sl > 0.0)
+            slPoints = (sl - dealPrice) / _Point;
+         if(tp > 0.0)
+            tpPoints = (dealPrice - tp) / _Point;
+      }
+
+      double rr = 0.0;
+      if(slPoints > 0.0 && tpPoints > 0.0)
+         rr = tpPoints / slPoints;
+
+      Print(StringFormat("Trade IN: deal=%s pos=%s type=%s vol=%.2f price=%s sl=%s tp=%s slPts=%.1f tpPts=%.1f rr=%.2f reason=%s",
+                         (string)dealTicket,
+                         LongToString(positionId),
+                         DealTypeToText(dealType),
+                         dealVolume,
+                         DoubleToString(dealPrice, _Digits),
+                         DoubleToString(sl, _Digits),
+                         DoubleToString(tp, _Digits),
+                         slPoints,
+                         tpPoints,
+                         rr,
+                         DealReasonToText(reason)));
+      return;
+   }
+
+   if(entryType == DEAL_ENTRY_OUT || entryType == DEAL_ENTRY_OUT_BY || entryType == DEAL_ENTRY_INOUT)
+   {
+      double profit = HistoryDealGetDouble(dealTicket, DEAL_PROFIT);
+      double swap = HistoryDealGetDouble(dealTicket, DEAL_SWAP);
+      double commission = HistoryDealGetDouble(dealTicket, DEAL_COMMISSION);
+      double net = profit + swap + commission;
+
+      double entryPrice = 0.0;
+      int direction = 0;
+      double initSL = 0.0;
+      double initTP = 0.0;
+      bool hasTracked = PopTrackedPosition(positionId, entryPrice, direction, initSL, initTP);
+
+      double pnlPoints = 0.0;
+      if(hasTracked && direction != 0)
+      {
+         if(direction == 1)
+            pnlPoints = (dealPrice - entryPrice) / _Point;
+         else
+            pnlPoints = (entryPrice - dealPrice) / _Point;
+      }
+
+      Print(StringFormat("Trade OUT: deal=%s pos=%s entryType=%s closeType=%s vol=%.2f exit=%s entry=%s pnlPts=%.1f net=%.2f reason=%s initSL=%s initTP=%s",
+                         (string)dealTicket,
+                         LongToString(positionId),
+                         DealEntryToText(entryType),
+                         DealTypeToText(dealType),
+                         dealVolume,
+                         DoubleToString(dealPrice, _Digits),
+                         DoubleToString(entryPrice, _Digits),
+                         pnlPoints,
+                         net,
+                         DealReasonToText(reason),
+                         DoubleToString(initSL, _Digits),
+                         DoubleToString(initTP, _Digits)));
+   }
 }
 
 void ResetState(const string reason = "")
@@ -553,6 +793,18 @@ bool BuildStopLossPrice(const ENUM_ORDER_TYPE type,
       {
          slDistance = atrValue * InpATRMultiplier;
          usedATR = true;
+
+         if(InpATRMaxSLPoints > 0)
+         {
+            double maxAtrDistance = InpATRMaxSLPoints * _Point;
+            if(slDistance > maxAtrDistance)
+            {
+               LogInfo(StringFormat("ATR SL capped: raw=%.1fpt cap=%dpt",
+                                    slDistance / _Point,
+                                    InpATRMaxSLPoints));
+               slDistance = maxAtrDistance;
+            }
+         }
       }
       else if(InpStrictATRInEuUs)
       {
@@ -1147,7 +1399,7 @@ int OnInit()
    hBands = iBands(_Symbol, _Period, InpBandsPeriod, InpBandsShift, InpBandsDeviation, PRICE_CLOSE);
    hFractals = iFractals(_Symbol, InpFractalTimeframe);
    if(InpUseTrendFilter)
-      hTrendMA = iMA(_Symbol, PERIOD_H1, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+      hTrendMA = iMA(_Symbol, PERIOD_M15, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
    else
       hTrendMA = INVALID_HANDLE;
    hATR = iATR(_Symbol, InpATRTimeframe, InpATRPeriod);
@@ -1199,6 +1451,19 @@ void OnDeinit(const int reason)
    Print("GoldScalper_Structure_TrendATR deinitialized. reason=", reason);
 }
 
+void OnTradeTransaction(const MqlTradeTransaction &trans,
+                        const MqlTradeRequest &request,
+                        const MqlTradeResult &result)
+{
+   if(!InpLogTradeLifecycle)
+      return;
+
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD)
+      return;
+
+   LogTradeLifecycleByDeal(trans.deal);
+}
+
 void OnTick()
 {
    int currentGMT = 0;
@@ -1235,13 +1500,29 @@ void OnTick()
 
    if(!allowTime || !allowSpread || !allowPosition)
    {
-      LogInfo(StringFormat("Entry blocked: allowTime=%s gmt=%d spread=%d/%d allowPosition=%s pos=%d state=%s",
-                           BoolToText(allowTime), currentGMT, spread, InpMaxSpreadPoints,
-                           BoolToText(allowPosition), positionCount, TradeStateToText(currentState)));
+      // 仅在阻塞首次出现或阻塞类型变化时打印，避免同一原因在每个tick重复刷屏
+      string blockReasonKey = StringFormat("time=%s|spread=%s|position=%s|state=%s",
+                                           BoolToText(allowTime),
+                                           BoolToText(allowSpread),
+                                           BoolToText(allowPosition),
+                                           TradeStateToText(currentState));
+      if(!wasEntryBlocked || blockReasonKey != lastBlockReasonKey)
+      {
+         LogInfo(StringFormat("Entry blocked: allowTime=%s gmt=%d spread=%d/%d allowPosition=%s pos=%d state=%s",
+                              BoolToText(allowTime), currentGMT, spread, InpMaxSpreadPoints,
+                              BoolToText(allowPosition), positionCount, TradeStateToText(currentState)));
+         lastBlockReasonKey = blockReasonKey;
+      }
+      wasEntryBlocked = true;
 
       if(currentState != STATE_IDLE)
          ResetState("filters blocked during pending signal.");
       return;
+   }
+   else if(wasEntryBlocked)
+   {
+      wasEntryBlocked = false;
+      lastBlockReasonKey = "";
    }
 
    double trendMA = 0.0;
