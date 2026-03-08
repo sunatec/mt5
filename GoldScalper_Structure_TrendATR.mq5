@@ -15,6 +15,13 @@ enum ENUM_TRADE_STATE
    STATE_WAIT_SELL_BREAK   // 已触发做空观察：等待下破结构位
 };
 
+enum ENUM_FAST_REENTRY_STATE
+{
+   FAST_REENTRY_IDLE = 0,
+   FAST_WAIT_BUY_BREAK,
+   FAST_WAIT_SELL_BREAK
+};
+
 input group "=== Trading Settings ==="
 input double   InpLots               = 0.03;   // 下单手数
 input int      InpStopLossPoints     = 3000;   // 亚盘时段使用固定止损（点）
@@ -36,9 +43,12 @@ input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
 input bool     InpEnableBandReentry       = false;  // 启用布林带收回进场
 input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
+input bool     InpEnableM1FastBreakReentry = false; // 启用独立布林触发设伏 + M1上一根高低点实时突破进场
 input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
 input int      InpTickReboundPoints        = 1000;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
+input int      InpM1FastBreakSLBufferPoints = 300;   // 极速版止损缓冲点数：基于 M1[1] 高/低点上下偏移
+input int      InpM1FastCooldownMinutes    = 30;    // 极速版同方向亏损止损后的冷却分钟数，<=0关闭
 
 input group "=== Indicator Settings ==="
 input int      InpBandsPeriod        = 20;     // 布林线周期
@@ -96,15 +106,26 @@ double trendMABuff[];                   // H1趋势均线缓存
 double atrBuff[];                       // ATR缓存
 
 ENUM_TRADE_STATE currentState        = STATE_IDLE; // 当前状态机状态
+ENUM_FAST_REENTRY_STATE fastReentryState = FAST_REENTRY_IDLE; // M1极速版等待状态
 double           targetBreakoutPrice = 0.0;        // 当前等待突破的结构位价格
 datetime         signalTime          = 0;          // 进入等待状态时刻（用于超时）
 int              failedSubmitCount   = 0;          // 当前等待信号下连续下单失败次数
 datetime         nextSubmitAllowedAt = 0;          // 下次允许重试下单的时间
 datetime         lastSignalBarTime   = 0;          // 最近一次处理过的已收盘信号K线时间
+datetime         fastSignalTime      = 0;          // M1极速版设伏时间（用于超时）
+datetime         fastSignalBarTime   = 0;          // 最近一次设伏所对应的已收盘信号K线时间
 datetime         lastTickBuyAttemptBarTime = 0;    // 当前K线反弹做多最近一次尝试下单K线时间
 datetime         lastTickSellAttemptBarTime = 0;   // 当前K线回落做空最近一次尝试下单K线时间
 datetime         lastTickBuyDiagBarTime = 0;       // 当前K线反弹做多最近一次打印诊断K线时间
 datetime         lastTickSellDiagBarTime = 0;      // 当前K线回落做空最近一次打印诊断K线时间
+datetime         lastFastBuyAttemptBarTime = 0;    // M1极速突破做多最近一次尝试下单的M1当前K线时间
+datetime         lastFastSellAttemptBarTime = 0;   // M1极速突破做空最近一次尝试下单的M1当前K线时间
+datetime         lastFastBuyDiagBarTime = 0;       // M1极速突破做多最近一次打印诊断的M1当前K线时间
+datetime         lastFastSellDiagBarTime = 0;      // M1极速突破做空最近一次打印诊断的M1当前K线时间
+datetime         lastFastIdleDiagBarTime = 0;      // M1极速版空闲状态最近一次打印诊断的M1当前K线时间
+datetime         lastFastConfigDiagBarTime = 0;    // M1极速版配置问题最近一次打印诊断的M1当前K线时间
+datetime         lastFastBuyCooldownDiagBarTime = 0;  // M1极速版做多冷却最近一次打印诊断的M1当前K线时间
+datetime         lastFastSellCooldownDiagBarTime = 0; // M1极速版做空冷却最近一次打印诊断的M1当前K线时间
 int              lastKnownPositionCount = 0;       // 上一个tick记录的本EA持仓数（用于识别刚平仓）
 bool             wasEntryBlocked = false;          // 上一tick是否处于开仓阻塞状态
 string           lastBlockReasonKey = "";          // 上一tick的阻塞原因（用于去重）
@@ -156,6 +177,49 @@ string TradeStateToText(const ENUM_TRADE_STATE state)
          return "WAIT_SELL_BREAK";
    }
    return "UNKNOWN";
+}
+
+string TimeframeToText(const ENUM_TIMEFRAMES timeframe)
+{
+   switch(timeframe)
+   {
+      case PERIOD_M1:   return "M1";
+      case PERIOD_M2:   return "M2";
+      case PERIOD_M3:   return "M3";
+      case PERIOD_M4:   return "M4";
+      case PERIOD_M5:   return "M5";
+      case PERIOD_M6:   return "M6";
+      case PERIOD_M10:  return "M10";
+      case PERIOD_M12:  return "M12";
+      case PERIOD_M15:  return "M15";
+      case PERIOD_M20:  return "M20";
+      case PERIOD_M30:  return "M30";
+      case PERIOD_H1:   return "H1";
+      case PERIOD_H2:   return "H2";
+      case PERIOD_H3:   return "H3";
+      case PERIOD_H4:   return "H4";
+      case PERIOD_H6:   return "H6";
+      case PERIOD_H8:   return "H8";
+      case PERIOD_H12:  return "H12";
+      case PERIOD_D1:   return "D1";
+      case PERIOD_W1:   return "W1";
+      case PERIOD_MN1:  return "MN1";
+   }
+   return EnumToString(timeframe);
+}
+
+string FastReentryStateToText(const ENUM_FAST_REENTRY_STATE state)
+{
+   switch(state)
+   {
+      case FAST_REENTRY_IDLE:
+         return "FAST_IDLE";
+      case FAST_WAIT_BUY_BREAK:
+         return "FAST_WAIT_BUY_BREAK";
+      case FAST_WAIT_SELL_BREAK:
+         return "FAST_WAIT_SELL_BREAK";
+   }
+   return "FAST_UNKNOWN";
 }
 
 void AppendFailReason(string &reasons, const string reason)
@@ -303,6 +367,8 @@ void LogTradeLifecycleByDeal(const ulong dealTicket)
    long positionId = (long)HistoryDealGetInteger(dealTicket, DEAL_POSITION_ID);
    double dealPrice = HistoryDealGetDouble(dealTicket, DEAL_PRICE);
    double dealVolume = HistoryDealGetDouble(dealTicket, DEAL_VOLUME);
+   string dealComment = HistoryDealGetString(dealTicket, DEAL_COMMENT);
+   string chartTf = TimeframeToText((ENUM_TIMEFRAMES)_Period);
 
    if(entryType == DEAL_ENTRY_IN)
    {
@@ -343,9 +409,9 @@ void LogTradeLifecycleByDeal(const ulong dealTicket)
       if(slPoints > 0.0 && tpPoints > 0.0)
          rr = tpPoints / slPoints;
 
-      Print(StringFormat("Trade IN: deal=%s pos=%s type=%s vol=%.2f price=%s sl=%s tp=%s slPts=%.1f tpPts=%.1f rr=%.2f reason=%s",
+      Print(StringFormat("Trade IN: deal=%s pos=%s type=%s vol=%.2f price=%s sl=%s tp=%s slPts=%.1f tpPts=%.1f rr=%.2f reason=%s magic=%I64d chartTF=%s comment=%s",
                          (string)dealTicket,
-                         LongToString(positionId),
+                         (string)positionId,
                          DealTypeToText(dealType),
                          dealVolume,
                          DoubleToString(dealPrice, _Digits),
@@ -354,7 +420,10 @@ void LogTradeLifecycleByDeal(const ulong dealTicket)
                          slPoints,
                          tpPoints,
                          rr,
-                         DealReasonToText(reason)));
+                         DealReasonToText(reason),
+                         magic,
+                         chartTf,
+                         dealComment));
       return;
    }
 
@@ -380,9 +449,9 @@ void LogTradeLifecycleByDeal(const ulong dealTicket)
             pnlPoints = (entryPrice - dealPrice) / _Point;
       }
 
-      Print(StringFormat("Trade OUT: deal=%s pos=%s entryType=%s closeType=%s vol=%.2f exit=%s entry=%s pnlPts=%.1f net=%.2f reason=%s initSL=%s initTP=%s",
+      Print(StringFormat("Trade OUT: deal=%s pos=%s entryType=%s closeType=%s vol=%.2f exit=%s entry=%s pnlPts=%.1f net=%.2f reason=%s initSL=%s initTP=%s magic=%I64d chartTF=%s comment=%s",
                          (string)dealTicket,
-                         LongToString(positionId),
+                         (string)positionId,
                          DealEntryToText(entryType),
                          DealTypeToText(dealType),
                          dealVolume,
@@ -392,7 +461,10 @@ void LogTradeLifecycleByDeal(const ulong dealTicket)
                          net,
                          DealReasonToText(reason),
                          DoubleToString(initSL, _Digits),
-                         DoubleToString(initTP, _Digits)));
+                         DoubleToString(initTP, _Digits),
+                         magic,
+                         chartTf,
+                         dealComment));
    }
 }
 
@@ -406,6 +478,42 @@ void ResetState(const string reason = "")
 
    if(reason != "")
       LogInfo("State reset: " + reason);
+}
+
+void ResetFastReentryState(const string reason = "")
+{
+   ENUM_FAST_REENTRY_STATE prevState = fastReentryState;
+   datetime prevSignalBarTime = fastSignalBarTime;
+   datetime prevSignalTime = fastSignalTime;
+
+   fastReentryState = FAST_REENTRY_IDLE;
+   fastSignalTime = 0;
+   fastSignalBarTime = 0;
+
+   if(reason != "")
+      LogInfo(StringFormat("Fast state reset: %s prev=%s sourceBar=%s armedFor=%dsec",
+                           reason,
+                           FastReentryStateToText(prevState),
+                           (prevSignalBarTime > 0 ? TimeToString(prevSignalBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0"),
+                           (prevSignalTime > 0 ? (int)(TimeCurrent() - prevSignalTime) : 0)));
+}
+
+void ArmFastReentryState(const ENUM_FAST_REENTRY_STATE newState,
+                         const datetime sourceBarTime,
+                         const string message)
+{
+   fastReentryState = newState;
+   fastSignalTime = TimeCurrent();
+   fastSignalBarTime = sourceBarTime;
+   lastFastBuyDiagBarTime = 0;
+   lastFastSellDiagBarTime = 0;
+   lastFastIdleDiagBarTime = 0;
+   lastFastBuyCooldownDiagBarTime = 0;
+   lastFastSellCooldownDiagBarTime = 0;
+   Print(message);
+   LogInfo(StringFormat("Fast state armed: state=%s sourceBar=%s",
+                        FastReentryStateToText(newState),
+                        (sourceBarTime > 0 ? TimeToString(sourceBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0")));
 }
 
 void BeginWatchState(const ENUM_TRADE_STATE newState,
@@ -677,18 +785,23 @@ int CountEAOpenPositions()
    return count;
 }
 
-bool ReadBandsByShift(const int shift, double &upper, double &lower)
+bool ReadBandsByHandle(const int bandsHandle, const int shift, double &upper, double &lower)
 {
    // iBands: 0=中轨,1=上轨,2=下轨
-   if(CopyBuffer(hBands, 1, shift, 1, upperBuff) < 1)
+   if(CopyBuffer(bandsHandle, 1, shift, 1, upperBuff) < 1)
       return false;
 
-   if(CopyBuffer(hBands, 2, shift, 1, lowerBuff) < 1)
+   if(CopyBuffer(bandsHandle, 2, shift, 1, lowerBuff) < 1)
       return false;
 
    upper = upperBuff[0];
    lower = lowerBuff[0];
    return true;
+}
+
+bool ReadBandsByShift(const int shift, double &upper, double &lower)
+{
+   return ReadBandsByHandle(hBands, shift, upper, lower);
 }
 
 bool ReadBands(double &upper, double &lower)
@@ -715,14 +828,19 @@ bool ReadATR(double &atrValue)
    return (MathIsValidNumber(atrValue) && atrValue > 0.0);
 }
 
-bool ReadBarByShift(const int shift, MqlRates &bar)
+bool ReadBarByShiftOnTf(const ENUM_TIMEFRAMES timeframe, const int shift, MqlRates &bar)
 {
    MqlRates rates[1];
-   if(CopyRates(_Symbol, _Period, shift, 1, rates) < 1)
+   if(CopyRates(_Symbol, timeframe, shift, 1, rates) < 1)
       return false;
 
    bar = rates[0];
    return true;
+}
+
+bool ReadBarByShift(const int shift, MqlRates &bar)
+{
+   return ReadBarByShiftOnTf(_Period, shift, bar);
 }
 
 bool IsValidPrice(const double value)
@@ -771,6 +889,133 @@ bool IsSignalTimedOut()
       periodSec = 60;
 
    return (TimeCurrent() - signalTime) > (periodSec * InpSignalTimeoutBars);
+}
+
+bool IsFastSignalTimedOut()
+{
+   int periodSec = PeriodSeconds(_Period);
+   if(periodSec <= 0)
+      periodSec = 60;
+
+   return (fastSignalTime > 0 && (TimeCurrent() - fastSignalTime) > (periodSec * InpSignalTimeoutBars));
+}
+
+bool IsM1FastCooldownActive(const ENUM_ORDER_TYPE orderType,
+                            datetime &lastCloseTime,
+                            int &remainingSec,
+                            ulong &lastDealTicket,
+                            double &lastNetProfit)
+{
+   lastCloseTime = 0;
+   remainingSec = 0;
+   lastDealTicket = 0;
+   lastNetProfit = 0.0;
+
+   if(InpM1FastCooldownMinutes <= 0)
+      return false;
+
+   int lookbackSec = MathMax(InpM1FastCooldownMinutes * 60, 7200);
+   if(!HistorySelect(TimeCurrent() - lookbackSec, TimeCurrent()))
+      return false;
+
+   int dealsTotal = HistoryDealsTotal();
+   for(int i = dealsTotal - 1; i >= 0; --i)
+   {
+      ulong dealTicket = HistoryDealGetTicket(i);
+      if(dealTicket == 0)
+         continue;
+
+      if((long)HistoryDealGetInteger(dealTicket, DEAL_MAGIC) != InpMagicNumber)
+         continue;
+      if(HistoryDealGetString(dealTicket, DEAL_SYMBOL) != _Symbol)
+         continue;
+
+      ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(dealTicket, DEAL_ENTRY);
+      if(entryType != DEAL_ENTRY_OUT && entryType != DEAL_ENTRY_OUT_BY && entryType != DEAL_ENTRY_INOUT)
+         continue;
+
+      ENUM_DEAL_TYPE dealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(dealTicket, DEAL_TYPE);
+      bool wasBuyPosition = (dealType == DEAL_TYPE_SELL);
+      bool wasSellPosition = (dealType == DEAL_TYPE_BUY);
+
+      if((orderType == ORDER_TYPE_BUY && !wasBuyPosition) ||
+         (orderType == ORDER_TYPE_SELL && !wasSellPosition))
+      {
+         continue;
+      }
+
+      ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(dealTicket, DEAL_REASON);
+      double profit = HistoryDealGetDouble(dealTicket, DEAL_PROFIT);
+      double swap = HistoryDealGetDouble(dealTicket, DEAL_SWAP);
+      double commission = HistoryDealGetDouble(dealTicket, DEAL_COMMISSION);
+      double netProfit = profit + swap + commission;
+      datetime closeTime = (datetime)HistoryDealGetInteger(dealTicket, DEAL_TIME);
+
+      lastCloseTime = closeTime;
+      lastDealTicket = dealTicket;
+      lastNetProfit = netProfit;
+
+      if(reason == DEAL_REASON_SL && netProfit < 0.0)
+      {
+         remainingSec = InpM1FastCooldownMinutes * 60 - (int)(TimeCurrent() - closeTime);
+         if(remainingSec > 0)
+            return true;
+      }
+      break;
+   }
+
+   return false;
+}
+
+bool BuildM1FastBreakStopLossPrice(const ENUM_ORDER_TYPE type,
+                                   const double entryPrice,
+                                   const MqlRates &m1SignalBar,
+                                   double &stopLossPrice)
+{
+   double bufferDistance = MathMax(0, InpM1FastBreakSLBufferPoints) * _Point;
+   double rawStop = 0.0;
+
+   if(type == ORDER_TYPE_BUY)
+   {
+      if(!IsValidPrice(m1SignalBar.low))
+         return false;
+      rawStop = m1SignalBar.low - bufferDistance;
+   }
+   else
+   {
+      if(!IsValidPrice(m1SignalBar.high))
+         return false;
+      rawStop = m1SignalBar.high + bufferDistance;
+   }
+
+   long stopsLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   double minStopDistance = stopsLevelPoints * _Point;
+
+   if(type == ORDER_TYPE_BUY)
+   {
+      double maxAllowedStop = entryPrice - (minStopDistance + _Point);
+      if(stopsLevelPoints > 0 && rawStop > maxAllowedStop)
+      {
+         rawStop = maxAllowedStop;
+         LogInfo(StringFormat("M1 fast BUY SL adjusted by StopLevel: required>%d pt", (int)stopsLevelPoints));
+      }
+   }
+   else
+   {
+      double minAllowedStop = entryPrice + (minStopDistance + _Point);
+      if(stopsLevelPoints > 0 && rawStop < minAllowedStop)
+      {
+         rawStop = minAllowedStop;
+         LogInfo(StringFormat("M1 fast SELL SL adjusted by StopLevel: required>%d pt", (int)stopsLevelPoints));
+      }
+   }
+
+   stopLossPrice = NormalizeDouble(rawStop, _Digits);
+   if((type == ORDER_TYPE_BUY && stopLossPrice >= entryPrice) ||
+      (type == ORDER_TYPE_SELL && stopLossPrice <= entryPrice))
+      return false;
+
+   return true;
 }
 
 bool BuildStopLossPrice(const ENUM_ORDER_TYPE type,
@@ -848,7 +1093,13 @@ double BuildTakeProfitPrice(const ENUM_ORDER_TYPE type, const double price)
    return NormalizeDouble(price - InpTakeProfitPoints * _Point, _Digits);
 }
 
-bool TryOpenReentryOrder(const ENUM_ORDER_TYPE type, const double price, const int currentGMT)
+bool TryOpenReentryOrderEx(const ENUM_ORDER_TYPE type,
+                          const double price,
+                          const int currentGMT,
+                          const bool useCustomSL,
+                          const double customSL,
+                          const string orderComment,
+                          const string slModeLabel)
 {
    string side = (type == ORDER_TYPE_BUY ? "BUY" : "SELL");
 
@@ -858,40 +1109,58 @@ bool TryOpenReentryOrder(const ENUM_ORDER_TYPE type, const double price, const i
       return false;
    }
 
-   double sl = 0.0;
+   double sl = customSL;
    bool usedATR = false;
-   if(!BuildStopLossPrice(type, price, currentGMT, sl, usedATR))
+   if(!useCustomSL)
    {
-      LogInfo(side + " blocked: ATR unavailable in EU/US session.");
-      return false;
+      if(!BuildStopLossPrice(type, price, currentGMT, sl, usedATR))
+      {
+         LogInfo(side + " blocked: ATR unavailable in EU/US session.");
+         return false;
+      }
    }
 
    double tp = BuildTakeProfitPrice(type, price);
+   string modeLabel = slModeLabel;
+   if(modeLabel == "")
+      modeLabel = (usedATR ? "ATR" : "Fixed");
+
    LogInfo(StringFormat("%s submit(reentry): price=%s sl=%s tp=%s mode=%s",
                         side,
                         DoubleToString(price, _Digits),
                         DoubleToString(sl, _Digits),
                         DoubleToString(tp, _Digits),
-                        (usedATR ? "ATR" : "Fixed")));
+                        modeLabel));
 
    bool isOpened = false;
    if(type == ORDER_TYPE_BUY)
-      isOpened = trade.Buy(InpLots, _Symbol, price, sl, tp, "BB Reentry Buy");
+      isOpened = trade.Buy(InpLots, _Symbol, price, sl, tp, orderComment);
    else
-      isOpened = trade.Sell(InpLots, _Symbol, price, sl, tp, "BB Reentry Sell");
+      isOpened = trade.Sell(InpLots, _Symbol, price, sl, tp, orderComment);
 
    if(isOpened)
    {
       Print(side, " opened (reentry): ", DoubleToString(price, _Digits),
             " SL=", DoubleToString(sl, _Digits),
             " TP=", DoubleToString(tp, _Digits),
-            " mode=", (usedATR ? "ATR" : "Fixed"));
+            " mode=", modeLabel);
       ResetState();
       return true;
    }
 
    HandleOrderFailure(side);
    return false;
+}
+
+bool TryOpenReentryOrder(const ENUM_ORDER_TYPE type, const double price, const int currentGMT)
+{
+   return TryOpenReentryOrderEx(type,
+                                price,
+                                currentGMT,
+                                false,
+                                0.0,
+                                (type == ORDER_TYPE_BUY ? "BB Reentry Buy" : "BB Reentry Sell"),
+                                "");
 }
 
 bool ProcessStructureBreakout(const int currentGMT,
@@ -1250,6 +1519,374 @@ bool ProcessTickReboundReentry(const int currentGMT,
    return false;
 }
 
+bool ProcessM1FastBreakReentry(const int currentGMT,
+                               const double ask,
+                               const double bid,
+                               const double trendMA,
+                               const bool allowBuyTrend,
+                               const bool allowSellTrend)
+{
+   datetime liveBarTimeM1 = iTime(_Symbol, PERIOD_M1, 0);
+
+   if(!InpEnableM1FastBreakReentry)
+   {
+      if(fastReentryState != FAST_REENTRY_IDLE)
+         ResetFastReentryState("M1 fast mode disabled.");
+      return false;
+   }
+
+   if(fastReentryState == FAST_REENTRY_IDLE)
+   {
+      double upper = 0.0;
+      double lower = 0.0;
+      if(!ReadBands(upper, lower))
+      {
+         LogInfo("M1 fast idle skipped: CopyBuffer failed for Bollinger Bands.");
+         return false;
+      }
+
+      bool touchedLowerBand = (bid <= lower);
+      bool touchedUpperBand = (ask >= upper);
+      datetime sourceBarTime = iTime(_Symbol, _Period, 0);
+
+      if(touchedLowerBand && touchedUpperBand)
+      {
+         if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastIdleDiagBarTime)
+         {
+            LogInfo(StringFormat("M1 fast arm skipped: both bands touched (bid=%s ask=%s lower=%s upper=%s).",
+                                 DoubleToString(bid, _Digits),
+                                 DoubleToString(ask, _Digits),
+                                 DoubleToString(lower, _Digits),
+                                 DoubleToString(upper, _Digits)));
+            lastFastIdleDiagBarTime = liveBarTimeM1;
+         }
+         return false;
+      }
+
+      if(touchedLowerBand)
+      {
+         datetime buyCooldownCloseTime = 0;
+         int buyCooldownRemainingSec = 0;
+         ulong buyCooldownDealTicket = 0;
+         double buyCooldownNetProfit = 0.0;
+         if(IsM1FastCooldownActive(ORDER_TYPE_BUY,
+                                   buyCooldownCloseTime,
+                                   buyCooldownRemainingSec,
+                                   buyCooldownDealTicket,
+                                   buyCooldownNetProfit))
+         {
+            if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastBuyCooldownDiagBarTime)
+            {
+               LogInfo(StringFormat("M1 fast BUY cooldown active: lower touch ignored. remain=%dsec lastSLDeal=%s close=%s net=%.2f",
+                                    buyCooldownRemainingSec,
+                                    (string)buyCooldownDealTicket,
+                                    TimeToString(buyCooldownCloseTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS),
+                                    buyCooldownNetProfit));
+               lastFastBuyCooldownDiagBarTime = liveBarTimeM1;
+            }
+            return false;
+         }
+
+         if(!InpEnableTickReboundBuy || !allowBuyTrend)
+         {
+            if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastConfigDiagBarTime)
+            {
+               string buyArmReasons = "";
+               if(!InpEnableTickReboundBuy)
+                  AppendFailReason(buyArmReasons, "buy_switch_off");
+               if(!allowBuyTrend)
+                  AppendFailReason(buyArmReasons, StringFormat("trend_block(bid=%s<=ma=%s)",
+                                   DoubleToString(bid, _Digits),
+                                   DoubleToString(trendMA, _Digits)));
+               if(buyArmReasons == "")
+                  buyArmReasons = "unknown";
+
+               LogInfo(StringFormat("M1 fast BUY not armed after lower touch: bid=%s lower=%s reason=%s",
+                                    DoubleToString(bid, _Digits),
+                                    DoubleToString(lower, _Digits),
+                                    buyArmReasons));
+               lastFastConfigDiagBarTime = liveBarTimeM1;
+            }
+            return false;
+         }
+
+         ArmFastReentryState(FAST_WAIT_BUY_BREAK,
+                             sourceBarTime,
+                             StringFormat("M1 fast BUY armed: lower band touched bid=%s lower=%s, waiting Ask > previous M1 high.",
+                                          DoubleToString(bid, _Digits),
+                                          DoubleToString(lower, _Digits)));
+      }
+      else if(touchedUpperBand)
+      {
+         datetime sellCooldownCloseTime = 0;
+         int sellCooldownRemainingSec = 0;
+         ulong sellCooldownDealTicket = 0;
+         double sellCooldownNetProfit = 0.0;
+         if(IsM1FastCooldownActive(ORDER_TYPE_SELL,
+                                   sellCooldownCloseTime,
+                                   sellCooldownRemainingSec,
+                                   sellCooldownDealTicket,
+                                   sellCooldownNetProfit))
+         {
+            if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastSellCooldownDiagBarTime)
+            {
+               LogInfo(StringFormat("M1 fast SELL cooldown active: upper touch ignored. remain=%dsec lastSLDeal=%s close=%s net=%.2f",
+                                    sellCooldownRemainingSec,
+                                    (string)sellCooldownDealTicket,
+                                    TimeToString(sellCooldownCloseTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS),
+                                    sellCooldownNetProfit));
+               lastFastSellCooldownDiagBarTime = liveBarTimeM1;
+            }
+            return false;
+         }
+
+         if(!InpEnableTickReboundSell || !allowSellTrend)
+         {
+            if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastConfigDiagBarTime)
+            {
+               string sellArmReasons = "";
+               if(!InpEnableTickReboundSell)
+                  AppendFailReason(sellArmReasons, "sell_switch_off");
+               if(!allowSellTrend)
+                  AppendFailReason(sellArmReasons, StringFormat("trend_block(ask=%s>=ma=%s)",
+                                   DoubleToString(ask, _Digits),
+                                   DoubleToString(trendMA, _Digits)));
+               if(sellArmReasons == "")
+                  sellArmReasons = "unknown";
+
+               LogInfo(StringFormat("M1 fast SELL not armed after upper touch: ask=%s upper=%s reason=%s",
+                                    DoubleToString(ask, _Digits),
+                                    DoubleToString(upper, _Digits),
+                                    sellArmReasons));
+               lastFastConfigDiagBarTime = liveBarTimeM1;
+            }
+            return false;
+         }
+
+         ArmFastReentryState(FAST_WAIT_SELL_BREAK,
+                             sourceBarTime,
+                             StringFormat("M1 fast SELL armed: upper band touched ask=%s upper=%s, waiting Bid < previous M1 low.",
+                                          DoubleToString(ask, _Digits),
+                                          DoubleToString(upper, _Digits)));
+      }
+      else
+      {
+         if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastIdleDiagBarTime)
+         {
+            LogInfo("M1 fast idle: waiting Bollinger touch to arm.");
+            lastFastIdleDiagBarTime = liveBarTimeM1;
+         }
+         return false;
+      }
+
+      if(liveBarTimeM1 > 0)
+         lastFastIdleDiagBarTime = liveBarTimeM1;
+   }
+
+   if(IsFastSignalTimedOut())
+   {
+      ResetFastReentryState("fast signal timeout.");
+      return false;
+   }
+
+   MqlRates liveBarM1;
+   MqlRates signalBarM1;
+   if(!ReadBarByShiftOnTf(PERIOD_M1, 0, liveBarM1) || !ReadBarByShiftOnTf(PERIOD_M1, 1, signalBarM1))
+   {
+      LogInfo("M1 fast reentry skipped: CopyRates failed for M1 bars.");
+      return false;
+   }
+
+   bool waitBuy = (fastReentryState == FAST_WAIT_BUY_BREAK);
+   bool waitSell = (fastReentryState == FAST_WAIT_SELL_BREAK);
+
+   datetime buyCooldownCloseTime = 0;
+   int buyCooldownRemainingSec = 0;
+   ulong buyCooldownDealTicket = 0;
+   double buyCooldownNetProfit = 0.0;
+   bool buyCooldownActive = IsM1FastCooldownActive(ORDER_TYPE_BUY,
+                                                   buyCooldownCloseTime,
+                                                   buyCooldownRemainingSec,
+                                                   buyCooldownDealTicket,
+                                                   buyCooldownNetProfit);
+
+   datetime sellCooldownCloseTime = 0;
+   int sellCooldownRemainingSec = 0;
+   ulong sellCooldownDealTicket = 0;
+   double sellCooldownNetProfit = 0.0;
+   bool sellCooldownActive = IsM1FastCooldownActive(ORDER_TYPE_SELL,
+                                                    sellCooldownCloseTime,
+                                                    sellCooldownRemainingSec,
+                                                    sellCooldownDealTicket,
+                                                    sellCooldownNetProfit);
+
+   if(waitBuy && buyCooldownActive)
+   {
+      ResetFastReentryState(StringFormat("BUY cooldown active remain=%dsec lastSLDeal=%s",
+                                         buyCooldownRemainingSec,
+                                         (string)buyCooldownDealTicket));
+      return false;
+   }
+
+   if(waitSell && sellCooldownActive)
+   {
+      ResetFastReentryState(StringFormat("SELL cooldown active remain=%dsec lastSLDeal=%s",
+                                         sellCooldownRemainingSec,
+                                         (string)sellCooldownDealTicket));
+      return false;
+   }
+
+   bool buyTrigger = (ask > signalBarM1.high);
+   bool sellTrigger = (bid < signalBarM1.low);
+   bool buyAlreadyTried = (liveBarM1.time == lastFastBuyAttemptBarTime);
+   bool sellAlreadyTried = (liveBarM1.time == lastFastSellAttemptBarTime);
+
+   bool buyReady = (waitBuy &&
+                    InpEnableTickReboundBuy &&
+                    buyTrigger &&
+                    allowBuyTrend &&
+                    !buyAlreadyTried);
+
+   bool sellReady = (waitSell &&
+                     InpEnableTickReboundSell &&
+                     sellTrigger &&
+                     allowSellTrend &&
+                     !sellAlreadyTried);
+
+   if(InpDiagTickReboundLog)
+   {
+      if(waitBuy && !buyReady && liveBarM1.time != lastFastBuyDiagBarTime)
+      {
+         string buyReasons = "";
+         if(!InpEnableTickReboundBuy)
+            AppendFailReason(buyReasons, "buy_switch_off");
+         if(!buyTrigger)
+            AppendFailReason(buyReasons, StringFormat("no_break(ask=%s<=m1High=%s)",
+                             DoubleToString(ask, _Digits),
+                             DoubleToString(signalBarM1.high, _Digits)));
+         if(!allowBuyTrend)
+            AppendFailReason(buyReasons, StringFormat("trend_block(bid=%s<=ma=%s)",
+                             DoubleToString(bid, _Digits),
+                             DoubleToString(trendMA, _Digits)));
+         if(buyAlreadyTried)
+            AppendFailReason(buyReasons, "already_tried_this_m1_bar");
+         if(buyReasons == "")
+            buyReasons = "unknown";
+
+         Print(StringFormat("M1 fast BUY waiting: state=%s sourceBar=%s m1(O=%s H=%s L=%s C=%s) ask=%s need>%s allowBuyTrend=%s reason=%s",
+                            FastReentryStateToText(fastReentryState),
+                            (fastSignalBarTime > 0 ? TimeToString(fastSignalBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0"),
+                            DoubleToString(signalBarM1.open, _Digits),
+                            DoubleToString(signalBarM1.high, _Digits),
+                            DoubleToString(signalBarM1.low, _Digits),
+                            DoubleToString(signalBarM1.close, _Digits),
+                            DoubleToString(ask, _Digits),
+                            DoubleToString(signalBarM1.high, _Digits),
+                            BoolToText(allowBuyTrend),
+                            buyReasons));
+         lastFastBuyDiagBarTime = liveBarM1.time;
+      }
+
+      if(waitSell && !sellReady && liveBarM1.time != lastFastSellDiagBarTime)
+      {
+         string sellReasons = "";
+         if(!InpEnableTickReboundSell)
+            AppendFailReason(sellReasons, "sell_switch_off");
+         if(!sellTrigger)
+            AppendFailReason(sellReasons, StringFormat("no_break(bid=%s>=m1Low=%s)",
+                             DoubleToString(bid, _Digits),
+                             DoubleToString(signalBarM1.low, _Digits)));
+         if(!allowSellTrend)
+            AppendFailReason(sellReasons, StringFormat("trend_block(ask=%s>=ma=%s)",
+                             DoubleToString(ask, _Digits),
+                             DoubleToString(trendMA, _Digits)));
+         if(sellAlreadyTried)
+            AppendFailReason(sellReasons, "already_tried_this_m1_bar");
+         if(sellReasons == "")
+            sellReasons = "unknown";
+
+         Print(StringFormat("M1 fast SELL waiting: state=%s sourceBar=%s m1(O=%s H=%s L=%s C=%s) bid=%s need<%s allowSellTrend=%s reason=%s",
+                            FastReentryStateToText(fastReentryState),
+                            (fastSignalBarTime > 0 ? TimeToString(fastSignalBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0"),
+                            DoubleToString(signalBarM1.open, _Digits),
+                            DoubleToString(signalBarM1.high, _Digits),
+                            DoubleToString(signalBarM1.low, _Digits),
+                            DoubleToString(signalBarM1.close, _Digits),
+                            DoubleToString(bid, _Digits),
+                            DoubleToString(signalBarM1.low, _Digits),
+                            BoolToText(allowSellTrend),
+                            sellReasons));
+         lastFastSellDiagBarTime = liveBarM1.time;
+      }
+   }
+
+   if(buyReady)
+   {
+      double sl = 0.0;
+      if(!BuildM1FastBreakStopLossPrice(ORDER_TYPE_BUY, ask, signalBarM1, sl))
+      {
+         LogInfo(StringFormat("M1 fast BUY blocked: failed to build structure SL. ask=%s m1Low=%s buffer=%d",
+                              DoubleToString(ask, _Digits),
+                              DoubleToString(signalBarM1.low, _Digits),
+                              InpM1FastBreakSLBufferPoints));
+         return false;
+      }
+
+      lastFastBuyAttemptBarTime = liveBarM1.time;
+      LogInfo(StringFormat("M1 fast BUY trigger: state=%s sourceBar=%s m1High=%s m1Low=%s ask=%s sl=%s",
+                           FastReentryStateToText(fastReentryState),
+                           (fastSignalBarTime > 0 ? TimeToString(fastSignalBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0"),
+                           DoubleToString(signalBarM1.high, _Digits),
+                           DoubleToString(signalBarM1.low, _Digits),
+                           DoubleToString(ask, _Digits),
+                           DoubleToString(sl, _Digits)));
+      if(TryOpenReentryOrderEx(ORDER_TYPE_BUY, ask, currentGMT, true, sl, "BB Fast M1 Buy", "M1Struct"))
+      {
+         ResetFastReentryState();
+         return true;
+      }
+      LogInfo(StringFormat("M1 fast BUY order not opened: retcode=%u msg=%s state=%s",
+                           trade.ResultRetcode(),
+                           trade.ResultRetcodeDescription(),
+                           FastReentryStateToText(fastReentryState)));
+      return false;
+   }
+
+   if(sellReady)
+   {
+      double sl = 0.0;
+      if(!BuildM1FastBreakStopLossPrice(ORDER_TYPE_SELL, bid, signalBarM1, sl))
+      {
+         LogInfo(StringFormat("M1 fast SELL blocked: failed to build structure SL. bid=%s m1High=%s buffer=%d",
+                              DoubleToString(bid, _Digits),
+                              DoubleToString(signalBarM1.high, _Digits),
+                              InpM1FastBreakSLBufferPoints));
+         return false;
+      }
+
+      lastFastSellAttemptBarTime = liveBarM1.time;
+      LogInfo(StringFormat("M1 fast SELL trigger: state=%s sourceBar=%s m1High=%s m1Low=%s bid=%s sl=%s",
+                           FastReentryStateToText(fastReentryState),
+                           (fastSignalBarTime > 0 ? TimeToString(fastSignalBarTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS) : "0"),
+                           DoubleToString(signalBarM1.high, _Digits),
+                           DoubleToString(signalBarM1.low, _Digits),
+                           DoubleToString(bid, _Digits),
+                           DoubleToString(sl, _Digits)));
+      if(TryOpenReentryOrderEx(ORDER_TYPE_SELL, bid, currentGMT, true, sl, "BB Fast M1 Sell", "M1Struct"))
+      {
+         ResetFastReentryState();
+         return true;
+      }
+      LogInfo(StringFormat("M1 fast SELL order not opened: retcode=%u msg=%s state=%s",
+                           trade.ResultRetcode(),
+                           trade.ResultRetcodeDescription(),
+                           FastReentryStateToText(fastReentryState)));
+      return false;
+   }
+
+   return false;
+}
+
 void ProcessReentrySignals(const int currentGMT,
                            const double ask,
                            const double bid,
@@ -1430,7 +2067,7 @@ int OnInit()
 
    if(InpEnableStructureBreakout && !InpUseClosedBarBands)
       Print("Note: Bands use current bar ticks. Backtest with 'Every tick based on real ticks'.");
-   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry)
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry && !InpEnableM1FastBreakReentry)
       Print("Warning: all entry modes are disabled, EA will not open any order.");
 
    Print("GoldScalper_Structure_TrendATR initialized.");
@@ -1479,14 +2116,23 @@ void OnTick()
    if(justBecameFlat)
    {
       datetime liveBarTime = iTime(_Symbol, _Period, 0);
+      datetime liveBarTimeM1 = iTime(_Symbol, PERIOD_M1, 0);
       datetime closedBarTime = iTime(_Symbol, _Period, 1);
       if(liveBarTime > 0)
       {
          lastTickBuyAttemptBarTime = liveBarTime;
          lastTickSellAttemptBarTime = liveBarTime;
       }
+      if(liveBarTimeM1 > 0)
+      {
+         lastFastBuyAttemptBarTime = liveBarTimeM1;
+         lastFastSellAttemptBarTime = liveBarTimeM1;
+      }
       if(closedBarTime > 0)
          lastSignalBarTime = closedBarTime;
+
+      if(fastReentryState != FAST_REENTRY_IDLE)
+         ResetFastReentryState("position just closed.");
 
       LogInfo("Position just closed: stale reentry signals skipped.");
    }
@@ -1517,6 +2163,8 @@ void OnTick()
 
       if(currentState != STATE_IDLE)
          ResetState("filters blocked during pending signal.");
+      if(fastReentryState != FAST_REENTRY_IDLE)
+         ResetFastReentryState("filters blocked during fast signal.");
       return;
    }
    else if(wasEntryBlocked)
@@ -1539,11 +2187,13 @@ void OnTick()
       allowSellTrend = (ask < trendMA);
    }
 
-   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry)
+   if(!InpEnableStructureBreakout && !InpEnableBandReentry && !InpEnableTickReboundReentry && !InpEnableM1FastBreakReentry)
    {
       LogInfo("Entry blocked: all entry modes are disabled.");
       if(currentState != STATE_IDLE)
          ResetState("all entry modes disabled.");
+      if(fastReentryState != FAST_REENTRY_IDLE)
+         ResetFastReentryState("all entry modes disabled.");
       return;
    }
 
@@ -1552,6 +2202,9 @@ void OnTick()
       return;
 
    if(ProcessTickReboundReentry(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend))
+      return;
+
+   if(ProcessM1FastBreakReentry(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend))
       return;
 
    ProcessReentrySignals(currentGMT, ask, bid, allowBuyTrend, allowSellTrend);
