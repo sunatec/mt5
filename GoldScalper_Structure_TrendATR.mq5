@@ -24,7 +24,7 @@ enum ENUM_FAST_REENTRY_STATE
 
 input group "=== Trading Settings ==="
 input double   InpLots               = 0.03;   // 下单手数
-input int      InpStopLossPoints     = 3000;   // 亚盘时段使用固定止损（点）
+input int      InpStopLossPoints     = 5000;   // 亚盘时段使用固定止损（点）
 input int      InpTakeProfitPoints   = 10000;   // 固定止盈（点），<=0 表示不设 TP
 input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
 input int      InpSlippagePoints     = 200;    // 允许滑点（点）
@@ -48,7 +48,7 @@ input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹�
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
 input int      InpTickReboundPoints        = 1000;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
 input int      InpM1FastBreakSLBufferPoints = 300;   // 极速版止损缓冲点数：基于 M1[1] 高/低点上下偏移
-input int      InpM1FastCooldownMinutes    = 30;    // 极速版同方向亏损止损后的冷却分钟数，<=0关闭
+input int      InpM1FastCooldownMinutes    = 30;    // 同方向亏损止损后的冷却分钟数，适用于全部进场模式，<=0关闭
 
 input group "=== Indicator Settings ==="
 input int      InpBandsPeriod        = 20;     // 布林线周期
@@ -79,7 +79,7 @@ input int               InpNewYorkEndGMT     = 22;  // 纽约收盘小时（GMT�
 
 input group "=== Profit Protection (Trailing Stop) ==="
 input bool              InpEnableProfitProtect      = true;  // 是否启用利润保护移动止损
-input int               InpProtectTriggerPoints     = 6000;  // 浮盈达到该点数后触发首次保本
+input int               InpProtectTriggerPoints     = 6200;  // 浮盈达到该点数后触发首次保本
 input int               InpProtectBreakevenOffsetPt = 1000;   // 首次触发时止损移动到开仓价 +/- 该点数
 input int               InpProtectStepTriggerPoints = 3000;  // 浮盈每增加该点数，执行下一次抬升
 input int               InpProtectStepMovePoints    = 1300;  // 每一步止损推进点数
@@ -967,6 +967,34 @@ bool IsM1FastCooldownActive(const ENUM_ORDER_TYPE orderType,
    return false;
 }
 
+bool IsLossCooldownBlocked(const ENUM_ORDER_TYPE orderType,
+                          const string contextLabel)
+{
+   datetime cooldownCloseTime = 0;
+   int cooldownRemainingSec = 0;
+   ulong cooldownDealTicket = 0;
+   double cooldownNetProfit = 0.0;
+
+   if(!IsM1FastCooldownActive(orderType,
+                              cooldownCloseTime,
+                              cooldownRemainingSec,
+                              cooldownDealTicket,
+                              cooldownNetProfit))
+   {
+      return false;
+   }
+
+   string side = (orderType == ORDER_TYPE_BUY ? "BUY" : "SELL");
+   LogInfo(StringFormat("%s blocked: %s loss cooldown active. remain=%dsec lastSLDeal=%s close=%s net=%.2f",
+                        side,
+                        contextLabel,
+                        cooldownRemainingSec,
+                        (string)cooldownDealTicket,
+                        TimeToString(cooldownCloseTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS),
+                        cooldownNetProfit));
+   return true;
+}
+
 bool BuildM1FastBreakStopLossPrice(const ENUM_ORDER_TYPE type,
                                    const double entryPrice,
                                    const MqlRates &m1SignalBar,
@@ -1108,6 +1136,9 @@ bool TryOpenReentryOrderEx(const ENUM_ORDER_TYPE type,
       LogInfo(StringFormat("%s cooldown: wait %d sec before retry.", side, (int)(nextSubmitAllowedAt - TimeCurrent())));
       return false;
    }
+
+   if(IsLossCooldownBlocked(type, orderComment))
+      return false;
 
    double sl = customSL;
    bool usedATR = false;
@@ -1267,6 +1298,9 @@ bool ProcessStructureBreakout(const int currentGMT,
                return true;
             }
 
+            if(IsLossCooldownBlocked(ORDER_TYPE_BUY, "Structure Break Buy"))
+               return true;
+
             double sl = 0.0;
             bool usedATR = false;
             if(!BuildStopLossPrice(ORDER_TYPE_BUY, ask, currentGMT, sl, usedATR))
@@ -1334,6 +1368,9 @@ bool ProcessStructureBreakout(const int currentGMT,
                LogInfo(StringFormat("SELL cooldown: wait %d sec before retry.", (int)(nextSubmitAllowedAt - TimeCurrent())));
                return true;
             }
+
+            if(IsLossCooldownBlocked(ORDER_TYPE_SELL, "Structure Break Sell"))
+               return true;
 
             double sl = 0.0;
             bool usedATR = false;
