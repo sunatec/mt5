@@ -42,11 +42,13 @@ input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT
 input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
 input bool     InpEnableBandReentry       = false;  // 启用布林带收回进场
-input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
+input bool     InpEnableTickReboundReentry = false; // 启用当前K线(shift=0)触轨后反弹进场
 input bool     InpEnableM1FastBreakReentry = false; // 启用独立布林触发设伏 + M1上一根高低点实时突破进场
 input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
 input int      InpTickReboundPoints        = 1000;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
+input bool     InpEnableBandDistanceFilter  = true;  // 启用远离布林线过滤：触轨后需远离N点才激活反弹条件
+input int      InpBandDistancePoints        = 3000;    // 远离布林线距离（点）：极值需超出布林轨至少该距离
 input int      InpM1FastBreakSLBufferPoints = 300;   // 极速版止损缓冲点数：基于 M1[1] 高/低点上下偏移
 input int      InpM1FastCooldownMinutes    = 30;    // 同方向亏损止损后的冷却分钟数，适用于全部进场模式，<=0关闭
 
@@ -1442,22 +1444,30 @@ bool ProcessTickReboundReentry(const int currentGMT,
 
    double reboundDistance = InpTickReboundPoints * _Point;
 
+   double bandDistanceRequired = InpBandDistancePoints * _Point;
+
    bool buyPierce = (liveBar.low < lowerLive);
+   double buyAwayDistance = (lowerLive - liveBar.low) / _Point;
+   bool buyAwayOK = (!InpEnableBandDistanceFilter || (lowerLive - liveBar.low) >= bandDistanceRequired);
    double buyBouncePoints = (ask - liveBar.low) / _Point;
    bool buyBounce = ((ask - liveBar.low) >= reboundDistance);
    bool buyAlreadyTried = (liveBar.time == lastTickBuyAttemptBarTime);
    bool buyReady = (InpEnableTickReboundBuy &&
                     buyPierce &&
+                    buyAwayOK &&
                     buyBounce &&
                     allowBuyTrend &&
                     !buyAlreadyTried);
 
    bool sellPierce = (liveBar.high > upperLive);
+   double sellAwayDistance = (liveBar.high - upperLive) / _Point;
+   bool sellAwayOK = (!InpEnableBandDistanceFilter || (liveBar.high - upperLive) >= bandDistanceRequired);
    double sellPullbackPoints = (liveBar.high - bid) / _Point;
    bool sellPullback = ((liveBar.high - bid) >= reboundDistance);
    bool sellAlreadyTried = (liveBar.time == lastTickSellAttemptBarTime);
    bool sellReady = (InpEnableTickReboundSell &&
                      sellPierce &&
+                     sellAwayOK &&
                      sellPullback &&
                      allowSellTrend &&
                      !sellAlreadyTried);
@@ -1481,6 +1491,8 @@ bool ProcessTickReboundReentry(const int currentGMT,
          string buyReasons = "";
          if(!InpEnableTickReboundBuy)
             AppendFailReason(buyReasons, "buy_switch_off");
+         if(!buyAwayOK)
+            AppendFailReason(buyReasons, StringFormat("band_dist_short(%.1f<%dpt)", buyAwayDistance, InpBandDistancePoints));
          if(!buyBounce)
             AppendFailReason(buyReasons, StringFormat("bounce_short(%.1f<%dpt)", buyBouncePoints, InpTickReboundPoints));
          if(!allowBuyTrend)
@@ -1508,6 +1520,8 @@ bool ProcessTickReboundReentry(const int currentGMT,
          string sellReasons = "";
          if(!InpEnableTickReboundSell)
             AppendFailReason(sellReasons, "sell_switch_off");
+         if(!sellAwayOK)
+            AppendFailReason(sellReasons, StringFormat("band_dist_short(%.1f<%dpt)", sellAwayDistance, InpBandDistancePoints));
          if(!sellPullback)
             AppendFailReason(sellReasons, StringFormat("pullback_short(%.1f<%dpt)", sellPullbackPoints, InpTickReboundPoints));
          if(!allowSellTrend)
@@ -1534,22 +1548,24 @@ bool ProcessTickReboundReentry(const int currentGMT,
    if(buyReady)
    {
       lastTickBuyAttemptBarTime = liveBar.time;
-      LogInfo(StringFormat("Tick BUY trigger: low=%s ask=%s rebound=%dpt lower=%s",
+      LogInfo(StringFormat("Tick BUY trigger: low=%s ask=%s rebound=%dpt lower=%s awayDist=%.1fpt",
                            DoubleToString(liveBar.low, _Digits),
                            DoubleToString(ask, _Digits),
                            InpTickReboundPoints,
-                           DoubleToString(lowerLive, _Digits)));
+                           DoubleToString(lowerLive, _Digits),
+                           buyAwayDistance));
       return TryOpenReentryOrder(ORDER_TYPE_BUY, ask, currentGMT);
    }
 
    if(sellReady)
    {
       lastTickSellAttemptBarTime = liveBar.time;
-      LogInfo(StringFormat("Tick SELL trigger: high=%s bid=%s rebound=%dpt upper=%s",
+      LogInfo(StringFormat("Tick SELL trigger: high=%s bid=%s rebound=%dpt upper=%s awayDist=%.1fpt",
                            DoubleToString(liveBar.high, _Digits),
                            DoubleToString(bid, _Digits),
                            InpTickReboundPoints,
-                           DoubleToString(upperLive, _Digits)));
+                           DoubleToString(upperLive, _Digits),
+                           sellAwayDistance));
       return TryOpenReentryOrder(ORDER_TYPE_SELL, bid, currentGMT);
    }
 
@@ -1584,6 +1600,11 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
 
       bool touchedLowerBand = (bid <= lower);
       bool touchedUpperBand = (ask >= upper);
+      double buyBandDist = (lower - bid) / _Point;
+      double sellBandDist = (ask - upper) / _Point;
+      double bandDistReq = InpBandDistancePoints * _Point;
+      bool buyDistOK = (!InpEnableBandDistanceFilter || (lower - bid) >= bandDistReq);
+      bool sellDistOK = (!InpEnableBandDistanceFilter || (ask - upper) >= bandDistReq);
       datetime sourceBarTime = iTime(_Symbol, _Period, 0);
 
       if(touchedLowerBand && touchedUpperBand)
@@ -1624,13 +1645,15 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
             return false;
          }
 
-         if(!InpEnableTickReboundBuy || !allowBuyTrend)
+         if(!InpEnableTickReboundBuy || !allowBuyTrend || !buyDistOK)
          {
             if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastConfigDiagBarTime)
             {
                string buyArmReasons = "";
                if(!InpEnableTickReboundBuy)
                   AppendFailReason(buyArmReasons, "buy_switch_off");
+               if(!buyDistOK)
+                  AppendFailReason(buyArmReasons, StringFormat("band_dist_short(%.1f<%dpt)", buyBandDist, InpBandDistancePoints));
                if(!allowBuyTrend)
                   AppendFailReason(buyArmReasons, StringFormat("trend_block(bid=%s<=ma=%s)",
                                    DoubleToString(bid, _Digits),
@@ -1638,9 +1661,10 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
                if(buyArmReasons == "")
                   buyArmReasons = "unknown";
 
-               LogInfo(StringFormat("M1 fast BUY not armed after lower touch: bid=%s lower=%s reason=%s",
+               LogInfo(StringFormat("M1 fast BUY not armed after lower touch: bid=%s lower=%s bandDist=%.1fpt reason=%s",
                                     DoubleToString(bid, _Digits),
                                     DoubleToString(lower, _Digits),
+                                    buyBandDist,
                                     buyArmReasons));
                lastFastConfigDiagBarTime = liveBarTimeM1;
             }
@@ -1649,9 +1673,10 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
 
          ArmFastReentryState(FAST_WAIT_BUY_BREAK,
                              sourceBarTime,
-                             StringFormat("M1 fast BUY armed: lower band touched bid=%s lower=%s, waiting Ask > previous M1 high.",
+                             StringFormat("M1 fast BUY armed: lower band touched bid=%s lower=%s bandDist=%.1fpt, waiting Ask > previous M1 high.",
                                           DoubleToString(bid, _Digits),
-                                          DoubleToString(lower, _Digits)));
+                                          DoubleToString(lower, _Digits),
+                                          buyBandDist));
       }
       else if(touchedUpperBand)
       {
@@ -1677,13 +1702,15 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
             return false;
          }
 
-         if(!InpEnableTickReboundSell || !allowSellTrend)
+         if(!InpEnableTickReboundSell || !allowSellTrend || !sellDistOK)
          {
             if(InpDiagTickReboundLog && liveBarTimeM1 > 0 && liveBarTimeM1 != lastFastConfigDiagBarTime)
             {
                string sellArmReasons = "";
                if(!InpEnableTickReboundSell)
                   AppendFailReason(sellArmReasons, "sell_switch_off");
+               if(!sellDistOK)
+                  AppendFailReason(sellArmReasons, StringFormat("band_dist_short(%.1f<%dpt)", sellBandDist, InpBandDistancePoints));
                if(!allowSellTrend)
                   AppendFailReason(sellArmReasons, StringFormat("trend_block(ask=%s>=ma=%s)",
                                    DoubleToString(ask, _Digits),
@@ -1691,9 +1718,10 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
                if(sellArmReasons == "")
                   sellArmReasons = "unknown";
 
-               LogInfo(StringFormat("M1 fast SELL not armed after upper touch: ask=%s upper=%s reason=%s",
+               LogInfo(StringFormat("M1 fast SELL not armed after upper touch: ask=%s upper=%s bandDist=%.1fpt reason=%s",
                                     DoubleToString(ask, _Digits),
                                     DoubleToString(upper, _Digits),
+                                    sellBandDist,
                                     sellArmReasons));
                lastFastConfigDiagBarTime = liveBarTimeM1;
             }
@@ -1702,9 +1730,10 @@ bool ProcessM1FastBreakReentry(const int currentGMT,
 
          ArmFastReentryState(FAST_WAIT_SELL_BREAK,
                              sourceBarTime,
-                             StringFormat("M1 fast SELL armed: upper band touched ask=%s upper=%s, waiting Bid < previous M1 low.",
+                             StringFormat("M1 fast SELL armed: upper band touched ask=%s upper=%s bandDist=%.1fpt, waiting Bid < previous M1 low.",
                                           DoubleToString(ask, _Digits),
-                                          DoubleToString(upper, _Digits)));
+                                          DoubleToString(upper, _Digits),
+                                          sellBandDist));
       }
       else
       {
