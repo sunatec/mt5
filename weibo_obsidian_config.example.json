@@ -1,0 +1,29 @@
+{
+  "blogger_url": "https://m.weibo.cn/u/1234567890",
+  "login_url": "https://m.weibo.cn",
+  "profile_dir": "D:\\Scripts\\weibo-profile",
+  "state_file": "D:\\Scripts\\weibo_state.json",
+  "headless": true,
+  "request_timeout_ms": 30000,
+  "initial_wait_ms": 5000,
+  "scroll_count": 3,
+  "scroll_delay_ms": 2500,
+  "detail_fetch": true,
+  "capture_detail_images": true,
+  "detail_image_wait_ms": 4000,
+  "viewer_image_wait_ms": 2500,
+  "max_captured_images_per_post": 12,
+  "state_max_entries": 2000,
+  "exclude_keywords": [
+    "波浪理论详解"
+  ],
+  "note": {
+    "vault_root": "D:\\Obsidian\\MyVault",
+    "mode": "fixed",
+    "fixed_note_path": "Inbox\\weibo-tracker.md",
+    "attachments_dir": "_assets\\weibo",
+    "daily_dir": "Daily",
+    "daily_format": "%Y-%m-%d",
+    "header": "# Weibo Tracker\n"
+  }
+}
