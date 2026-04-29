@@ -42,7 +42,7 @@ input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT
 input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
 input bool     InpEnableBandReentry       = false;  // 启用布林带收回进场
-input bool     InpEnableTickReboundReentry = false; // 启用当前K线(shift=0)触轨后反弹进场
+input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
 input bool     InpEnableM1FastBreakReentry = false; // 启用独立布林触发设伏 + M1上一根高低点实时突破进场
 input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空

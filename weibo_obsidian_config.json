@@ -1,0 +1,63 @@
+{
+  "blogger_url": "https://m.weibo.cn/u/1644724561",
+  "login_url": "https://m.weibo.cn",
+  "profile_dir": "D:\\Scripts\\weibo-profile",
+  "state_file": "D:\\Scripts\\weibo_state.json",
+  "headless": true,
+  "request_timeout_ms": 30000,
+  "initial_wait_ms": 5000,
+  "scroll_count": 3,
+  "scroll_delay_ms": 2500,
+  "detail_fetch": true,
+  "capture_detail_images": true,
+  "detail_image_wait_ms": 4000,
+  "viewer_image_wait_ms": 2500,
+  "max_captured_images_per_post": 12,
+  "min_saved_image_bytes": 12000,
+  "state_max_entries": 2000,
+  "exclude_keywords": [
+    "波浪理论详解"
+  ],
+  "note": {
+    "vault_root": "D:\\Workspace\\ob_vault",
+    "mode": "fixed",
+    "fixed_note_path": "Inbox\\weibo-tracker.md",
+    "attachments_dir": "_assets\\weibo",
+    "daily_dir": "Daily",
+    "daily_format": "%Y-%m-%d",
+    "header": "# Weibo Tracker\n",
+    "category_output": {
+      "enabled": true,
+      "base_dir": "Inbox\\Weibo",
+      "filename_mode": "date",
+      "date_format": "%Y-%m-%d",
+      "filename": "weibo-tracker.md",
+      "folders": {
+        "commodities": "贵金属与原油",
+        "crypto": "加密货币",
+        "other": "其他"
+      },
+      "keywords": {
+        "commodities": [
+          "白银",
+          "黄金",
+          "原油"
+        ],
+        "crypto": [
+          "比特币",
+          "BTC",
+          "ETH",
+          "SOL",
+          "DOGE",
+          "BNB",
+          "XRP",
+          "加密货币",
+          "以太坊",
+          "狗狗币",
+          "山寨币",
+          "指数"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Official 20-address vault candidate pool.
+# Generated on 2026-04-25.
+#
+# Meaning of this file:
+# - These are candidate vault addresses to review from the official Hyperliquid vault app.
+# - They are not the final "keep" list.
+# - Use this file as the first-layer pool, then run stricter filters to shrink it.
+#
+# Official verification basis used here:
+# - Each address was checked through Hyperliquid official API during screening.
+# - Each one returned role = vault.
+# - Each one can be reviewed in the official app path:
+#   https://app.hyperliquid.xyz/vaults/<address>
+#
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x4dec0a851849056e259128464ef28ce78afa27f6
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+0x27d33e77c8e6335089f56e399bf706ae9ad402b9
+0x3005fade4c0df5e1cd187d7062da359416f0eb8e

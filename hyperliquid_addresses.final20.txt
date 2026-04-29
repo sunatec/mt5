@@ -1,0 +1,23 @@
+# Hyperliquid final shortlist generated on 2026-04-25.
+# Filter basis used for this file:
+# - current_positions <= 10
+# - 30d pnl > 0
+# - 30d drawdown <= 18%
+# - leverage <= 3
+# - account_value >= 20000
+# - min score >= 60
+# - top 8 after filtering and scoring
+# - vaults included
+0x6b08bbb2daf57d390538d73542f50d5f735ca420
+0x31dea2516beee92135b96f464eeec3cf292a13f2
+0x34827044cbd4b808fc1b189fce9f50e6dafae7c9
+0x523852be2db1a76a0e088ecbff32e849544054e5
+0xfc667adba8d4837586078f4fdcdc29804337ca06
+0xff4cd3826ecee12acd4329aada4a2d3419fc463c
+0x2d23b731e5f04996a2dfdbe434c7d922afdb5e00
+0x862dd8e68f30693e3d3c9daa42a440bc6d2a1f0c
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x4dec0a851849056e259128464ef28ce78afa27f6
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+0x27d33e77c8e6335089f56e399bf706ae9ad402b9
+0x3005fade4c0df5e1cd187d7062da359416f0eb8e

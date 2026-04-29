@@ -1,0 +1,15 @@
+[Unit]
+Description=Hyperliquid Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/hl-monitor
+ExecStart=/usr/bin/python3 /home/ubuntu/hl-monitor/hyperliquid_monitor.py --config /home/ubuntu/hl-monitor/hyperliquid_monitor_config.json
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
