@@ -219,6 +219,95 @@ One-command final20 example:
   --failed-out .\hyperliquid_final20_failed.csv
 ```
 
+## Hyperliquid Watchlist Builder
+
+Files added:
+
+- `hyperliquid_watchlist_builder.py`
+- `hyperliquid_watchlist_config.example.json`
+
+What it does:
+
+- discovers candidate addresses from official seed vaults, vault leaders, and
+  official leaderboard rows
+- re-checks each address with official `userRole`, `portfolio`,
+  `clearinghouseState`, and `userFillsByTime`
+- keeps a smaller watchlist that is easier to monitor in real time
+- writes a plain text address file that can be used directly by
+  `hyperliquid_monitor.py`
+
+Quick start:
+
+```powershell
+& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py
+```
+
+Or with a JSON config:
+
+```powershell
+& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py --config .\hyperliquid_watchlist_config.example.json
+```
+
+Default outputs:
+
+- `hyperliquid_addresses.watchlist.txt`
+
+Optional outputs:
+
+- `--csv-out .\hyperliquid_watchlist.csv`
+- `--json-out .\hyperliquid_watchlist.json`
+- `--failed-out .\hyperliquid_watchlist_failed.csv`
+
+Useful options:
+
+- `--seed-file .\hyperliquid_addresses.official20.txt`
+- `--discover-limit 20`
+- `--discover-leaderboard-limit 80`
+- `--discover-include-related-vaults`
+- `--include-vaults`
+- `--include-subaccounts`
+- `--min-account-value 20000`
+- `--max-drawdown 0.20`
+- `--max-leverage 3`
+- `--max-positions 10`
+- `--min-score 65`
+- `--min-fills 20`
+- `--min-active-days 5`
+- `--min-win-rate 0.50`
+- `--max-fee-to-volume 0.0025`
+- `--max-watchlist 30`
+- `--pause 0.6`
+
+Example:
+
+```powershell
+& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py `
+  --seed-file .\hyperliquid_addresses.official20.txt `
+  --discover-limit 20 `
+  --discover-leaderboard-limit 100 `
+  --min-account-value 30000 `
+  --max-drawdown 0.18 `
+  --max-leverage 2.5 `
+  --max-positions 8 `
+  --min-score 70 `
+  --min-fills 30 `
+  --min-active-days 7 `
+  --min-win-rate 0.52 `
+  --max-watchlist 25 `
+  --watchlist-out .\hyperliquid_addresses.watchlist.txt `
+  --csv-out .\hyperliquid_watchlist.csv `
+  --json-out .\hyperliquid_watchlist.json `
+  --failed-out .\hyperliquid_watchlist_failed.csv
+```
+
+Feed the result into the monitor:
+
+```powershell
+& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_monitor.py `
+  --addresses-file .\hyperliquid_addresses.watchlist.txt `
+  --config .\hyperliquid_monitor_config.example.json
+```
+
 Parameter cheat sheet for the one-command final20 flow:
 
 - `--discover-pool`: 先进入自动发现候选池模式，而不是只分析你手工给的地址

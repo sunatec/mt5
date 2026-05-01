@@ -1,0 +1,36 @@
+{
+  "network": "mainnet",
+  "poll_seconds": 2.0,
+  "debounce_ms": 800,
+  "targets_file": "/Users/mac/Fan/Dev/mt5/hyperliquid_watchlist_v2/output/hyperliquid_addresses.watchlist.txt",
+  "state_file": "/Users/mac/Fan/Dev/mt5/hyperliquid_watchlist_v2/copytrader/state.json",
+  "follower": {
+    "account_address_env": "HL_ACCOUNT_ADDRESS",
+    "secret_key_env": "HL_SECRET_KEY"
+  },
+  "execution": {
+    "mode": "fixed_notional",
+    "fixed_notional_usd": 1000,
+    "copy_ratio": 1.0,
+    "min_notional_usd": 200,
+    "max_notional_usd": 5000,
+    "max_total_exposure_usd": 20000,
+    "slippage_bps": 15,
+    "reduce_only_on_target_reduce": true
+  },
+  "filters": {
+    "allowed_coins": [
+      "BTC",
+      "ETH",
+      "SOL"
+    ],
+    "min_target_position_change_usd": 1000,
+    "ignore_vaults": true,
+    "ignore_subaccounts": false
+  },
+  "telegram": {
+    "enabled": false,
+    "bot_token_env": "HL_TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "HL_TELEGRAM_CHAT_ID"
+  }
+}

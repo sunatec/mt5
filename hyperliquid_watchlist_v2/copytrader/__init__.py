@@ -1,0 +1,3 @@
+"""
+Hyperliquid copy trading package.
+"""
