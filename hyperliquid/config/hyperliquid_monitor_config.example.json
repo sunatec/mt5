@@ -1,0 +1,37 @@
+{
+  "addresses_file": "./hyperliquid/output/hyperliquid_addresses.final20.txt",
+  "state_file": "./hyperliquid/output/hyperliquid_monitor_state.json",
+  "poll_seconds": 30,
+  "fills_lookback_minutes": 720,
+  "fill_overlap_seconds": 60,
+  "dex": "",
+  "timeout": 20,
+  "pause": 0.3,
+  "max_retries": 4,
+  "retry_backoff": 2,
+  "timezone": "Asia/Shanghai",
+  "heartbeat_hours": 12,
+  "max_fill_lines": 5,
+  "min_change_ratio": 0,
+  "min_change_value": 100,
+  "min_current_value": 500,
+  "notify_startup": true,
+  "notify_errors": false,
+  "telegram_bot_token": "",
+  "telegram_chat_id": "",
+  "feishu_webhook": "",
+  "address_routes": [
+    {
+      "name": "topic-a",
+      "addresses_file": "./hyperliquid/output/hyperliquid_addresses.watchlist_a.txt",
+      "telegram_chat_id": "-1003935181671",
+      "telegram_message_thread_id": 101
+    },
+    {
+      "name": "topic-b",
+      "addresses_file": "./hyperliquid/output/hyperliquid_addresses.watchlist_b.txt",
+      "telegram_chat_id": "-1001234567890",
+      "telegram_message_thread_id": 102
+    }
+  ]
+}

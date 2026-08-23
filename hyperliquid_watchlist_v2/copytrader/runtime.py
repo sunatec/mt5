@@ -134,6 +134,8 @@ def detect_signals(
         new_size = new.size if new else 0.0
         old_value = old.position_value if old else 0.0
         new_value = new.position_value if new else 0.0
+        old_leverage = old.leverage if old else 0.0
+        new_leverage = new.leverage if new else 0.0
         value_change = abs(new_value - old_value)
         if abs(new_size - old_size) < 1e-12:
             continue
@@ -158,6 +160,8 @@ def detect_signals(
                 new_size=new_size,
                 old_value=old_value,
                 new_value=new_value,
+                old_leverage=old_leverage,
+                new_leverage=new_leverage,
             )
         )
     return events
@@ -170,31 +174,89 @@ def current_signed_notional(snapshot: AccountSnapshot, coin: str) -> float:
     return signed_notional(position.size, position.position_value)
 
 
+def coin_allowed(coin: str, settings: dict[str, Any]) -> bool:
+    if settings["allowed_coins"] and coin not in settings["allowed_coins"]:
+        return False
+    if coin in settings["excluded_coins"]:
+        return False
+    return True
+
+
+def normalized_target_leverage(value: float) -> float:
+    return value if value > 0 else 1.0
+
+
+def effective_follow_leverage(target_leverage: float, settings: dict[str, Any]) -> float:
+    return max(normalized_target_leverage(target_leverage), float(settings["min_follow_leverage"]))
+
+
+def signed_fixed_notional(margin_usd: float, leverage: float, size: float) -> float:
+    notional = margin_usd * normalized_target_leverage(leverage)
+    return notional if size > 0 else -notional
+
+
+def scale_current_notional(current: float, old_value: float, new_value: float, new_size: float) -> float:
+    if abs(current) < 1e-12 or old_value <= 0:
+        return 0.0
+    scaled = abs(current) * (new_value / old_value)
+    return scaled if new_size > 0 else -scaled
+
+
 def build_fixed_decisions(
     follower: AccountSnapshot,
     signals: list[SignalEvent],
     settings: dict[str, Any],
 ) -> list[OrderDecision]:
-    notional_deltas: dict[str, float] = defaultdict(float)
+    desired_map: dict[str, float] = {}
+    leverage_map: dict[str, float] = {}
     for event in signals:
-        if settings["allowed_coins"] and event.coin not in settings["allowed_coins"]:
+        if not coin_allowed(event.coin, settings):
             continue
-        fixed = settings["fixed_notional_usd"]
-        if event.action in {"open", "increase"}:
-            notional_deltas[event.coin] += fixed if event.new_size > 0 else -fixed
+        current = desired_map.get(event.coin, current_signed_notional(follower, event.coin))
+        if event.action in {"open", "increase", "flip"}:
+            target_leverage = effective_follow_leverage(event.new_leverage, settings)
+        else:
+            target_leverage = effective_follow_leverage(event.old_leverage, settings)
+        leverage_map[event.coin] = target_leverage
+        if event.action == "open":
+            desired = signed_fixed_notional(
+                settings["fixed_notional_usd"],
+                target_leverage,
+                event.new_size,
+            )
+        elif event.action == "increase":
+            desired = scale_current_notional(
+                current,
+                event.old_value,
+                event.new_value,
+                event.new_size,
+            )
+            if abs(desired) < 1e-12:
+                desired = signed_fixed_notional(
+                    settings["fixed_notional_usd"],
+                    target_leverage,
+                    event.new_size,
+                )
         elif event.action == "flip":
-            notional_deltas[event.coin] += fixed if event.new_size > 0 else -fixed
-        elif event.action in {"decrease", "close"}:
-            notional_deltas[event.coin] += -fixed if event.old_size > 0 else fixed
+            desired = signed_fixed_notional(
+                settings["fixed_notional_usd"],
+                target_leverage,
+                event.new_size,
+            )
+        elif event.action == "decrease":
+            desired = scale_current_notional(
+                current,
+                event.old_value,
+                event.new_value,
+                event.new_size,
+            )
+        else:
+            desired = 0.0
+        desired_map[event.coin] = desired
 
     decisions: list[OrderDecision] = []
-    for coin, delta in sorted(notional_deltas.items()):
+    for coin, desired in sorted(desired_map.items()):
         current = current_signed_notional(follower, coin)
-        desired = current + delta
-        if current > 0 > desired:
-            desired = 0.0
-        if current < 0 < desired:
-            desired = 0.0
         desired = clamp_notional(desired, settings)
         decisions.append(
             OrderDecision(
@@ -203,7 +265,8 @@ def build_fixed_decisions(
                 desired_notional=desired,
                 current_notional=current,
                 delta_notional=desired - current,
-                reason="fixed_notional_signals",
+                reason="fixed_margin_x_target_leverage",
+                target_leverage=leverage_map.get(coin, 1.0),
             )
         )
     return decisions
@@ -220,7 +283,7 @@ def build_proportional_decisions(
         if target.account_value <= 0:
             continue
         for coin, position in target.positions.items():
-            if settings["allowed_coins"] and coin not in settings["allowed_coins"]:
+            if not coin_allowed(coin, settings):
                 continue
             ratio = signed_notional(position.size, position.position_value) / target.account_value
             desired[coin] += ratio * follower_equity * settings["copy_ratio"]
@@ -237,13 +300,14 @@ def build_proportional_decisions(
                 current_notional=current,
                 delta_notional=wanted - current,
                 reason="proportional_target_sync",
+                target_leverage=0.0,
             )
         )
     for coin in sorted(set(follower.positions) - set(desired)):
         current = current_signed_notional(follower, coin)
         if abs(current) < 1e-12:
             continue
-        if settings["allowed_coins"] and coin not in settings["allowed_coins"]:
+        if not coin_allowed(coin, settings):
             continue
         decisions.append(
             OrderDecision(
@@ -253,6 +317,7 @@ def build_proportional_decisions(
                 current_notional=current,
                 delta_notional=-current,
                 reason="target_has_no_position",
+                target_leverage=0.0,
             )
         )
     return decisions
@@ -339,8 +404,9 @@ def render_decisions(decisions: list[OrderDecision]) -> str:
         return "No copy-trade decisions."
     lines = ["[HL CopyTrader]"]
     for item in decisions:
+        leverage_text = f" lev x{format_number(item.target_leverage)}" if item.target_leverage > 0 else ""
         lines.append(
-            f"{item.coin} {item.reason}: current {format_signed(item.current_notional)} -> "
+            f"{item.coin} {item.reason}{leverage_text}: current {format_signed(item.current_notional)} -> "
             f"target {format_signed(item.desired_notional)} delta {format_signed(item.delta_notional)}"
         )
     return "\n".join(lines)

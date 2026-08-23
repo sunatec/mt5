@@ -1,0 +1,16 @@
+# Hyperliquid top-20 shortlist assembled on 2026-04-25.
+# Selection rule for this round:
+# - keep the previous 3 core names
+# - remove prior observation names with overly wide position counts
+# - add 17 more vaults, favoring older vaults, public track records, and
+#   simpler books when that could be verified from public rankings/risk pages
+#
+# Core keepers from the previous round
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x4dec0a851849056e259128464ef28ce78afa27f6
+0x27d33e77c8e6335089f56e399bf706ae9ad402b9
+#
+# Added 17 addresses
+# Higher-priority additions
+#NEW
+0x31dea2516beee92135b96f464eeec3cf292a13f2

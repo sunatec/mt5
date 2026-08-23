@@ -1,0 +1,70 @@
+# Hyperliquid final shortlist generated on 2026-05-03.
+# Filter basis used for this file:
+# - current_positions <= 10
+# - 30d pnl > 0
+# - 30d drawdown <= 30%
+# - leverage <= 20
+# - account_value >= 10000
+# - min score >= 50
+# - top 29 after filtering and scoring
+# - vaults included
+# - leverage excluded from score
+# - source annotations included for addresses that came from discovery
+# role=user | sources=official_leaderboard | context=leaderboard_rank=101|month_pnl>0|all_time_pnl>0
+0x66f463866512fc337c89bad2032acbe38ee38836
+# role=vault | sources=seed | context=0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+# role=vault | sources=seed | context=0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+# role=user | sources=official_leaderboard | context=leaderboard_rank=116|month_pnl>0|all_time_pnl>0
+0xa445a0a15b1d50fa0c4bfe6796d9447e0da5329d
+# role=user | sources=official_leaderboard | context=leaderboard_rank=163|month_pnl>0|all_time_pnl>0
+0x34827044cbd4b808fc1b189fce9f50e6dafae7c9
+# role=vault | sources=seed | context=0x4dec0a851849056e259128464ef28ce78afa27f6
+0x4dec0a851849056e259128464ef28ce78afa27f6
+# role=user | sources=official_leaderboard | context=leaderboard_rank=83|month_pnl>0|all_time_pnl>0
+0x6c8512516ce5669d35113a11ca8b8de322fd84f6
+# role=user | sources=official_leaderboard | context=leaderboard_rank=70|month_pnl>0|all_time_pnl>0
+0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5
+# role=user | sources=official_leaderboard | context=leaderboard_rank=100|month_pnl>0|all_time_pnl>0
+0x8def9f50456c6c4e37fa5d3d57f108ed23992dae
+# role=user | sources=official_leaderboard | context=leaderboard_rank=167|month_pnl>0|all_time_pnl>0
+0xd83989ae5084a9b68ef52393f780249e0e597255
+# role=user | sources=official_leaderboard | context=leaderboard_rank=28|month_pnl>0|all_time_pnl>0
+0x31dea2516beee92135b96f464eeec3cf292a13f2
+# role=user | sources=official_leaderboard | context=leaderboard_rank=199|month_pnl>0|all_time_pnl>0
+0x350e33a777d510616fbdb483d1de3b50d1edfcfb
+# role=user | sources=vault_leader | context=0x115849ce84370f25cadcf0d348510d73837e1aa5
+0xf292b42e6167e0d591449ebd67d2e989a3479edf
+# role=user | sources=official_leaderboard | context=leaderboard_rank=10|month_pnl>0|all_time_pnl>0
+0xfc667adba8d4837586078f4fdcdc29804337ca06
+# role=user | sources=official_leaderboard | context=leaderboard_rank=185|month_pnl>0|all_time_pnl>0
+0x6b08bbb2daf57d390538d73542f50d5f735ca420
+# role=user | sources=official_leaderboard | context=leaderboard_rank=85
+0x0b8aa35c28b7c6ab18f11dc168f437a8a69fd4f8
+# role=user | sources=official_leaderboard | context=leaderboard_rank=133|name=thank you JEFF|month_pnl>0|all_time_pnl>0
+0x2d23b731e5f04996a2dfdbe434c7d922afdb5e00
+# role=user | sources=official_leaderboard | context=leaderboard_rank=208|month_pnl>0|all_time_pnl>0
+0x795cfd1b03eafc11c4ec958b8a94cfc9aa64a242
+# role=vault | sources=seed | context=0x3005fade4c0df5e1cd187d7062da359416f0eb8e
+0x3005fade4c0df5e1cd187d7062da359416f0eb8e
+# role=user | sources=official_leaderboard | context=leaderboard_rank=91|month_pnl>0|all_time_pnl>0
+0xa5b0edf6b55128e0ddae8e51ac538c3188401d41
+# role=user | sources=official_leaderboard | context=leaderboard_rank=165|month_pnl>0|all_time_pnl>0
+0x152e41f0b83e6cad4b5dc730c1d6279b7d67c9dc
+# role=user | sources=official_leaderboard | context=leaderboard_rank=202|month_pnl>0|all_time_pnl>0
+0x5dc26505b5118adc172fd8ef764a1c5af60667cb
+# role=user | sources=official_leaderboard | context=leaderboard_rank=98|month_pnl>0|all_time_pnl>0
+0x77375a8c9d13bf79afb2a87f1b0ac1dfd5f5bf66
+# role=user | sources=official_leaderboard | context=leaderboard_rank=82|month_pnl>0|all_time_pnl>0
+0x9e8b1e51c642f4c8b87c6ba11c53d516a218afc4
+# role=user | sources=official_leaderboard | context=leaderboard_rank=108|name=perpfumbler|month_pnl>0|all_time_pnl>0
+0x523852be2db1a76a0e088ecbff32e849544054e5
+# role=user | sources=official_leaderboard | context=leaderboard_rank=93|month_pnl>0|all_time_pnl>0
+0x8f8b4759dc93ca55bd6997df719f20f581f10f5c
+# role=user | sources=official_leaderboard | context=leaderboard_rank=39|month_pnl>0|all_time_pnl>0
+0x862dd8e68f30693e3d3c9daa42a440bc6d2a1f0c
+# role=user | sources=official_leaderboard | context=leaderboard_rank=8|month_pnl>0|all_time_pnl>0
+0xff4cd3826ecee12acd4329aada4a2d3419fc463c
+# role=user | sources=official_leaderboard | context=leaderboard_rank=7|month_pnl>0|all_time_pnl>0
+0x7839e2f2c375dd2935193f2736167514efff9916

@@ -20,5 +20,5 @@
   "include_vaults": false,
   "include_subaccounts": false,
   "max_watchlist": 30,
-  "output_file": "/Users/mac/Fan/Dev/mt5/hyperliquid_watchlist_v2/output/hyperliquid_addresses.watchlist.txt"
+  "output_file": "./output/hyperliquid_addresses.watchlist.txt"
 }

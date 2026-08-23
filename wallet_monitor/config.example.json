@@ -1,0 +1,51 @@
+{
+  "zerion": {
+    "api_key_env": "ZERION_API_KEY",
+    "api_password_env": "ZERION_API_PASSWORD",
+    "base_url": "https://api.zerion.io/v1",
+    "currency": "usd",
+    "page_size": 20
+  },
+  "telegram": {
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID",
+    "parse_mode": "HTML",
+    "disable_web_page_preview": true
+  },
+  "monitor": {
+    "poll_interval_seconds": 60,
+    "lookback_minutes_on_first_run": 1440,
+    "database_path": "wallet_monitor.sqlite3",
+    "skip_existing_on_first_run": true,
+    "excluded_operation_types": [
+      "approve",
+      "revoke",
+      "revoke_delegation"
+    ],
+    "chain_ids": [
+      "ethereum",
+      "binance-smart-chain",
+      "base"
+    ],
+    "wallets": [
+      {
+        "enabled": true,
+        "name": "target-evm",
+        "address": "0xbdd705c1bea262817f6d3a5cf480cceccae8d0ab",
+        "chain_ids": [
+          "ethereum",
+          "binance-smart-chain",
+          "base"
+        ]
+      },
+      {
+        "enabled": false,
+        "name": "target-solana",
+        "address": "replace_with_solana_base58_address",
+        "chain_ids": [
+          "solana"
+        ]
+      }
+    ]
+  }
+}

@@ -20,7 +20,7 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor
 from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, TimeoutError, sync_playwright
 
 
-DEFAULT_CONFIG_PATH = Path(__file__).with_name("weibo_obsidian_config.json")
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "weibo" / "weibo_obsidian_config.json"
 
 
 @dataclass
@@ -126,7 +126,7 @@ def image_key_from_url(url: str) -> str:
 
 
 def best_pic_info_url(pic_info: dict[str, Any]) -> str:
-    for key in ("largest", "mw2000", "large", "original", "bmiddle", "thumbnail"):
+    for key in ("original", "largest", "mw2000", "large", "largeb", "bmiddle", "thumbnail"):
         value = pic_info.get(key)
         if isinstance(value, dict):
             url = normalize_image_url(str(value.get("url") or ""))
@@ -460,6 +460,38 @@ def image_url_rank(url: str) -> int:
     return 7
 
 
+def expand_high_res_image_urls(url: str) -> list[str]:
+    normalized = normalize_image_url(url)
+    if not normalized or "sinaimg" not in normalized:
+        return [normalized] if normalized else []
+
+    variants: list[str] = []
+    seen: set[str] = set()
+
+    def add(candidate: str) -> None:
+        candidate = normalize_image_url(candidate)
+        if candidate and candidate not in seen:
+            seen.add(candidate)
+            variants.append(candidate)
+
+    add(normalized)
+    for size in ("original", "mw2000", "large", "largeb", "bmiddle"):
+        add(re.sub(r"/(thumb\d+|thumbnail|orj\d+|wap\d+|mw\d+|large|largeb|bmiddle|original)/", f"/{size}/", normalized))
+
+    return sorted(variants, key=image_url_rank)
+
+
+def expand_high_res_image_candidates(urls: list[str]) -> list[str]:
+    expanded: list[str] = []
+    seen: set[str] = set()
+    for url in urls:
+        for candidate in expand_high_res_image_urls(url):
+            if candidate and candidate not in seen:
+                seen.add(candidate)
+                expanded.append(candidate)
+    return expanded
+
+
 def download_binary_with_cookies(context: BrowserContext, url: str, referer: str) -> bytes:
     cookie_header = build_cookie_header(context, referer)
     headers = {
@@ -780,7 +812,7 @@ def capture_post_images_from_detail(
 
         def pick_best_candidate(candidate_urls: list[str], referer: str, used_urls: set[str]) -> tuple[str, bytes] | None:
             best: tuple[int, int, str, bytes] | None = None
-            for raw_url in candidate_urls:
+            for raw_url in expand_high_res_image_candidates(candidate_urls):
                 url = normalize_image_url(raw_url)
                 if not url or "sinaimg" not in url or url in used_urls:
                     continue
@@ -863,7 +895,7 @@ def capture_post_images_from_detail(
                 new_response_urls = [
                     url for url in response_bodies.keys() if url not in before_urls and (not thumb_key or thumb_key in url)
                 ]
-                candidate_urls = list(new_response_urls) + list(overlay_candidates)
+                candidate_urls = expand_high_res_image_candidates(list(new_response_urls) + list(overlay_candidates))
                 picked = pick_best_candidate(candidate_urls, page.url, used_urls)
 
                 try:
@@ -901,7 +933,7 @@ def capture_post_images_from_detail(
                 if any(missing_key in url for url in used_urls):
                     continue
                 matching_urls = [url for url in response_bodies.keys() if missing_key in url]
-                picked = pick_best_candidate(matching_urls, page.url, used_urls)
+                picked = pick_best_candidate(expand_high_res_image_candidates(matching_urls), page.url, used_urls)
                 if not picked:
                     continue
                 chosen_url, data = picked

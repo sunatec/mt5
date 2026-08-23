@@ -1,0 +1,43 @@
+# Hyperliquid aggressive watchlist generated on 2026-05-14
+# Goal: attack-mode candidate list for small-account growth.
+# Rules: days=30 acct=[0,50000] max_drawdown=0.95 leverage=[0,50] min_payoff_ratio=0.5 min_alt_profit_share=0
+# score=65.3 edge=74.0 copy=51.2 role=user acct=32047.16 30d_ret=63.4% 30d_dd=24.0% lev=12.51 payoff=4.18 alt_profit=0% tr/day=9.3 conf=1.00 fills=140 active_days=15 win_rate=46.5% hold_m=337.9 add_on=3% rapid_flip=29% non_major=6% gap_h=0.21 source=leaderboard notes=very_high_leverage, single_coin_heavy, rapid_flip, high_payoff, high_cadence
+0x50fb96edf5161d9dc44f6e9c9a833aa881e3bb29
+# score=73.6 edge=90.0 copy=46.8 role=user acct=5375.17 30d_ret=80.0% 30d_dd=45.9% lev=10.01 payoff=4.09 alt_profit=94% tr/day=6.9 conf=1.00 fills=172 active_days=25 win_rate=37.3% hold_m=4111.9 add_on=29% rapid_flip=0% non_major=83% gap_h=0.42 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, alt_heavy, high_payoff, high_cadence
+0xcd2d8965a1d3cb529b2e4c3af6c558676e362739
+# score=55.1 edge=58.0 copy=50.4 role=user acct=5346.92 30d_ret=0.0% 30d_dd=48.0% lev=9.78 payoff=3.73 alt_profit=97% tr/day=23.3 conf=1.00 fills=489 active_days=21 win_rate=32.0% hold_m=490.2 add_on=12% rapid_flip=19% non_major=83% gap_h=0.12 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, alt_heavy, high_payoff, high_cadence
+0x62b3d96b7e89ea1a35387c7250feb2944ee5445f
+# score=55.7 edge=58.0 copy=51.9 role=user acct=7984.75 30d_ret=-9.0% 30d_dd=33.5% lev=9.78 payoff=3.20 alt_profit=7% tr/day=8.5 conf=1.00 fills=213 active_days=25 win_rate=46.7% hold_m=262.2 add_on=5% rapid_flip=0% non_major=18% gap_h=0.38 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, high_payoff, high_cadence
+0xe807e75a42f0cccb2a63ff2c2f2d820a8f031c1f
+# score=84.0 edge=84.9 copy=82.4 role=user acct=0.00 30d_ret=15.5% 30d_dd=14.0% lev=0.00 payoff=2.75 alt_profit=100% tr/day=6.1 conf=1.00 fills=98 active_days=16 win_rate=43.6% hold_m=64.9 add_on=14% rapid_flip=0% non_major=98% gap_h=0.12 source=leaderboard notes=alt_heavy, high_payoff, high_cadence
+0x064d557ecb1bc4f46f1d94f5c67c35ed6252bfda
+# score=63.9 edge=74.0 copy=47.3 role=user acct=0.00 30d_ret=40.7% 30d_dd=88.8% lev=0.00 payoff=2.67 alt_profit=53% tr/day=10.2 conf=1.00 fills=255 active_days=25 win_rate=38.9% hold_m=829.4 add_on=37% rapid_flip=23% non_major=67% gap_h=0.07 source=leaderboard notes=deep_30d_drawdown, heavy_add_on, alt_heavy, high_payoff, high_cadence
+0xe0c8d0d390454dc98977cf53123244d74c9478c1
+# score=65.4 edge=78.0 copy=44.9 role=user acct=0.00 30d_ret=0.1% 30d_dd=58.9% lev=0.00 payoff=2.54 alt_profit=100% tr/day=25.5 conf=1.00 fills=485 active_days=19 win_rate=40.7% hold_m=817.3 add_on=4% rapid_flip=54% non_major=100% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, single_coin_heavy, rapid_flip, alt_heavy, high_payoff, high_cadence
+0x5dc32c576478c373dc04479a76a197ef7890fa66
+# score=87.7 edge=99.1 copy=69.0 role=user acct=13612.01 30d_ret=70.7% 30d_dd=25.7% lev=5.77 payoff=2.41 alt_profit=9% tr/day=80.5 conf=1.00 fills=2496 active_days=31 win_rate=52.1% hold_m=826.5 add_on=27% rapid_flip=16% non_major=14% gap_h=0.01 source=leaderboard notes=too_fast, multi_position, high_payoff, high_cadence
+0x6fce85d5bdc5ad16ce4496d5a34a0f6ef6f1a6a2
+# score=60.0 edge=72.6 copy=39.6 role=user acct=0.00 30d_ret=-73.9% 30d_dd=92.0% lev=0.00 payoff=2.36 alt_profit=100% tr/day=22.6 conf=1.00 fills=610 active_days=27 win_rate=35.7% hold_m=191.1 add_on=11% rapid_flip=38% non_major=100% gap_h=0.01 source=leaderboard notes=too_fast, deep_30d_drawdown, single_coin_heavy, rapid_flip, alt_heavy, high_payoff, high_cadence
+0x13cb1d9a56d4da23fd32afcc5f0f0adc42262339
+# score=65.5 edge=73.1 copy=53.0 role=user acct=0.00 30d_ret=0.0% 30d_dd=47.0% lev=0.00 payoff=2.35 alt_profit=100% tr/day=41.7 conf=1.00 fills=584 active_days=14 win_rate=63.0% hold_m=56.4 add_on=10% rapid_flip=39% non_major=100% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, single_coin_heavy, rapid_flip, alt_heavy, high_payoff, high_cadence
+0x47b5dd5447472fd82b0ad182d620d153031e7ab7
+# score=62.1 edge=69.0 copy=50.9 role=user acct=8449.01 30d_ret=-81.1% 30d_dd=94.1% lev=24.39 payoff=2.00 alt_profit=57% tr/day=31.2 conf=1.00 fills=810 active_days=26 win_rate=46.7% hold_m=1973.8 add_on=13% rapid_flip=0% non_major=67% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, very_high_leverage, alt_heavy, high_payoff, high_cadence
+0xaff8c2ea5157495b7d91cb97c7129269e1430ea8
+# score=64.1 edge=78.3 copy=40.9 role=user acct=46064.50 30d_ret=0.0% 30d_dd=61.8% lev=10.17 payoff=1.93 alt_profit=0% tr/day=6.2 conf=0.91 fills=68 active_days=11 win_rate=81.8% hold_m=1225.1 add_on=12% rapid_flip=6% non_major=0% gap_h=0.34 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, single_coin_heavy, high_payoff, high_cadence
+0x1aa1d90df49c3e5a67888798c16e73c4b4c323fc
+# score=73.7 edge=93.8 copy=40.9 role=user acct=7920.81 30d_ret=131179.2% 30d_dd=81.5% lev=32.52 payoff=1.88 alt_profit=0% tr/day=6.7 conf=0.80 fills=94 active_days=14 win_rate=40.4% hold_m=300.1 add_on=10% rapid_flip=5% non_major=0% gap_h=1.08 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, single_coin_heavy, high_payoff, high_cadence
+0x99459296b732e5696fddd328f0e6e167e3b89f7d
+# score=79.0 edge=93.8 copy=54.7 role=user acct=13076.52 30d_ret=46.6% 30d_dd=30.5% lev=10.02 payoff=1.88 alt_profit=48% tr/day=58.2 conf=1.00 fills=1339 active_days=23 win_rate=43.7% hold_m=1764.3 add_on=24% rapid_flip=8% non_major=66% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, very_high_leverage, alt_heavy, high_payoff, high_cadence
+0xf47fe5f0f6c3ebfde365e34e6d15fb2ed4c39cdb
+# score=61.4 edge=67.7 copy=51.3 role=user acct=13019.29 30d_ret=67.8% 30d_dd=73.3% lev=15.60 payoff=1.86 alt_profit=74% tr/day=105.3 conf=1.00 fills=3055 active_days=29 win_rate=37.6% hold_m=419.8 add_on=14% rapid_flip=5% non_major=67% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, very_high_leverage, alt_heavy, high_payoff, high_cadence
+0xc3592bb216418a817ddaad596c4b93ea04e617e3
+# score=76.9 edge=92.5 copy=51.4 role=user acct=24926.68 30d_ret=34.3% 30d_dd=73.9% lev=13.53 payoff=1.79 alt_profit=36% tr/day=62.8 conf=1.00 fills=942 active_days=15 win_rate=37.5% hold_m=2142.8 add_on=21% rapid_flip=0% non_major=81% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, very_high_leverage, alt_heavy, high_cadence
+0xfff7ab666e2b528a8008f23f36975bdd169dde5a
+# score=56.9 edge=66.9 copy=40.5 role=user acct=10072.93 30d_ret=37.9% 30d_dd=77.0% lev=34.80 payoff=1.79 alt_profit=0% tr/day=8.5 conf=1.00 fills=212 active_days=25 win_rate=50.0% hold_m=1040.9 add_on=15% rapid_flip=2% non_major=0% gap_h=0.13 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, single_coin_heavy, high_cadence
+0xc62dc2849ed982a41260d8820b24672426218c4b
+# score=70.9 edge=87.9 copy=43.2 role=user acct=19475.63 30d_ret=78.7% 30d_dd=66.9% lev=16.01 payoff=1.44 alt_profit=0% tr/day=4.7 conf=0.95 fills=71 active_days=15 win_rate=44.0% hold_m=1291.9 add_on=9% rapid_flip=0% non_major=3% gap_h=0.66 source=leaderboard notes=deep_30d_drawdown, very_high_leverage, single_coin_heavy, high_cadence
+0xa5d705e908dee4a5c54803ffa8cd9502fded5797
+# score=58.0 edge=62.8 copy=50.3 role=user acct=17891.80 30d_ret=135.6% 30d_dd=69.4% lev=15.86 payoff=1.38 alt_profit=63% tr/day=104.4 conf=1.00 fills=3132 active_days=30 win_rate=46.6% hold_m=574.6 add_on=16% rapid_flip=19% non_major=68% gap_h=0.00 source=leaderboard notes=too_fast, deep_30d_drawdown, very_high_leverage, alt_heavy, high_cadence
+0x13ce51b3ec40b157b06288aac4080de633f24ae9
+# score=59.7 edge=60.5 copy=58.4 role=user acct=1112.89 30d_ret=31.0% 30d_dd=46.7% lev=5.01 payoff=1.36 alt_profit=34% tr/day=51.8 conf=1.00 fills=1192 active_days=23 win_rate=72.9% hold_m=371.6 add_on=47% rapid_flip=29% non_major=64% gap_h=0.02 source=leaderboard notes=too_fast, deep_30d_drawdown, heavy_add_on, rapid_flip, alt_heavy, high_cadence
+0x04b68b743744cf94ed6e73c938d9ed242d56c43a

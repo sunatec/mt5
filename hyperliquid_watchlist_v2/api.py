@@ -161,6 +161,27 @@ class HyperliquidClient:
             raise RuntimeError(f"Unexpected vaultDetails response for {address}: {response!r}")
         return response
 
+    def vault_summaries(self) -> list[dict[str, Any]]:
+        response = self.post_info({"type": "vaultSummaries"})
+        if isinstance(response, list):
+            return [item for item in response if isinstance(item, dict)]
+        if isinstance(response, dict):
+            for key in ("vaultSummaries", "vaults", "data", "rows"):
+                value = response.get(key)
+                if isinstance(value, list):
+                    return [item for item in value if isinstance(item, dict)]
+            nested = response.get("value")
+            if isinstance(nested, list):
+                return [item for item in nested if isinstance(item, dict)]
+            nested = response.get("leadingVaults")
+            if isinstance(nested, list):
+                return [item for item in nested if isinstance(item, dict)]
+            if isinstance(nested, dict):
+                rows = nested.get("vaultSummaries")
+                if isinstance(rows, list):
+                    return [item for item in rows if isinstance(item, dict)]
+        raise RuntimeError(f"Unexpected vaultSummaries response: {response!r}")
+
     def leaderboard(self) -> list[dict[str, Any]]:
         response = self.fetch_json_url(LEADERBOARD_URL)
         if not isinstance(response, dict) or not isinstance(response.get("leaderboardRows"), list):

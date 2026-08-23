@@ -1,0 +1,22 @@
+# Hyperliquid final shortlist generated on 2026-05-03.
+# Filter basis used for this file:
+# - current_positions <= 10
+# - 30d pnl > 0
+# - 30d drawdown <= 18%
+# - leverage <= 3
+# - account_value >= 20000
+# - min score >= 60
+# - top 5 after filtering and scoring
+# - vaults included
+# - leverage excluded from score
+# - source annotations included for addresses that came from discovery
+# role=vault | sources=seed | context=0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+# role=vault | sources=seed | context=0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+# role=vault | sources=seed | context=0x3005fade4c0df5e1cd187d7062da359416f0eb8e
+0x3005fade4c0df5e1cd187d7062da359416f0eb8e
+# role=user | sources=official_leaderboard | context=leaderboard_rank=28|month_pnl>0|all_time_pnl>0
+0x31dea2516beee92135b96f464eeec3cf292a13f2
+# role=vault | sources=seed | context=0x4dec0a851849056e259128464ef28ce78afa27f6
+0x4dec0a851849056e259128464ef28ce78afa27f6

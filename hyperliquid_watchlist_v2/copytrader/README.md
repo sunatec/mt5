@@ -11,7 +11,9 @@ Files:
 - `models.py`: dataclasses
 - `requirements.txt`: Python dependencies
 - `config.example.json`: example config
+- `config_fields.md`: config field reference
 - `hyperliquid_copytrader.service.example`: systemd template
+- `deploy.md`: step-by-step VPS deployment guide
 
 Sizing modes:
 

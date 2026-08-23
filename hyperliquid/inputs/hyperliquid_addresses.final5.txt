@@ -1,0 +1,21 @@
+# Final 5-address shortlist generated on 2026-04-25.
+# Filter basis used for this file:
+# - current_positions <= 10
+# - 30d pnl > 0
+# - 30d drawdown <= 18%
+# - leverage <= 3
+# - exclude all_time_pnl<=0
+# - exclude small_account
+0x66f463866512fc337c89bad2032acbe38ee38836
+0x115849ce84370f25cadcf0d348510d73837e1aa5
+0x4dec0a851849056e259128464ef28ce78afa27f6
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
+0x27d33e77c8e6335089f56e399bf706ae9ad402b9
+0x3005fade4c0df5e1cd187d7062da359416f0eb8e
+##
+0x6b08bbb2daf57d390538d73542f50d5f735ca420
+0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5
+HL:0x45e7014f092c5f9c39482caec131346f13ac5e73
+HL:0xc179e03922afe8fa9533d3f896338b9fb87ce0c8
+HL:0x115849ce84370f25cadcf0d348510d73837e1aa5
+HL:0x565ab99e1515c6dd3b8852b15354638d467f999a

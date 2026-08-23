@@ -1,3 +1,7 @@
 
 .venv_hl
 hyperliquid_watchlist_v2/output/.DS_Store
+__pycache__/
+hyperliquid_watchlist_v2/__pycache__/
+hyperliquid_watchlist_v2/copytrader/__pycache__/
+hyperliquid_watchlist_v2/local/

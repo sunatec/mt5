@@ -1,0 +1,3011 @@
+{
+  "timestamp": "2026-05-14T22:59:20.032072+00:00",
+  "candidates": [
+    {
+      "address": "0xedc3bcac96833616b45be1c5e7bbc3ca8b2fe60c",
+      "role": "agent",
+      "source": "leaderboard",
+      "context": "rank=383|acct=879.07|month_pnl=-10840.9882|month_roi=-0.2476|week_pnl=29.5376|week_roi=0.0348|all_time_pnl=75008.4500"
+    },
+    {
+      "address": "0x0115dd9075a721c9604f2d3927c77cc0f4538734",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=970|acct=21313.12|month_pnl=103072.5533|month_roi=0.4565|week_pnl=17080.6313|week_roi=0.2290|all_time_pnl=60960.4034"
+    },
+    {
+      "address": "0x01f135c734b4aae018ebf4e7995c560a38422e50",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=134|acct=22.75|month_pnl=-472566.8771|month_roi=-0.9406|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-987227.6800"
+    },
+    {
+      "address": "0x024b07af16c993ac10e83ff7a7ae6e5bd2bf8757",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=897|acct=88.41|month_pnl=-59944.5652|month_roi=-0.0308|week_pnl=3.3060|week_roi=0.0331|all_time_pnl=-62420.9092"
+    },
+    {
+      "address": "0x0251a24a1fea02a4e40b6ae9fbadc703529aca57",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=493|acct=0.28|month_pnl=-223531.7412|month_roi=-0.4350|week_pnl=0.0092|week_roi=0.0001|all_time_pnl=-322283.2800"
+    },
+    {
+      "address": "0x02a6a59224c8838772931d596a2f74d8edab9112",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1276|acct=5143.36|month_pnl=-31617.7995|month_roi=-0.3442|week_pnl=-31320.4414|week_roi=-0.8589|all_time_pnl=29745.3890"
+    },
+    {
+      "address": "0x0329573edb184749f79189adbea31b584ebc2aa4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=482|acct=0.00|month_pnl=57200.0000|month_roi=0.6289|week_pnl=34071.5019|week_roi=0.4588|all_time_pnl=57200.0000"
+    },
+    {
+      "address": "0x03b8d9bd69c3fdf48d0e6c3d914ff37f15b5add2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1391|acct=16951.97|month_pnl=-17507.8595|month_roi=-0.5081|week_pnl=-1461.4282|week_roi=-0.0794|all_time_pnl=-10604.1500"
+    },
+    {
+      "address": "0x03f41ea5346172ed884ff4911543af5551de728c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1445|acct=446.00|month_pnl=29983.3909|month_roi=1.1252|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=53519.8800"
+    },
+    {
+      "address": "0x04447ced1ac22abb0b7785cab08e2335a556d9d1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1026|acct=0.01|month_pnl=57003.2105|month_roi=1.0223|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=24266.0200"
+    },
+    {
+      "address": "0x04b08050278583c5ee15fe44f84f85531737ed5a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1236|acct=26652.11|month_pnl=-21090.6773|month_roi=-0.4418|week_pnl=4120.9761|week_roi=0.1829|all_time_pnl=-30928.0864"
+    },
+    {
+      "address": "0x04b68b743744cf94ed6e73c938d9ed242d56c43a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=732|acct=44371.20|month_pnl=37668.8799|month_roi=1.2922|week_pnl=4683.5345|week_roi=0.2597|all_time_pnl=37668.8674"
+    },
+    {
+      "address": "0x04dbde5c9d1e6a3239c8ff8ee3fca386a4a3c605",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1119|acct=18106.68|month_pnl=-1391.2302|month_roi=-0.0710|week_pnl=-1788.7466|week_roi=-0.0895|all_time_pnl=-3893.3231"
+    },
+    {
+      "address": "0x05e2adc55f08b8713fd2325b4b56d234246c5dd7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=950|acct=9030.40|month_pnl=-17544.2746|month_roi=-0.5386|week_pnl=968.1604|week_roi=0.0689|all_time_pnl=-181820.8282"
+    },
+    {
+      "address": "0x064d557ecb1bc4f46f1d94f5c67c35ed6252bfda",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1146|acct=31181.20|month_pnl=3941.4658|month_roi=0.1351|week_pnl=1965.1427|week_roi=0.0670|all_time_pnl=3244.6100"
+    },
+    {
+      "address": "0x069c6ca3f7a6e522bf8499e4d3763625ffd21d9f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1330|acct=0.01|month_pnl=-994.0849|month_roi=-0.3461|week_pnl=-342.4549|week_roi=-0.1542|all_time_pnl=-994.0849"
+    },
+    {
+      "address": "0x07642cbbd81e075d3bf14e0f6c1017f20c525572",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=833|acct=0.00|month_pnl=405672.4454|month_roi=0.8834|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=740722.6100"
+    },
+    {
+      "address": "0x09873cffcdf374fe7b2d797e7f2ef76ed614667e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=640|acct=8447.94|month_pnl=-10401.3205|month_roi=-0.4468|week_pnl=-7422.0790|week_roi=-0.4677|all_time_pnl=-13038.0422"
+    },
+    {
+      "address": "0x0a391e4fbc2098dc4aab762880e510049dd66312",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=994|acct=30249.71|month_pnl=10074.2862|month_roi=0.2492|week_pnl=3163.3310|week_roi=0.1168|all_time_pnl=56434.4400"
+    },
+    {
+      "address": "0x0b8ad91cb7fb0ae5c74661c926068a36f21f5192",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=749|acct=139.93|month_pnl=2108145.4277|month_roi=21081.4543|week_pnl=-438288.9965|week_roi=-0.4208|all_time_pnl=2108145.4277"
+    },
+    {
+      "address": "0x0bb731505a70421a90b2f7827df778d5cb6fcef8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1353|acct=0.00|month_pnl=-25076.7687|month_roi=-0.8713|week_pnl=-4082.6158|week_roi=-0.5243|all_time_pnl=-25076.7687"
+    },
+    {
+      "address": "0x0ee16877560e2c08a3c0917c7e440ac9e13d0973",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=608|acct=0.00|month_pnl=-938436.7700|month_roi=-0.4905|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-938436.7700"
+    },
+    {
+      "address": "0x0f74bbe94b257259ee6a8741897d4fdf89de4f1f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=947|acct=14946.64|month_pnl=-9576.4807|month_roi=-0.3882|week_pnl=-1313.1190|week_roi=-0.0800|all_time_pnl=-144903.2684"
+    },
+    {
+      "address": "0x100b5ad5e52fc45404a66635f7e2397c50024629",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1343|acct=14538.90|month_pnl=-19577.5777|month_roi=-0.5738|week_pnl=55.4528|week_roi=0.0038|all_time_pnl=-21116.5024"
+    },
+    {
+      "address": "0x10a6f67410f0a8a854d7c63784b7f8dae8dc4d17",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1069|acct=6796.40|month_pnl=-4387.4144|month_roi=-0.2377|week_pnl=-129.0742|week_roi=-0.0091|all_time_pnl=-5788.3675"
+    },
+    {
+      "address": "0x10ccd4136471c7c266a9fc4569622989fb4cab99",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=708|acct=10468.85|month_pnl=-18841.5699|month_roi=-0.3826|week_pnl=-2050.4393|week_roi=-0.1447|all_time_pnl=804562.9024"
+    },
+    {
+      "address": "0x10f319c4af6beb3195459c6fa3f35827800aab41",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1099|acct=0.27|month_pnl=-17700.9319|month_roi=-0.1133|week_pnl=-6642.9855|week_roi=-0.0458|all_time_pnl=7761.0622"
+    },
+    {
+      "address": "0x128e07babe3bbbd46b480a93bb4ab8bd21fc4131",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=252|acct=0.00|month_pnl=-1039620.4000|month_roi=-0.7136|week_pnl=-920867.0900|week_roi=-0.6882|all_time_pnl=-1039620.4000"
+    },
+    {
+      "address": "0x1335607139aaff8492f1e189e44fdad5f9206dc9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=109|acct=1483.48|month_pnl=-264243.3111|month_roi=-0.5269|week_pnl=-65915.0164|week_roi=-0.6619|all_time_pnl=-262723.9825"
+    },
+    {
+      "address": "0x138e6dc721fecc585f2a9e39ba7d36e1771b1401",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=381|acct=65.22|month_pnl=-59930.6860|month_roi=-0.5657|week_pnl=1.1002|week_roi=0.0110|all_time_pnl=63117.8718"
+    },
+    {
+      "address": "0x13a322932669e2cb517da38a4dd343539a75fe2f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1472|acct=10193.37|month_pnl=18689.5783|month_roi=0.9048|week_pnl=-26.2700|week_roi=-0.0123|all_time_pnl=32735.0100"
+    },
+    {
+      "address": "0x13a7f430d10b4374556aa03fd987052399a85a04",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1239|acct=5.19|month_pnl=-2555.3838|month_roi=-0.6441|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-19731.9700"
+    },
+    {
+      "address": "0x13cb1d9a56d4da23fd32afcc5f0f0adc42262339",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1058|acct=16320.04|month_pnl=7896.5084|month_roi=0.1329|week_pnl=4009.9836|week_roi=0.1797|all_time_pnl=-156653.8257"
+    },
+    {
+      "address": "0x13ce51b3ec40b157b06288aac4080de633f24ae9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=615|acct=32871.89|month_pnl=19522.4989|month_roi=1.1504|week_pnl=-10334.9271|week_roi=-0.2392|all_time_pnl=-1267.1117"
+    },
+    {
+      "address": "0x149f9e04321d1242f0c87a453dd52af4966c4ba4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1124|acct=373.48|month_pnl=-18628.6330|month_roi=-0.2997|week_pnl=5855.8766|week_roi=0.5944|all_time_pnl=-83698.8696"
+    },
+    {
+      "address": "0x15b7f63ff487ab654f582b8b03a45198908e35f9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1174|acct=8575.20|month_pnl=-24865.8914|month_roi=-0.7444|week_pnl=-2961.8913|week_roi=-0.2575|all_time_pnl=-89013.2800"
+    },
+    {
+      "address": "0x15df49f74171cd2157c89084f63e15fbd12c6ca1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=233|acct=0.35|month_pnl=-209007.2300|month_roi=-0.8884|week_pnl=-34636.5800|week_roi=-0.5689|all_time_pnl=1791078.8447"
+    },
+    {
+      "address": "0x161d894c4579dd059ecda3b76fdced84645366d8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1444|acct=0.00|month_pnl=5630.8213|month_roi=0.1265|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-30639.0900"
+    },
+    {
+      "address": "0x16813517a935f74ada6243ce72c68ea8efb76500",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1074|acct=11156.42|month_pnl=-26757.6643|month_roi=-0.4542|week_pnl=2048.2892|week_roi=0.2249|all_time_pnl=-100627.8104"
+    },
+    {
+      "address": "0x16f5059c54e07eab638e2d9434a25c46560d472a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1170|acct=41566.93|month_pnl=-4133.6748|month_roi=-0.0812|week_pnl=12917.6212|week_roi=0.3813|all_time_pnl=-4831.0348"
+    },
+    {
+      "address": "0x1725ad95e40d4a6876436522713c36d1288cffb3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=619|acct=44512.06|month_pnl=-12796.6760|month_roi=-0.1216|week_pnl=32861.3862|week_roi=0.6398|all_time_pnl=-10505.5043"
+    },
+    {
+      "address": "0x172db4e6a934dd59e9ba7f249c5f5e0821a5e568",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1102|acct=19863.90|month_pnl=11272.1836|month_roi=1.3132|week_pnl=2837.2976|week_roi=0.1619|all_time_pnl=23529.0771"
+    },
+    {
+      "address": "0x1737a7171559941a974f061d26d9dc3dbe2829a6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1483|acct=0.00|month_pnl=-40220.6200|month_roi=-0.5807|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-70098.1700"
+    },
+    {
+      "address": "0x18187f89be180ce5d21e6995b56bef82abe34ab6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=964|acct=4163.31|month_pnl=-23494.3403|month_roi=-0.8495|week_pnl=-7263.9492|week_roi=-0.6357|all_time_pnl=-70147.9047"
+    },
+    {
+      "address": "0x185196c8c5dd5729f22315203e09e33c3f7d7680",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=869|acct=1734.32|month_pnl=-55797.8125|month_roi=-0.9699|week_pnl=-12628.2508|week_roi=-0.8792|all_time_pnl=-55797.8125"
+    },
+    {
+      "address": "0x187dcaaab2e5e7af1e313e4f83bde8196b423ca9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=443|acct=690.56|month_pnl=-68991.9057|month_roi=-0.9901|week_pnl=-1851.9053|week_roi=-0.7284|all_time_pnl=-169397.6839"
+    },
+    {
+      "address": "0x18b0e3de55ffdebce1a44e1e6b0d77c3df57d632",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=313|acct=0.00|month_pnl=1106269.4371|month_roi=1.9154|week_pnl=144409.9028|week_roi=0.0938|all_time_pnl=585602.6403"
+    },
+    {
+      "address": "0x198d12ecc9b499adf122eb62159dae75c6ca8002",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1450|acct=0.00|month_pnl=-78392.4000|month_roi=-0.5993|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-118207.6500"
+    },
+    {
+      "address": "0x19a0330a6d0fd716ead4c4c02037abf6459fe29e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=148|acct=74.54|month_pnl=-47627.7537|month_roi=-0.8547|week_pnl=-9596.8962|week_roi=-0.5135|all_time_pnl=-60547.1500"
+    },
+    {
+      "address": "0x1a27499553b12458fa1e0f22860bc99c4a2f5efb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=338|acct=8767.84|month_pnl=-52411.6642|month_roi=-0.8091|week_pnl=-1870.5227|week_roi=-0.1758|all_time_pnl=-74342.0142"
+    },
+    {
+      "address": "0x1aa1d90df49c3e5a67888798c16e73c4b4c323fc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1438|acct=46190.99|month_pnl=52588.9879|month_roi=3.1490|week_pnl=42156.6903|week_roi=1.7689|all_time_pnl=-38387.0221"
+    },
+    {
+      "address": "0x1ac7f5d81b4521efd034cff1a1b7f4ef9ac9b4dd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1440|acct=25072.51|month_pnl=4642.2654|month_roi=0.2272|week_pnl=65.6264|week_roi=0.0026|all_time_pnl=4642.2658"
+    },
+    {
+      "address": "0x1b1692f2be561f4dc6fdc31ce9c67756567dad7a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=432|acct=28194.19|month_pnl=-7108.2699|month_roi=-0.1997|week_pnl=-15374.3182|week_roi=-0.3505|all_time_pnl=-1992182.7874"
+    },
+    {
+      "address": "0x1b3cd6cf7cf3253ad3436b8dd3dd4c06a4eeb89e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1024|acct=3663.86|month_pnl=-3404.3000|month_roi=-0.4816|week_pnl=-272.0192|week_roi=-0.0691|all_time_pnl=-3404.3000"
+    },
+    {
+      "address": "0x1b45cb41a0d545f890e423b4b872f6df8a4d710b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=79|acct=0.00|month_pnl=92600.7100|month_roi=0.9113|week_pnl=-66076.2798|week_roi=-0.3660|all_time_pnl=39273.0500"
+    },
+    {
+      "address": "0x1bfcfde0b5f0916bc6d8274e882c0dca3bc30959",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1164|acct=11888.41|month_pnl=-39137.7404|month_roi=-0.7321|week_pnl=-9980.6177|week_roi=-0.4578|all_time_pnl=-199922.9197"
+    },
+    {
+      "address": "0x1c75b586b9779532f65c32487af40286a0d88d88",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=935|acct=24312.95|month_pnl=24777.6809|month_roi=1.0484|week_pnl=25206.4731|week_roi=1.0863|all_time_pnl=24777.6809"
+    },
+    {
+      "address": "0x1c7a31debfcc81141cd61bf22bea393e8b546f08",
+      "role": "user",
+      "source": "vault_leader",
+      "context": "0xdeb0fe5ba4902c65eaa21ab9dca53e04c09d6f52"
+    },
+    {
+      "address": "0x1cd295469b3f0c09710049dbb05502c94678b4a8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1237|acct=21297.43|month_pnl=-6929.5749|month_roi=-0.2455|week_pnl=-4575.3912|week_roi=-0.1768|all_time_pnl=-10963.9336"
+    },
+    {
+      "address": "0x1d3d17c65742978338263c06a19ef6c0becd8928",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1202|acct=0.15|month_pnl=99508.2785|month_roi=0.0511|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=99508.2785"
+    },
+    {
+      "address": "0x1daa3eec517f6e8398e29afca9afaabea275b2a6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=269|acct=13177.80|month_pnl=-31496.6064|month_roi=-0.6885|week_pnl=7234.1620|week_roi=1.0307|all_time_pnl=-1614995.0116"
+    },
+    {
+      "address": "0x1e62faa7c17e226b2b15473d64adb68c71f94cf4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=142|acct=40.59|month_pnl=-92077.4003|month_roi=-0.7933|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-113369.5900"
+    },
+    {
+      "address": "0x1e707b22c16164349d82a0a22bd24c8185df0c04",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1051|acct=12421.53|month_pnl=-10712.7416|month_roi=-0.4420|week_pnl=272.7170|week_roi=0.0223|all_time_pnl=-1659.5627"
+    },
+    {
+      "address": "0x1eafc97bf8cf182b06a7a507a9616bdf8318803a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1012|acct=3690.39|month_pnl=-6396.1618|month_roi=-0.6120|week_pnl=-2480.8465|week_roi=-0.3894|all_time_pnl=-5989.7694"
+    },
+    {
+      "address": "0x1ecc2ead824c571e9bafd7b62cea9b53a8f8a0c5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=808|acct=5.14|month_pnl=-99404.9109|month_roi=-0.6444|week_pnl=0.1993|week_roi=0.0020|all_time_pnl=-639123.4800"
+    },
+    {
+      "address": "0x1f938808970327b006ab6cd513a9a9ea69cd8cf5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=977|acct=8688.10|month_pnl=-45497.5552|month_roi=-0.8397|week_pnl=-16530.7864|week_roi=-0.6555|all_time_pnl=-112541.7024"
+    },
+    {
+      "address": "0x1fd1dda171efcd3aabe127bc5710087cbfe4bfc4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1081|acct=1187.17|month_pnl=-1154.5609|month_roi=-0.3154|week_pnl=-1216.9322|week_roi=-0.3472|all_time_pnl=-5331.3312"
+    },
+    {
+      "address": "0x202db88213dec0f8994284f2d85e41e3ff479219",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=940|acct=4972.13|month_pnl=196548.1600|month_roi=1.7681|week_pnl=8568.2126|week_roi=0.0276|all_time_pnl=4744558.5110"
+    },
+    {
+      "address": "0x2072e2cd81ae6a6f1f5cc555dfd61c59fa8b6a3d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=490|acct=17604.73|month_pnl=9947.3513|month_roi=0.1502|week_pnl=-27703.6464|week_roi=-0.2665|all_time_pnl=-1304361.6000"
+    },
+    {
+      "address": "0x2109207f85275b05cfa47c38dfc07eae8ac54984",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=587|acct=19164.69|month_pnl=-63331.9929|month_roi=-0.5867|week_pnl=-88203.9824|week_roi=-0.8215|all_time_pnl=-63331.9929"
+    },
+    {
+      "address": "0x2441611b4dc4902eb15a60b28a559779148f2940",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1204|acct=89.05|month_pnl=-38859.3357|month_roi=-0.1936|week_pnl=0.0179|week_roi=0.0002|all_time_pnl=-87355.7262"
+    },
+    {
+      "address": "0x245369f7d5e0bc81a490a4b666a4315c894a8631",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=273|acct=0.00|month_pnl=-87057.7923|month_roi=-0.2531|week_pnl=-31336.3059|week_roi=-0.1270|all_time_pnl=-174224.3400"
+    },
+    {
+      "address": "0x24b07af36a937009d9c3e5018bde28cf7ec1a31a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1377|acct=16738.79|month_pnl=-13263.8428|month_roi=-0.4421|week_pnl=-8.7243|week_roi=-0.0005|all_time_pnl=-13263.8428"
+    },
+    {
+      "address": "0x258fcc056e0972cdc8db7563acefaba25179b524",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1075|acct=38718.14|month_pnl=-4456.7227|month_roi=-0.0919|week_pnl=-428.9613|week_roi=-0.0106|all_time_pnl=6330.6007"
+    },
+    {
+      "address": "0x2652b3cb6a4f974a475136b6d6d4e5eb59de51d0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1191|acct=15560.35|month_pnl=-6781.7500|month_roi=-0.5484|week_pnl=581.5136|week_roi=0.0388|all_time_pnl=27396.7065"
+    },
+    {
+      "address": "0x26a9cbfe349659bdbb258e2de70f81703f7bf318",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=247|acct=41086.58|month_pnl=-92560.8367|month_roi=-0.6444|week_pnl=-4457.5275|week_roi=-0.0979|all_time_pnl=21158.7620"
+    },
+    {
+      "address": "0x270cfbb89d4b8cc0fadd1de743f063ae4751c24e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=674|acct=0.16|month_pnl=62619.9236|month_roi=0.3718|week_pnl=0.0028|week_roi=0.0000|all_time_pnl=188063.3200"
+    },
+    {
+      "address": "0x27871bf39f61000ffa0c7f83c150fd0da57bc58d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=116|acct=19111.24|month_pnl=5550.4428|month_roi=0.6016|week_pnl=895.7748|week_roi=0.0487|all_time_pnl=15029.0017"
+    },
+    {
+      "address": "0x29109c3bb27a401dd984cc0deaac30891d4bb6bc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1419|acct=1.01|month_pnl=-65032.4300|month_roi=-0.9706|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-67499.2400"
+    },
+    {
+      "address": "0x29b7ddbc6fa8cd273a63cb17826225aeb46ed6a4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1232|acct=26885.03|month_pnl=-1118.5984|month_roi=-0.0084|week_pnl=1611.1430|week_roi=0.0163|all_time_pnl=111334.6406"
+    },
+    {
+      "address": "0x2aebd9e855d465cb09cf8350ac026ac158b237f4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1256|acct=7200.91|month_pnl=-6648.6791|month_roi=-0.4801|week_pnl=63.5349|week_roi=0.0089|all_time_pnl=-11909.1787"
+    },
+    {
+      "address": "0x2bf8f06adc558fb713fa2ccc221c9bcc72dbf75d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1365|acct=16729.83|month_pnl=-68868.8375|month_roi=-0.5860|week_pnl=-27128.7503|week_roi=-0.6172|all_time_pnl=23441.7176"
+    },
+    {
+      "address": "0x2c6736b6d4bc89458137f68f0ca78b0916e33075",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=409|acct=2164.45|month_pnl=329494.1787|month_roi=0.0555|week_pnl=50228.8097|week_roi=0.0118|all_time_pnl=439988.4174"
+    },
+    {
+      "address": "0x2cb21297c5d5c75a005ea48430e6392b9d253f19",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=995|acct=43551.05|month_pnl=8779.4877|month_roi=0.2420|week_pnl=5334.4782|week_roi=0.1396|all_time_pnl=-96256.5060"
+    },
+    {
+      "address": "0x2ced96eb562369c199f204252caec73ca22d795f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1400|acct=21873.71|month_pnl=9779.2589|month_roi=0.8086|week_pnl=2210.7352|week_roi=0.1124|all_time_pnl=14337.7190"
+    },
+    {
+      "address": "0x2d8553f3bde00be62613e7c64eb7477ca09db60a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=791|acct=8626.36|month_pnl=-5627.1620|month_roi=-0.3920|week_pnl=1157.9144|week_roi=0.1550|all_time_pnl=-1571.3033"
+    },
+    {
+      "address": "0x2e4a4d6736ae0487b85ada66210e3d889b3e02fa",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=573|acct=14796.06|month_pnl=-22218.3985|month_roi=-0.5484|week_pnl=-5215.3120|week_roi=-0.2218|all_time_pnl=-964316.2540"
+    },
+    {
+      "address": "0x2ea3d93e77641af06826c02f5fc86592a4765afd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1161|acct=5864.94|month_pnl=3213.9276|month_roi=0.2838|week_pnl=-3133.6790|week_roi=-0.3482|all_time_pnl=-52587.6990"
+    },
+    {
+      "address": "0x2f394ae1ca45071bc222e7124b5d125637942be2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=773|acct=2876.08|month_pnl=-86860.8165|month_roi=-0.9689|week_pnl=-11205.6215|week_roi=-0.8009|all_time_pnl=817765.0110"
+    },
+    {
+      "address": "0x2fc3195efbf91ad90854bc3c02fe739895c23460",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=706|acct=0.67|month_pnl=-293243.0884|month_roi=-0.9318|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-2406220.0630"
+    },
+    {
+      "address": "0x2fca7140502e6e78bb0ef747354fb19774351cc4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=567|acct=941.85|month_pnl=-109739.0514|month_roi=-0.9604|week_pnl=-278.6828|week_roi=-0.2272|all_time_pnl=-119009.5792"
+    },
+    {
+      "address": "0x305e3b9eb60128940f29c89f46773aedfc280435",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=270|acct=12.13|month_pnl=-211581.9200|month_roi=-0.2548|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-211581.9200"
+    },
+    {
+      "address": "0x31a12aa7dac18c8a9a8eb679e344e19f25fe1f63",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1413|acct=18451.07|month_pnl=-1208.7522|month_roi=-0.0612|week_pnl=1624.4924|week_roi=0.0960|all_time_pnl=-1208.7522"
+    },
+    {
+      "address": "0x31c3d9df1de7753d0f35c9119a8a308a8cc6747a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1062|acct=7002.80|month_pnl=-57835.3447|month_roi=-0.8920|week_pnl=4669.4014|week_roi=2.0011|all_time_pnl=-72302.3157"
+    },
+    {
+      "address": "0x31d419a122795f0add64157b4572e3bdf76e80e1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=883|acct=5926.59|month_pnl=-8482.9541|month_roi=-0.5887|week_pnl=-2187.1960|week_roi=-0.2696|all_time_pnl=-9086.5352"
+    },
+    {
+      "address": "0x327c325e3c91539f045f10b7df9acb683b391c50",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=823|acct=0.00|month_pnl=-45125.0700|month_roi=-0.1836|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-28404.2700"
+    },
+    {
+      "address": "0x3336c81c0bd165c44e91fe9bcceb939f26a3ec70",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=664|acct=10.03|month_pnl=-62934.5000|month_roi=-0.7658|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-62934.5000"
+    },
+    {
+      "address": "0x333ce0361916b87dbc714ce673fa830c9fb8dc71",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=776|acct=21000.20|month_pnl=7661.9891|month_roi=0.1884|week_pnl=2241.6588|week_roi=0.0486|all_time_pnl=10559.5530"
+    },
+    {
+      "address": "0x3341a653ec4822dfce552cc1e08f589e62792e5b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1151|acct=0.00|month_pnl=-51640.0994|month_roi=-0.6884|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-50550.6600"
+    },
+    {
+      "address": "0x335868de771df645dec430022ce14c361a24f1bc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=402|acct=44108.93|month_pnl=1580.5075|month_roi=0.0174|week_pnl=2067.0223|week_roi=0.0237|all_time_pnl=5270.0345"
+    },
+    {
+      "address": "0x33e6d8084cbb790d73171fbb490f1c75fd665b6f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=426|acct=3698.40|month_pnl=-77155.4131|month_roi=-0.9543|week_pnl=-48507.8058|week_roi=-0.9292|all_time_pnl=-135469.4163"
+    },
+    {
+      "address": "0x34827044cbd4b808fc1b189fce9f50e6dafae7c9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=143|acct=40023.11|month_pnl=17363.0482|month_roi=0.3643|week_pnl=-280.3173|week_roi=-0.0043|all_time_pnl=162789.9121"
+    },
+    {
+      "address": "0x3668811b5b0966d1891c47cac0ef8615e3381ca9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1347|acct=33295.27|month_pnl=-16515.4246|month_roi=-0.3316|week_pnl=2041.9653|week_roi=0.0653|all_time_pnl=51642.0578"
+    },
+    {
+      "address": "0x36cd1070bf5e7b27b4b86540d0e337e092c45b84",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=546|acct=14207.84|month_pnl=-79612.2529|month_roi=-0.8486|week_pnl=-60005.6204|week_roi=-0.8086|all_time_pnl=-79612.2529"
+    },
+    {
+      "address": "0x38f9715251bd7b9962a51b6e56b547fedb11709a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1418|acct=43144.25|month_pnl=-47597.1294|month_roi=-0.5245|week_pnl=5244.5295|week_roi=0.1384|all_time_pnl=-47597.1294"
+    },
+    {
+      "address": "0x393878cb53ac85a72a6a9b4147397aa91a458841",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=378|acct=0.24|month_pnl=-54942.4793|month_roi=-0.7661|week_pnl=0.0086|week_roi=0.0001|all_time_pnl=-43059.9210"
+    },
+    {
+      "address": "0x394845e570718bbe1654e84487b55c99b29adf3b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=524|acct=0.00|month_pnl=124058.1300|month_roi=0.0445|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=124058.1300"
+    },
+    {
+      "address": "0x3a3056908a2f106026acd0c5b2fa20893f30f64e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=356|acct=49920.87|month_pnl=-159803.0609|month_roi=-0.7620|week_pnl=-34245.8930|week_roi=-0.4069|all_time_pnl=-1340862.6045"
+    },
+    {
+      "address": "0x3bf39e4677efb07a775437b5e4bd6acf12906858",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=581|acct=3338.01|month_pnl=-6090.7602|month_roi=-0.4294|week_pnl=607.3691|week_roi=0.0811|all_time_pnl=-42040.7817"
+    },
+    {
+      "address": "0x3c2327312d4cc84414473414d603915d83f52faf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=871|acct=276.67|month_pnl=-25604.1192|month_roi=-0.9893|week_pnl=-490.6991|week_roi=-0.6395|all_time_pnl=-230596.2361"
+    },
+    {
+      "address": "0x3c43014aedbb496e173059f94bfe3b0ed1d55ba0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=720|acct=13201.84|month_pnl=-20305.6365|month_roi=-0.3452|week_pnl=-11202.4199|week_roi=-0.2435|all_time_pnl=766145.0344"
+    },
+    {
+      "address": "0x3cc86eeb8e074f1182f4c0713816a0ff96383994",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=990|acct=0.01|month_pnl=-105578.1970|month_roi=-0.3101|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-2104503.6100"
+    },
+    {
+      "address": "0x3fc5bf3fc91a341b7d1366197e3675d5c92742a8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=997|acct=2046.18|month_pnl=-7711.2513|month_roi=-0.7903|week_pnl=-943.7458|week_roi=-0.3156|all_time_pnl=-11140.7371"
+    },
+    {
+      "address": "0x3fce7b1096bd66accd17d50758e886b15b892068",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=564|acct=0.00|month_pnl=-263629.4600|month_roi=-0.2667|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-7022426.7400"
+    },
+    {
+      "address": "0x402b3711402e5fb585ee442d5e0a2112de077399",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1206|acct=2245.66|month_pnl=-32502.8370|month_roi=-0.7714|week_pnl=-29308.5693|week_roi=-0.8285|all_time_pnl=-32941.4357"
+    },
+    {
+      "address": "0x408d807d1dbb778f59a9c088e56d4c27bdd362ac",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=419|acct=29658.44|month_pnl=-56808.7438|month_roi=-0.0272|week_pnl=-12451.7553|week_roi=-0.2957|all_time_pnl=17685.0331"
+    },
+    {
+      "address": "0x417c1e38b30e4eea20ddbc64e12f11c581b7ba85",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=735|acct=2912.66|month_pnl=-8053.0555|month_roi=-0.5693|week_pnl=-7356.3562|week_roi=-0.7198|all_time_pnl=-116796.8708"
+    },
+    {
+      "address": "0x41d9d1349980f468040b2d27f7b04ac2c371979e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1345|acct=6004.93|month_pnl=-38278.0418|month_roi=-0.8644|week_pnl=-2643.1953|week_roi=-0.3056|all_time_pnl=-131622.7187"
+    },
+    {
+      "address": "0x420b2bbe06002bbc2d26b1599cc8bcf7b37278bf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=151|acct=0.00|month_pnl=103917.6000|month_roi=1.0812|week_pnl=8497.2000|week_roi=0.0850|all_time_pnl=-281087.4600"
+    },
+    {
+      "address": "0x4243da63c56d375faa2cdab0df2586fbbe3efffe",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1033|acct=0.00|month_pnl=17945.3100|month_roi=0.3288|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=17945.3100"
+    },
+    {
+      "address": "0x4268e5a20fe90f3d3f595d410a083f49857c1636",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1368|acct=1432.80|month_pnl=-30833.2293|month_roi=-0.9556|week_pnl=-29417.3567|week_roi=-0.9535|all_time_pnl=-13027.2198"
+    },
+    {
+      "address": "0x4331ca6ff2e4a342244a4b8bec962a43cbeb0b57",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=279|acct=8576.24|month_pnl=-52993.6735|month_roi=-0.8607|week_pnl=-9741.0964|week_roi=-0.5317|all_time_pnl=-417964.5112"
+    },
+    {
+      "address": "0x447b6f68efc764ac1829fc017ebca4fc1d65ca63",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=929|acct=1.58|month_pnl=-19171.2207|month_roi=-0.9435|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-33944.9387"
+    },
+    {
+      "address": "0x44f9fab1f9ad7bdfbed081701913e12448bfb5c8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1034|acct=5482.80|month_pnl=-6760.1271|month_roi=-0.5522|week_pnl=175.5871|week_roi=0.0331|all_time_pnl=-4620.4188"
+    },
+    {
+      "address": "0x454281038108645e3420eab098e29d4bcd0ff11e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1038|acct=6248.57|month_pnl=-4841.4336|month_roi=-0.4368|week_pnl=864.8292|week_roi=0.1608|all_time_pnl=-6914.0746"
+    },
+    {
+      "address": "0x45f51f09ec0743f2b3d7c904b9ddc2eed9718691",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=738|acct=40000.00|month_pnl=33477.2827|month_roi=0.6695|week_pnl=3441.9532|week_roi=0.0796|all_time_pnl=-782260.2182"
+    },
+    {
+      "address": "0x46624ec7d7ef5a121ffabfaeb71e7db30d5abfca",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=568|acct=0.00|month_pnl=288036.6341|month_roi=0.0533|week_pnl=129314.7991|week_roi=0.0283|all_time_pnl=-2156268.9800"
+    },
+    {
+      "address": "0x47975528c0b28363243ab3c6beecb7c005012f0c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1373|acct=0.17|month_pnl=-47522.3208|month_roi=-0.4792|week_pnl=0.0027|week_roi=0.0000|all_time_pnl=-17013.9980"
+    },
+    {
+      "address": "0x47b5dd5447472fd82b0ad182d620d153031e7ab7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=962|acct=34921.60|month_pnl=14923.5996|month_roi=0.7462|week_pnl=694.5993|week_roi=0.0203|all_time_pnl=14923.5996"
+    },
+    {
+      "address": "0x47e8e9d330cada8c03bef477085cd41f57a9cdc6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=870|acct=5227.78|month_pnl=-26789.9382|month_roi=-0.8367|week_pnl=-8191.3938|week_roi=-0.6104|all_time_pnl=-738010.5860"
+    },
+    {
+      "address": "0x47f227b27886faf6a5bcddae9e64dee68faff19e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=818|acct=0.01|month_pnl=-29021.7396|month_roi=-0.8176|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-32447.6416"
+    },
+    {
+      "address": "0x48284994031aa37b37b9a713b186e1274f7f6775",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=998|acct=52.98|month_pnl=-30910.1532|month_roi=-0.9983|week_pnl=-10.2332|week_roi=-0.1023|all_time_pnl=-30910.1532"
+    },
+    {
+      "address": "0x48ec0004494081e8332589faf0747d568da79faf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=291|acct=22459.74|month_pnl=-53088.5462|month_roi=-0.7027|week_pnl=-42194.1848|week_roi=-0.6526|all_time_pnl=135364.3035"
+    },
+    {
+      "address": "0x4b6456f8e35f2a130368f15d92a4752f58636f8a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1022|acct=39111.41|month_pnl=5780.3066|month_roi=0.1433|week_pnl=9327.7223|week_roi=0.3132|all_time_pnl=5780.3066"
+    },
+    {
+      "address": "0x4ec4393ad5f771c02f18e9a3a70d9d783b8ff5e7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=510|acct=13212.12|month_pnl=-49273.1840|month_roi=-0.4376|week_pnl=-21840.3534|week_roi=-0.6231|all_time_pnl=-67408.7186"
+    },
+    {
+      "address": "0x4f0fdf8f107d7748b6e1faa84c8a201edf05be34",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1217|acct=24831.39|month_pnl=-7304.7755|month_roi=-0.1013|week_pnl=-389.4372|week_roi=-0.0154|all_time_pnl=1704.6400"
+    },
+    {
+      "address": "0x4faf0ba2e027d714194fd612b71c60d680852322",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1408|acct=34788.81|month_pnl=17280.3019|month_roi=0.5349|week_pnl=1721.3195|week_roi=0.0465|all_time_pnl=17166.3495"
+    },
+    {
+      "address": "0x502c8bc6170e7da885750f0d363cf2b1a9e4464d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=501|acct=11973.78|month_pnl=-13105.9105|month_roi=-0.5226|week_pnl=2390.8772|week_roi=0.2495|all_time_pnl=-5455.0139"
+    },
+    {
+      "address": "0x503bec6b6ff1a2d1f4ed9f8f2f5a59d0c9657320",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1070|acct=36277.27|month_pnl=-3358.9804|month_roi=-0.0828|week_pnl=-358.2709|week_roi=-0.0098|all_time_pnl=-5092.7809"
+    },
+    {
+      "address": "0x504f4f997a233873949ab352051ea3ffabd10b7e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1133|acct=0.45|month_pnl=-20978.2200|month_roi=-0.2747|week_pnl=-6581.3400|week_roi=-0.1204|all_time_pnl=105940.4959"
+    },
+    {
+      "address": "0x50cda958887d1f6bd01ed70c6c4d6a06cad06c38",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=682|acct=0.00|month_pnl=20955.5915|month_roi=0.3344|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=33788.8000"
+    },
+    {
+      "address": "0x50fb96edf5161d9dc44f6e9c9a833aa881e3bb29",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1304|acct=31081.93|month_pnl=11467.0423|month_roi=0.5846|week_pnl=-5917.2001|week_roi=-0.1599|all_time_pnl=-102653.5566"
+    },
+    {
+      "address": "0x51bc0d688f5a46ecb29644329a9726e12233adbf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1443|acct=344.31|month_pnl=-18475.7401|month_roi=-0.9817|week_pnl=-1634.4684|week_roi=-0.8260|all_time_pnl=-129804.3660"
+    },
+    {
+      "address": "0x52081a6912cfa64968999fbeb31387446a49b207",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=669|acct=48796.36|month_pnl=-16234.3418|month_roi=-0.1047|week_pnl=55504.6977|week_roi=0.6664|all_time_pnl=858724.2637"
+    },
+    {
+      "address": "0x524ca5d1b5172c0a25244c6bc49c7371d0bb020d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=984|acct=0.12|month_pnl=14156.5332|month_roi=0.0819|week_pnl=0.0038|week_roi=0.0000|all_time_pnl=-89503.9617"
+    },
+    {
+      "address": "0x536d34baf442c7f02784425051bba68674a0fdbb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1186|acct=2541.41|month_pnl=-3387.6415|month_roi=-0.5454|week_pnl=1118.8185|week_roi=0.6565|all_time_pnl=-3345.4915"
+    },
+    {
+      "address": "0x53f815b5e2bff40f60c597dbe210d336baf442e7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=576|acct=10338.34|month_pnl=-7277.3417|month_roi=-0.3528|week_pnl=-6008.4879|week_roi=-0.3676|all_time_pnl=-50074.0226"
+    },
+    {
+      "address": "0x549de4f045f71d962fff89e8c023b52b9db89c2c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=781|acct=47474.51|month_pnl=-3601.6267|month_roi=-0.0668|week_pnl=783.9525|week_roi=0.0167|all_time_pnl=91875.3682"
+    },
+    {
+      "address": "0x549f7393b1a0940ab51d975c806023dfa5f69bb1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1263|acct=0.00|month_pnl=-20646.6911|month_roi=-0.7673|week_pnl=-4963.3850|week_roi=-0.4422|all_time_pnl=-28870.8100"
+    },
+    {
+      "address": "0x56693faa9b9da9871091ae811f3b882f01c14cf2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1327|acct=1086.36|month_pnl=-49208.0275|month_roi=-0.9784|week_pnl=-108.8432|week_roi=-0.0911|all_time_pnl=-121751.6719"
+    },
+    {
+      "address": "0x5675966015ff2e6269b323fda4359f9a3852b08b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1001|acct=38987.36|month_pnl=-97539.3464|month_roi=-0.7144|week_pnl=-7187.5344|week_roi=-0.1557|all_time_pnl=-257608.5438"
+    },
+    {
+      "address": "0x570d7433062055ec1a2736d3636dbf476707bc03",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1200|acct=42289.68|month_pnl=-68599.5361|month_roi=-0.5463|week_pnl=4068.9893|week_roi=0.0958|all_time_pnl=-36075.9562"
+    },
+    {
+      "address": "0x57794da62bcd1d39faaf74d4545c4c0931b9eb09",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1018|acct=39491.02|month_pnl=1883.6174|month_roi=0.0501|week_pnl=324.2531|week_roi=0.0083|all_time_pnl=1596.2329"
+    },
+    {
+      "address": "0x579fbe3fa36e48e14cc5fe65f7f6c7fb1168024e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=487|acct=3938.29|month_pnl=-117485.8372|month_roi=-0.9664|week_pnl=-6269.7965|week_roi=-0.6142|all_time_pnl=-117485.8372"
+    },
+    {
+      "address": "0x57a37ca819e8ba9cf35e9c63adf4308ddd4c4efe",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1296|acct=0.00|month_pnl=-15047.8300|month_roi=-0.8235|week_pnl=-3541.3747|week_roi=-0.5234|all_time_pnl=-11404.6500"
+    },
+    {
+      "address": "0x5899e3edde71fa26cfcda11524fcedcb9b29ab46",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=594|acct=1935.24|month_pnl=-4994.5825|month_roi=-0.6071|week_pnl=1086.5389|week_roi=0.5065|all_time_pnl=-5957.7135"
+    },
+    {
+      "address": "0x5904549953a0ce71c0f2839c14df37b37a5fb9d1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1222|acct=0.00|month_pnl=37201.9200|month_roi=0.0934|week_pnl=7859.4700|week_roi=0.0184|all_time_pnl=37201.9200"
+    },
+    {
+      "address": "0x59426a68c848014bb65c247258749ef8de8a79da",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1229|acct=4611.75|month_pnl=-9408.9812|month_roi=-0.4908|week_pnl=-431.1095|week_roi=-0.0838|all_time_pnl=-28326.6420"
+    },
+    {
+      "address": "0x59fccfe8373c8e32b74817b162b24f965b9f1341",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1261|acct=10063.79|month_pnl=-9054.1865|month_roi=-0.4687|week_pnl=-6635.8864|week_roi=-0.3974|all_time_pnl=-23632.9279"
+    },
+    {
+      "address": "0x5a367a7fc76709beae48b18782122705a65a2e56",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=599|acct=0.00|month_pnl=43914.2300|month_roi=0.4643|week_pnl=43914.2300|week_roi=0.4643|all_time_pnl=-184516.8500"
+    },
+    {
+      "address": "0x5a41572196f22e4734209092da4d00b508e441b8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=657|acct=38854.33|month_pnl=15639.6945|month_roi=0.3926|week_pnl=7652.9237|week_roi=0.1830|all_time_pnl=22576.6734"
+    },
+    {
+      "address": "0x5a813b82e4520f5534ec617747c1887b9f03f051",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=710|acct=15656.01|month_pnl=-28858.8339|month_roi=-0.5293|week_pnl=3932.4829|week_roi=0.2218|all_time_pnl=256242.6550"
+    },
+    {
+      "address": "0x5ac5b178beb5b4eaeaaa572ab5b5685f491ff9dd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1480|acct=15851.58|month_pnl=11046.6831|month_roi=0.2631|week_pnl=8942.0958|week_roi=0.3990|all_time_pnl=-396504.2647"
+    },
+    {
+      "address": "0x5bac31bdb800ee769583024dcc7562f0016c74e0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1273|acct=0.07|month_pnl=-21333.3500|month_roi=-1.0000|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=40131.9700"
+    },
+    {
+      "address": "0x5c3538bf2a8ec1a36f67af495df9167cb292ccf1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=902|acct=16863.19|month_pnl=-9363.5532|month_roi=-0.2335|week_pnl=2450.3500|week_roi=0.1688|all_time_pnl=-68807.2377"
+    },
+    {
+      "address": "0x5c83bab47e195875f99c39730e35d24236dade50",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=410|acct=0.01|month_pnl=-74865.3780|month_roi=-0.9730|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-241335.1900"
+    },
+    {
+      "address": "0x5d220157783517777409775f026f944a904bd6af",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1145|acct=1482.88|month_pnl=-7285.6678|month_roi=-0.8309|week_pnl=-1438.9504|week_roi=-0.4925|all_time_pnl=-8020.6900"
+    },
+    {
+      "address": "0x5dc32c576478c373dc04479a76a197ef7890fa66",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=722|acct=41275.67|month_pnl=28859.2534|month_roi=0.6997|week_pnl=1880.5176|week_roi=0.0477|all_time_pnl=74727.6378"
+    },
+    {
+      "address": "0x5df8f0a7d28c3784258ce7f9e1ea48e57cbbc2a9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=228|acct=35320.16|month_pnl=-84374.1357|month_roi=-0.5491|week_pnl=49380.8081|week_roi=3.0980|all_time_pnl=-39038.2350"
+    },
+    {
+      "address": "0x5f069004309f086bd09c7043b691b989a399da16",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=642|acct=0.87|month_pnl=-3602.7745|month_roi=-0.2242|week_pnl=-2902.4642|week_roi=-0.2690|all_time_pnl=-3684.3292"
+    },
+    {
+      "address": "0x5f6eb0dceaae65eca27c926bdccb0a7fb13bc25e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=655|acct=13217.01|month_pnl=-16551.8338|month_roi=-0.2325|week_pnl=4312.9275|week_roi=0.2178|all_time_pnl=-2690560.2073"
+    },
+    {
+      "address": "0x6048a6179dd4c29077138176f4074b871a36d1d3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=180|acct=206.08|month_pnl=-522917.6199|month_roi=-0.9996|week_pnl=-1306.4401|week_roi=-0.8637|all_time_pnl=-522917.6199"
+    },
+    {
+      "address": "0x608b1f518b53d8ba8e186993ffaff7fdde34eed8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=237|acct=465.60|month_pnl=-153350.1400|month_roi=-0.9973|week_pnl=-53827.1055|week_roi=-0.9914|all_time_pnl=-153350.1400"
+    },
+    {
+      "address": "0x60d878838f64773eec573ef1ff41fd04289e2beb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1187|acct=19152.59|month_pnl=-19488.0518|month_roi=-0.5043|week_pnl=-19487.4236|week_roi=-0.5043|all_time_pnl=-19487.8840"
+    },
+    {
+      "address": "0x60ec1e2d7f053488a5e005e22d1233050a5d304e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1089|acct=16663.38|month_pnl=-7229.3182|month_roi=-0.2739|week_pnl=1018.9965|week_roi=0.0651|all_time_pnl=-83717.4176"
+    },
+    {
+      "address": "0x61b6cfd715d70df1b1822763639e75a575a23c12",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1235|acct=4386.21|month_pnl=192747.3780|month_roi=0.3454|week_pnl=70124.6447|week_roi=0.1040|all_time_pnl=188705.0125"
+    },
+    {
+      "address": "0x62b3d96b7e89ea1a35387c7250feb2944ee5445f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1366|acct=30352.79|month_pnl=20161.3999|month_roi=2.8388|week_pnl=-10697.2266|week_roi=-0.3894|all_time_pnl=17610.8199"
+    },
+    {
+      "address": "0x65f2755e7cc7a5394a89c86f9c54bb15e154348c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=476|acct=3581.88|month_pnl=-44009.8720|month_roi=-0.9204|week_pnl=-5847.3442|week_roi=-0.6057|all_time_pnl=-198951.6486"
+    },
+    {
+      "address": "0x660ae81c204c645c2472c7eafcf1c7cc62d9be4d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1192|acct=26988.67|month_pnl=-9700.6427|month_roi=-0.2637|week_pnl=3128.4856|week_roi=0.1306|all_time_pnl=-87692.3976"
+    },
+    {
+      "address": "0x666f23fad5fd6362c2ea08a7fdf2c56f90daecc9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1350|acct=0.00|month_pnl=-8859.2467|month_roi=-0.1831|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=23284.9740"
+    },
+    {
+      "address": "0x66787bd974f2530785c3dbdfa0cfe23244b1d4eb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=673|acct=4628.40|month_pnl=-15850.4969|month_roi=-0.7548|week_pnl=-5318.9498|week_roi=-0.4771|all_time_pnl=-44544.2175"
+    },
+    {
+      "address": "0x67891c4b5d4474ffcab2e09b8dfa3d4c4236828c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=580|acct=4.40|month_pnl=-40605.7133|month_roi=-0.1745|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-106526.7023"
+    },
+    {
+      "address": "0x687feda45b6847763f5bf5c01a2f6c1a3d727f5c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=31|acct=0.16|month_pnl=-1713829.4135|month_roi=-0.6481|week_pnl=0.0047|week_roi=0.0000|all_time_pnl=-7572531.8540"
+    },
+    {
+      "address": "0x689a24f67a10272dc63233dfd4faaee2b4e00502",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1479|acct=4406.08|month_pnl=47881.9369|month_roi=0.2177|week_pnl=8286.1294|week_roi=0.0319|all_time_pnl=47881.9369"
+    },
+    {
+      "address": "0x68e19be16c57b62661f3b0a89ba29ac98cd4950d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1325|acct=1446.25|month_pnl=-4945.8771|month_roi=-0.7790|week_pnl=-581.5003|week_roi=-0.2866|all_time_pnl=-5168.9564"
+    },
+    {
+      "address": "0x69423c20cb04da697996534507f8541fdb3e9aa9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=534|acct=14263.01|month_pnl=-21262.1346|month_roi=-0.9713|week_pnl=-5736.8914|week_roi=-0.9014|all_time_pnl=1173233.7322"
+    },
+    {
+      "address": "0x6a572bb9d31ff710f882f33c21d8ba11a169a887",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1254|acct=4331.75|month_pnl=-90653.6819|month_roi=-0.9544|week_pnl=-17240.7335|week_roi=-0.7992|all_time_pnl=646097.4600"
+    },
+    {
+      "address": "0x6a9edc73adbcfd02f58ee95b3cbf742973f641c2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=859|acct=208.09|month_pnl=-109553.5027|month_roi=-0.5656|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=3134743.1075"
+    },
+    {
+      "address": "0x6b88a88bb58477625e26f6603a26a19f0fb2c313",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=362|acct=37542.39|month_pnl=-190.4428|month_roi=-0.0036|week_pnl=8480.7565|week_roi=0.1895|all_time_pnl=-229486.4934"
+    },
+    {
+      "address": "0x6c5a6fd195522c86504329a69264646d05540b6c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=723|acct=100.61|month_pnl=-15621.4488|month_roi=-0.9936|week_pnl=-1043.7253|week_roi=-0.9121|all_time_pnl=-14113.6468"
+    },
+    {
+      "address": "0x6d04eed0ff14d16a05b4630b414036bd1ce921eb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1092|acct=1317.31|month_pnl=-10006.8890|month_roi=-0.8837|week_pnl=-1722.0125|week_roi=-0.5666|all_time_pnl=-95048.1602"
+    },
+    {
+      "address": "0x6d3717025a64051004c0dfbb0753801c0317d02a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1072|acct=0.01|month_pnl=-40120.3815|month_roi=-0.5721|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-40120.3815"
+    },
+    {
+      "address": "0x6d91e49b8dc6eb2ba01f85f80626ef0878d3a39b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=391|acct=8234.03|month_pnl=-69642.7025|month_roi=-0.8943|week_pnl=-18262.8493|week_roi=-0.6892|all_time_pnl=-423267.2980"
+    },
+    {
+      "address": "0x6da122d1dfb03b7a72a1a1419cd537921d7fe418",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=721|acct=5244.07|month_pnl=-2771.2627|month_roi=-0.8286|week_pnl=-556.2554|week_roi=-0.0959|all_time_pnl=-2496.8722"
+    },
+    {
+      "address": "0x6e6b85fa80adeab686c062661d315bf13ff35226",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=856|acct=7680.90|month_pnl=-10243.8396|month_roi=-0.5715|week_pnl=-1901.6316|week_roi=-0.1985|all_time_pnl=-33228.1077"
+    },
+    {
+      "address": "0x6ee5aee6c8148285f4d156b5b5732659c6f7bb4c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1469|acct=1617.81|month_pnl=-10755.8359|month_roi=-0.4890|week_pnl=87.9600|week_roi=0.0575|all_time_pnl=-22882.9293"
+    },
+    {
+      "address": "0x6f5845454a5f38017fe01dfab1d5e9dea8e77801",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1093|acct=0.11|month_pnl=2268.8836|month_roi=0.1290|week_pnl=0.0042|week_roi=0.0000|all_time_pnl=5921.7600"
+    },
+    {
+      "address": "0x6fa5b36a8656892133876e354c2b024c7faf571b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=956|acct=1936.28|month_pnl=462.8201|month_roi=0.3141|week_pnl=-1479.2495|week_roi=-0.4331|all_time_pnl=-3355.9281"
+    },
+    {
+      "address": "0x6fc33ecbf02e24539684be1536ad521f8e419392",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=865|acct=0.00|month_pnl=434.2200|month_roi=0.0647|week_pnl=-21042.1385|week_roi=-0.8960|all_time_pnl=434.2200"
+    },
+    {
+      "address": "0x6fce85d5bdc5ad16ce4496d5a34a0f6ef6f1a6a2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=988|acct=29031.93|month_pnl=12158.8965|month_roi=0.7290|week_pnl=4765.0247|week_roi=0.1964|all_time_pnl=-252632.3833"
+    },
+    {
+      "address": "0x6fefdc7b1f6e21c2df6564444547a88d3682e993",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=566|acct=44415.60|month_pnl=-27500.0359|month_roi=-0.1747|week_pnl=-3975.9325|week_roi=-0.0762|all_time_pnl=-667271.8600"
+    },
+    {
+      "address": "0x701434b9ba8181f1b770f45601bcf97140fbf9c5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1305|acct=30.13|month_pnl=-205506.2743|month_roi=-0.8065|week_pnl=0.0044|week_roi=0.0000|all_time_pnl=-266629.9605"
+    },
+    {
+      "address": "0x702d6def95d59e31eba8420372821c2e49f2d607",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1335|acct=28417.42|month_pnl=-37410.0550|month_roi=-0.4753|week_pnl=-8580.7550|week_roi=-0.2315|all_time_pnl=-70099.6450"
+    },
+    {
+      "address": "0x70f71fb10061671d0120668f2d28900c05050963",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=632|acct=1.89|month_pnl=-132987.1300|month_roi=-0.9206|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-186074.7000"
+    },
+    {
+      "address": "0x7118dd56e90cb9312a135129800c79784495231b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=264|acct=0.00|month_pnl=70515.5600|month_roi=0.3922|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=70515.5600"
+    },
+    {
+      "address": "0x72076902f7fb45c157911ae021ed5fd70c76271d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1356|acct=425.72|month_pnl=-3373.1045|month_roi=-0.6030|week_pnl=-77.0964|week_roi=-0.1533|all_time_pnl=-3171.9682"
+    },
+    {
+      "address": "0x720a68bf0813853cd3ed74d2fd0f54edfc7a43e1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=322|acct=44.92|month_pnl=-308763.2204|month_roi=-0.0519|week_pnl=1.6492|week_roi=0.0000|all_time_pnl=11685538.7514"
+    },
+    {
+      "address": "0x7260543c767a511dfa146fd3163a36f9f20801b0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1182|acct=28813.98|month_pnl=-1197.2531|month_roi=-0.0399|week_pnl=750.6483|week_roi=0.0267|all_time_pnl=-1184.8110"
+    },
+    {
+      "address": "0x75749aaa3944483fe5b4d1e7083f31d3fae76145",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=427|acct=2341.14|month_pnl=-41942.2600|month_roi=-1.0000|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-41942.2600"
+    },
+    {
+      "address": "0x77aa3f3498a4c61ee2e25ae0d97542277efa8833",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1332|acct=0.00|month_pnl=-23679.5154|month_roi=-0.9901|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-23637.1000"
+    },
+    {
+      "address": "0x78249e9d2411ede6303d953343d10b52db098b9a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=316|acct=0.00|month_pnl=-27508.3300|month_roi=-0.5502|week_pnl=-47745.1345|week_roi=-0.6798|all_time_pnl=-27508.3300"
+    },
+    {
+      "address": "0x786213ac9ed4510d5262793071bba4cb82c3d363",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1452|acct=0.00|month_pnl=-18541.7080|month_roi=-0.0502|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-624577.2696"
+    },
+    {
+      "address": "0x78a1db5acf21f09b39267efa1791799b53b02cd3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=672|acct=38452.76|month_pnl=-18038.2583|month_roi=-0.3193|week_pnl=-3842.3241|week_roi=-0.0908|all_time_pnl=-76832.4455"
+    },
+    {
+      "address": "0x78b1a0f58bc09c02c9b331ef3d21b9bd71720f8b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1410|acct=954.39|month_pnl=-5985.2167|month_roi=-0.7420|week_pnl=-976.0459|week_roi=-0.3190|all_time_pnl=-37189.0528"
+    },
+    {
+      "address": "0x79155bf78b240bf43849de68797acbf8eacc07b6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=527|acct=1937.40|month_pnl=-240645.5568|month_roi=-0.5046|week_pnl=-3494.0104|week_roi=-0.2724|all_time_pnl=963403.0495"
+    },
+    {
+      "address": "0x7928367337f2315e54b0e2809eae446c99593aa8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=471|acct=27024.32|month_pnl=-60689.8523|month_roi=-0.6919|week_pnl=-26984.8224|week_roi=-0.4996|all_time_pnl=-840819.4651"
+    },
+    {
+      "address": "0x7a198392a9fd3b24cd6f3cbf9f15ed48269c8fcf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=845|acct=13203.66|month_pnl=-18026.8710|month_roi=-0.5548|week_pnl=-4377.2847|week_roi=-0.2323|all_time_pnl=-21990.6210"
+    },
+    {
+      "address": "0x7a420aebedabd3b8f6c7a3e1df73924c71194bac",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1132|acct=0.09|month_pnl=-90937.5416|month_roi=-0.6950|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-1809183.2688"
+    },
+    {
+      "address": "0x7bca5090f4f7fac412ba6e4b4f92335d1022be2b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1467|acct=14157.99|month_pnl=-1409.6318|month_roi=-0.8748|week_pnl=207.1859|week_roi=0.0149|all_time_pnl=-6660.6188"
+    },
+    {
+      "address": "0x7c680ee5f1bc6afd75370ade09fd904b58c8210f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1465|acct=22961.89|month_pnl=31.6114|month_roi=0.0012|week_pnl=-1335.2557|week_roi=-0.0550|all_time_pnl=-758306.6661"
+    },
+    {
+      "address": "0x7c6bf9003ae3ba366883f63a28c4f3fd6a5958a0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1312|acct=12713.12|month_pnl=-2498.0229|month_roi=-0.1236|week_pnl=-3484.9942|week_roi=-0.1644|all_time_pnl=-2683.9063"
+    },
+    {
+      "address": "0x7cad8aa2a9af4ddf85bf54ebf5d2555644fd7e8e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=840|acct=10276.95|month_pnl=4142.3742|month_roi=0.6752|week_pnl=-2624.1962|week_roi=-0.2034|all_time_pnl=4142.3742"
+    },
+    {
+      "address": "0x7cd00504bbfeb1fa1ba02f075cb1751bb5b285d7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=679|acct=20813.02|month_pnl=-25174.1459|month_roi=-0.5462|week_pnl=-18134.1347|week_roi=-0.4644|all_time_pnl=-58196.0259"
+    },
+    {
+      "address": "0x7cf4aaf085c142a4803bdd3e1bccf9c8dada087d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=189|acct=27616.07|month_pnl=-51660.8878|month_roi=-0.6458|week_pnl=6037.7228|week_roi=0.2798|all_time_pnl=-51660.8878"
+    },
+    {
+      "address": "0x7e91816a06f036011553a18f2422c50d108dbfc0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1141|acct=1682.74|month_pnl=16127.5255|month_roi=1.0806|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-17989.7103"
+    },
+    {
+      "address": "0x7ff4d42bfb46d25b7d8b241652271a12d614ea60",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1172|acct=44550.98|month_pnl=3970.9902|month_roi=0.0974|week_pnl=-137.4397|week_roi=-0.0031|all_time_pnl=11771.0692"
+    },
+    {
+      "address": "0x801cbfc19704c4fa52e6b5e62213748677dcf3a0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=967|acct=66.58|month_pnl=-46654.1282|month_roi=-0.9986|week_pnl=-1258.0790|week_roi=-0.9497|all_time_pnl=-1397050.8923"
+    },
+    {
+      "address": "0x807c89a2ed401b5646f0548845a2a0ba9985b17a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=864|acct=29670.02|month_pnl=9508.3376|month_roi=0.4247|week_pnl=-23115.9091|week_roi=-0.4379|all_time_pnl=-24463.6368"
+    },
+    {
+      "address": "0x80b592272c98a2a8a47b092d5bd5417af52a68ce",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1020|acct=4842.00|month_pnl=-1869.1660|month_roi=-0.8388|week_pnl=-610.6735|week_roi=-0.1120|all_time_pnl=-1421.8847"
+    },
+    {
+      "address": "0x81710fb3ee7b37d93660fa29986d0c6efb53957f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=165|acct=16515.49|month_pnl=-620453.4617|month_roi=-0.9741|week_pnl=-109663.1696|week_roi=-0.8691|all_time_pnl=144985.7812"
+    },
+    {
+      "address": "0x82babdae2d023cfa3cfa00a4446fb28dd8a5efcc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1220|acct=14590.52|month_pnl=-24273.2182|month_roi=-0.4861|week_pnl=-4048.6008|week_roi=-0.2331|all_time_pnl=-37332.5085"
+    },
+    {
+      "address": "0x832232246c54197bf4f07881daae472e185fd427",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1389|acct=10523.56|month_pnl=-27783.8854|month_roi=-0.4043|week_pnl=2054.7061|week_roi=0.1461|all_time_pnl=-27783.8854"
+    },
+    {
+      "address": "0x83d038f06f65a2011e31434d15c656dace128153",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=503|acct=20734.39|month_pnl=-88719.1533|month_roi=-0.8106|week_pnl=-19565.4082|week_roi=-0.4855|all_time_pnl=1083256.2490"
+    },
+    {
+      "address": "0x83d7dd5a970c387b9b43d166e7cf44f6ad37aa18",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=690|acct=34387.33|month_pnl=30108.8747|month_roi=2.1087|week_pnl=-12860.2585|week_roi=-0.2246|all_time_pnl=30108.8747"
+    },
+    {
+      "address": "0x84022ba4a53c2c386184b3e5f1aa274bf9604e72",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=687|acct=0.01|month_pnl=-17293.3719|month_roi=-0.1367|week_pnl=-11317.1891|week_roi=-0.0939|all_time_pnl=-16460.6313"
+    },
+    {
+      "address": "0x843a08409f77cbdf61ae3c8d7100e9ca07467c56",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=140|acct=0.00|month_pnl=-292117.4687|month_roi=-0.7895|week_pnl=-23092.4800|week_roi=-0.2286|all_time_pnl=-331123.5200"
+    },
+    {
+      "address": "0x84791c3b3553e0beb3ac39a406ae93a6d495fe5e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=485|acct=21875.12|month_pnl=-883.4262|month_roi=-0.0082|week_pnl=32585.7124|week_roi=0.4386|all_time_pnl=-883.4262"
+    },
+    {
+      "address": "0x848fdf06b842ba4eee8f4c433d0eb78981a455e9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=771|acct=5474.28|month_pnl=-30612.4285|month_roi=-0.8483|week_pnl=-3822.6239|week_roi=-0.4112|all_time_pnl=-120176.7949"
+    },
+    {
+      "address": "0x84bc2ec6af3dfa828acca20e5b9f986f4107bf67",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1054|acct=14561.37|month_pnl=-13115.0148|month_roi=-0.4739|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-13115.0148"
+    },
+    {
+      "address": "0x8541c6654a3620c627dd72b2bf2a9b079d8831e0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1309|acct=0.00|month_pnl=-115532.8600|month_roi=-0.5423|week_pnl=-69148.2600|week_roi=-0.4149|all_time_pnl=-115532.8600"
+    },
+    {
+      "address": "0x8584903246e93f7054baa07f15d4146bea6cdaee",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=941|acct=44.81|month_pnl=61.7025|month_roi=0.0008|week_pnl=3.6816|week_roi=0.0184|all_time_pnl=-19439.5814"
+    },
+    {
+      "address": "0x8679ad9b5a5b6cacc3d59f7a73c034a8fb9107be",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=494|acct=0.00|month_pnl=-183583.9500|month_roi=-0.5974|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-183583.9500"
+    },
+    {
+      "address": "0x86d3ee9ff0983bc33b93cc8983371a500f873446",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1188|acct=9790.07|month_pnl=-3914.3200|month_roi=-0.2402|week_pnl=1802.8948|week_roi=0.2229|all_time_pnl=199244.0094"
+    },
+    {
+      "address": "0x86d9dc0fc8bc5ad48373eeefaff4826a081db114",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1425|acct=14884.96|month_pnl=-976.6062|month_roi=-0.0612|week_pnl=2758.7878|week_roi=0.2256|all_time_pnl=-163708.4724"
+    },
+    {
+      "address": "0x87cabd4bd710775d0619878440ae76f0be9cc10c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1274|acct=2.69|month_pnl=-39855.6609|month_roi=-0.1427|week_pnl=0.0233|week_roi=0.0002|all_time_pnl=-157339.9434"
+    },
+    {
+      "address": "0x87dd8013da731f743e83deb5884e2d9583b0aed8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=433|acct=38727.83|month_pnl=-12286.0509|month_roi=-0.2331|week_pnl=5806.6186|week_roi=0.1764|all_time_pnl=-20365.2517"
+    },
+    {
+      "address": "0x8866764b459b8f6af718deec245965a2b5dad447",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1253|acct=12339.05|month_pnl=-11084.7858|month_roi=-0.4607|week_pnl=1726.5283|week_roi=0.1627|all_time_pnl=-93831.3818"
+    },
+    {
+      "address": "0x888d57a574240407c3d2f9b6ad9374040c9c486e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=741|acct=7974.37|month_pnl=-37592.7643|month_roi=-0.6759|week_pnl=-3173.0000|week_roi=-0.2096|all_time_pnl=-105532.9500"
+    },
+    {
+      "address": "0x893b4d306da0468fef8f4947217e3c2019a8d4ca",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1036|acct=5008.14|month_pnl=-1834.0820|month_roi=-0.7967|week_pnl=-668.7674|week_roi=-0.1178|all_time_pnl=-1311.9625"
+    },
+    {
+      "address": "0x89b36ec21313d04cf989f41a27108d367eb0efb9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=127|acct=0.00|month_pnl=-124576.7771|month_roi=-0.4114|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-221798.1400"
+    },
+    {
+      "address": "0x89d446a76e3addc4e2bf0c3e0db7c981f1303d51",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1219|acct=1479.53|month_pnl=-9789.1263|month_roi=-0.8687|week_pnl=-3.5400|week_roi=-0.0354|all_time_pnl=-9296.2467"
+    },
+    {
+      "address": "0x8a561555bebe4bfe57b598773304ce935f9eb80c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1246|acct=4904.34|month_pnl=-2967.4979|month_roi=-0.3770|week_pnl=-1791.4895|week_roi=-0.2708|all_time_pnl=-1903.3200"
+    },
+    {
+      "address": "0x8a768e4ddf9873aff21f134f2c9fddee47a5c3a4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=757|acct=13811.42|month_pnl=-26335.9040|month_roi=-0.5229|week_pnl=2346.4003|week_roi=0.1082|all_time_pnl=-238894.8680"
+    },
+    {
+      "address": "0x8ac30d20d62be263c1ad3d30be346d123b3395fb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1269|acct=33624.94|month_pnl=-4174.3644|month_roi=-0.0869|week_pnl=-7439.4444|week_roi=-0.1620|all_time_pnl=141211.0130"
+    },
+    {
+      "address": "0x8added25f8cce417c1e19aad91fb6ddcb9917d2c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=659|acct=0.00|month_pnl=-1073066.1500|month_roi=-0.4769|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-1073066.1500"
+    },
+    {
+      "address": "0x8b6793beaecaed367fe1eb5257b78438b1b097aa",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=559|acct=4088.52|month_pnl=-14064.4163|month_roi=-0.7747|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-897944.6298"
+    },
+    {
+      "address": "0x8b96f3114b32c5f2d3c4878d735984ecee6c9960",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=866|acct=16445.63|month_pnl=-36700.9174|month_roi=-0.6906|week_pnl=-15175.9059|week_roi=-0.4799|all_time_pnl=-18710.2400"
+    },
+    {
+      "address": "0x8b9af0a4a822d6d6ccc72540b2a44bcc9a5a66ef",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=832|acct=0.30|month_pnl=45102.1000|month_roi=0.0547|week_pnl=0.0088|week_roi=0.0001|all_time_pnl=1065327.4700"
+    },
+    {
+      "address": "0x8bf0beebe5fc1c8293192fb54c71cca11323903b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1048|acct=21748.83|month_pnl=11497.3583|month_roi=1.1215|week_pnl=3921.0108|week_roi=0.2199|all_time_pnl=11497.3583"
+    },
+    {
+      "address": "0x8c94949ef16f7e5711cb1dd1eec44f69bba173b0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1086|acct=0.14|month_pnl=11891.0729|month_roi=0.2303|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-424906.0900"
+    },
+    {
+      "address": "0x8cb7d0e61b43774dc3bf51a2b2eb31c0d52544b3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1295|acct=3947.84|month_pnl=-18710.1811|month_roi=-0.8252|week_pnl=-13776.4747|week_roi=-0.7773|all_time_pnl=-21638.1511"
+    },
+    {
+      "address": "0x8d4e7b7758493531d1b215b1ff08c249193164e3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1436|acct=104.30|month_pnl=-6006.3226|month_roi=-0.9830|week_pnl=-303.2203|week_roi=-0.7441|all_time_pnl=-13303.8961"
+    },
+    {
+      "address": "0x8d7d49eb9715a93eef4843b357cad5f5b9be7bda",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1260|acct=39936.82|month_pnl=10799.4505|month_roi=0.3705|week_pnl=2261.8465|week_roi=0.0600|all_time_pnl=18963.0084"
+    },
+    {
+      "address": "0x8da852b36c05d7f0ad9b7b00614d53e213e2c1e2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1108|acct=5000.00|month_pnl=-20194.9083|month_roi=-0.7732|week_pnl=-1485.4789|week_roi=-0.2005|all_time_pnl=-20194.9083"
+    },
+    {
+      "address": "0x8e28934e4c5cfd5901dee0e4f8891614b5ab1117",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1100|acct=19650.86|month_pnl=-9821.1996|month_roi=-0.3332|week_pnl=-8142.9866|week_roi=-0.2930|all_time_pnl=-10940.5730"
+    },
+    {
+      "address": "0x8e77e3dba16c13fc95f67378759bf76e37199111",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=861|acct=33704.49|month_pnl=-4193.5586|month_roi=-0.1107|week_pnl=-3299.6579|week_roi=-0.0892|all_time_pnl=-26174.3859"
+    },
+    {
+      "address": "0x8e99660e082bf2dc605462261d2b53d37762234b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1110|acct=29449.51|month_pnl=3092.0048|month_roi=0.1073|week_pnl=9598.8536|week_roi=0.4836|all_time_pnl=-16256.1401"
+    },
+    {
+      "address": "0x8f9347fc46cc6c00f96cb8a35e651ddac624e79f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1118|acct=24049.64|month_pnl=-21410.1132|month_roi=-0.4710|week_pnl=2638.7715|week_roi=0.1232|all_time_pnl=-17959.4119"
+    },
+    {
+      "address": "0x8f9cba39882bca67b6ffd6d9a6885ee6553c3c6b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1414|acct=3501.08|month_pnl=-7288.0252|month_roi=-0.6755|week_pnl=-1584.6787|week_roi=-0.3116|all_time_pnl=-15310.1764"
+    },
+    {
+      "address": "0x900b12854f11d7002713bb703694bd61ffcaf0f0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=425|acct=6794.50|month_pnl=-13005.9877|month_roi=-0.6569|week_pnl=-10544.2149|week_roi=-0.6081|all_time_pnl=-13005.9877"
+    },
+    {
+      "address": "0x912b578140ed52f98122f6aeca7a03147a0175ce",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=786|acct=15956.35|month_pnl=-25778.4432|month_roi=-0.6177|week_pnl=1368.6598|week_roi=0.0938|all_time_pnl=-1375729.1144"
+    },
+    {
+      "address": "0x915c2ac96101bf78e9946869becadd6ddceec06c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=972|acct=4454.36|month_pnl=50868.1995|month_roi=2.0347|week_pnl=149.1057|week_roi=0.0346|all_time_pnl=50868.1995"
+    },
+    {
+      "address": "0x91837f5e4c2a29b101fecb47fee889f9144b09b8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1090|acct=11998.73|month_pnl=-2555.3208|month_roi=-0.1756|week_pnl=2448.3428|week_roi=0.2564|all_time_pnl=-2279.6244"
+    },
+    {
+      "address": "0x91fd6db0942ae997db40f0b42049714adb359841",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1143|acct=39845.83|month_pnl=17248.1578|month_roi=0.6245|week_pnl=4532.3316|week_roi=0.1283|all_time_pnl=1827.6802"
+    },
+    {
+      "address": "0x922197fd26290e3af3da0c35e7f4f299d95e8741",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=463|acct=0.00|month_pnl=-53088.5362|month_roi=-0.3540|week_pnl=239.6729|week_roi=0.2314|all_time_pnl=595418.4700"
+    },
+    {
+      "address": "0x927a70991604549ae1bff3e144ff06385e501f25",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=971|acct=4.08|month_pnl=-48483.7900|month_roi=-0.1639|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-48483.7900"
+    },
+    {
+      "address": "0x92a7bc9b107bdd35e3db97dc171d5a8c1ee33fea",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=236|acct=0.18|month_pnl=72017.6545|month_roi=0.8360|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=56906.0000"
+    },
+    {
+      "address": "0x92c2160f27f23ddddf0fa98f59b7b026dcf1fdcc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=911|acct=4096.37|month_pnl=-16889.5587|month_roi=-0.8048|week_pnl=-4480.7144|week_roi=-0.5224|all_time_pnl=-16889.5587"
+    },
+    {
+      "address": "0x93dc07eb0f6078e812ef63ba3a8de780b5e9efe6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1464|acct=37624.64|month_pnl=-11266.0330|month_roi=-0.2304|week_pnl=2761.7044|week_roi=0.0792|all_time_pnl=-73131.2189"
+    },
+    {
+      "address": "0x940343d6a14f39cdb167dccf986ef33e7b93369e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1401|acct=8766.86|month_pnl=-21075.3147|month_roi=-0.7062|week_pnl=-4228.6801|week_roi=-0.3254|all_time_pnl=-270872.3150"
+    },
+    {
+      "address": "0x941bcadcdab55e83f096df740e465d74c1477381",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=500|acct=36516.85|month_pnl=-50441.7746|month_roi=-0.5801|week_pnl=-3729.4334|week_roi=-0.0927|all_time_pnl=-54054.8634"
+    },
+    {
+      "address": "0x94cceebb564933e19b6760097ba410dd1b2c2fbc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1044|acct=29849.81|month_pnl=11330.5821|month_roi=0.4070|week_pnl=4526.6534|week_roi=0.1746|all_time_pnl=11330.5821"
+    },
+    {
+      "address": "0x94d3735543ecb3d339064151118644501c933814",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=80|acct=28611.80|month_pnl=-2912333.8683|month_roi=-0.9902|week_pnl=-47521.8963|week_roi=-0.6234|all_time_pnl=-44151144.7559"
+    },
+    {
+      "address": "0x951ecd3d7c0da1ebcf4d82a6f6229bed5b5de22f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=488|acct=4459.94|month_pnl=-58998.3103|month_roi=-0.5266|week_pnl=81.2454|week_roi=0.0024|all_time_pnl=-178486.1400"
+    },
+    {
+      "address": "0x95465e180697879cdd127b210c4830a16e3f96e4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=761|acct=0.15|month_pnl=113958.0235|month_roi=0.4838|week_pnl=35109.3529|week_roi=0.1180|all_time_pnl=138935.2216"
+    },
+    {
+      "address": "0x9657aa2cd45f2cfe77bef47f026bd835edcd165c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=239|acct=15475.41|month_pnl=-252801.8770|month_roi=-0.9423|week_pnl=-4208.8273|week_roi=-0.2138|all_time_pnl=-2696369.9169"
+    },
+    {
+      "address": "0x96c9e0e9e5e6817a085c21f78a20ccb19d8bd01d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=416|acct=10033.87|month_pnl=-13279.7500|month_roi=-0.1966|week_pnl=2598.5543|week_roi=0.0601|all_time_pnl=-13279.7500"
+    },
+    {
+      "address": "0x9755fb2de987672f447ea3c3dedf7b1fe54f690e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1066|acct=12082.07|month_pnl=-21823.0565|month_roi=-0.6768|week_pnl=-4688.1405|week_roi=-0.4148|all_time_pnl=1870.5841"
+    },
+    {
+      "address": "0x97bfddffbadec6582bb3e81c8f71d17503a10626",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=357|acct=0.14|month_pnl=-31479.4500|month_roi=-0.2052|week_pnl=-22569.8300|week_roi=-0.1562|all_time_pnl=-62777.7218"
+    },
+    {
+      "address": "0x9809d222081eba1cc0826f976f4d4240df29f6bf",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=513|acct=6.21|month_pnl=26991.2347|month_roi=0.1894|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-22614.3400"
+    },
+    {
+      "address": "0x984105473a7a69992edac9207f883e3f5d7b9c63",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=954|acct=0.00|month_pnl=-68528.9200|month_roi=-0.3357|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-68528.9200"
+    },
+    {
+      "address": "0x99459296b732e5696fddd328f0e6e167e3b89f7d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1097|acct=7312.32|month_pnl=-492.8675|month_roi=-0.0631|week_pnl=610.9694|week_roi=0.0912|all_time_pnl=-14138.5839"
+    },
+    {
+      "address": "0x997359860d6f12685e7907ecb92d3c70f230038a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=921|acct=49.05|month_pnl=-12829.3804|month_roi=-0.9962|week_pnl=0.0140|week_roi=0.0001|all_time_pnl=-50469.2800"
+    },
+    {
+      "address": "0x99928208b49f9b5cca8e875834df9d9e5e008d8b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=509|acct=4.02|month_pnl=51328.9600|month_roi=0.4144|week_pnl=0.0009|week_roi=0.0000|all_time_pnl=51328.9600"
+    },
+    {
+      "address": "0x99b3ba1c1b7ad83d0164d996e3d271ae8c842551",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=308|acct=0.00|month_pnl=633007.1451|month_roi=2.5196|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=1096399.3400"
+    },
+    {
+      "address": "0x99dd57b11d5751e0be05c7430849b1684a1fc73a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=525|acct=41.79|month_pnl=-115466.3700|month_roi=-0.0939|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=4527.7800"
+    },
+    {
+      "address": "0x9b464840dcc7b995b11a49d6a5ecf98d660fae9c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=515|acct=21374.67|month_pnl=-33755.9428|month_roi=-0.6123|week_pnl=-29967.3453|week_roi=-0.5837|all_time_pnl=-33748.9634"
+    },
+    {
+      "address": "0x9b7d77b99079574c50eade644c790ff59f039f2d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1085|acct=49000.27|month_pnl=-49234.6314|month_roi=-0.5012|week_pnl=-9618.3184|week_roi=-0.1641|all_time_pnl=-70454.0940"
+    },
+    {
+      "address": "0x9bbb821a51d9c0ef24dd8592e9caad7fc469bbf2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=452|acct=0.00|month_pnl=352320.4871|month_roi=0.0421|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=273259.7200"
+    },
+    {
+      "address": "0x9c41fac9db4ba2b1e6a0c39e0170c1cb1123c9e6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1409|acct=0.23|month_pnl=-4162.0900|month_roi=-0.6732|week_pnl=0.0087|week_roi=0.0001|all_time_pnl=-5435.3986"
+    },
+    {
+      "address": "0x9c7a992fcbec4706b06a4a5345b8ef32c0c90739",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1042|acct=43.33|month_pnl=-16768.4230|month_roi=-0.9974|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-27264.8000"
+    },
+    {
+      "address": "0x9cc512ab4beec287a4ce468f2cbdb993cf08b86d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=263|acct=11.03|month_pnl=-268164.5500|month_roi=-0.3770|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-1582570.4800"
+    },
+    {
+      "address": "0x9d32884370875f2960d5cc4b95be26687d69aff5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=404|acct=0.00|month_pnl=-2923803.3538|month_roi=-0.0667|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-2155106.6300"
+    },
+    {
+      "address": "0x9d715b6c3bc3e1b5290f70bed469ee1ebb9beefb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1103|acct=39688.04|month_pnl=17429.6891|month_roi=0.7446|week_pnl=13221.5648|week_roi=0.4996|all_time_pnl=7854.7151"
+    },
+    {
+      "address": "0x9d9b400459929af8be1a9abd162284c2ed61bbd1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1215|acct=28118.66|month_pnl=5873.6502|month_roi=0.1659|week_pnl=7834.5395|week_roi=0.2792|all_time_pnl=5873.6455"
+    },
+    {
+      "address": "0x9e897322ae0e75b1eb3d86668d34f2271260b706",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1378|acct=6386.09|month_pnl=-4193.4448|month_roi=-0.4150|week_pnl=-3952.2485|week_roi=-0.3786|all_time_pnl=-139616.3676"
+    },
+    {
+      "address": "0x9ea9f8d0697672dd2a504c3ae4f85eee67c5b4e4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=570|acct=12425.87|month_pnl=-32218.8351|month_roi=-0.7202|week_pnl=-4609.9085|week_roi=-0.2691|all_time_pnl=100930.4752"
+    },
+    {
+      "address": "0x9f24e3153397967cfb9f0d6f33ea6232459f664d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1176|acct=4504.97|month_pnl=-9256.4892|month_roi=-0.6726|week_pnl=867.4023|week_roi=0.2385|all_time_pnl=-4944.0653"
+    },
+    {
+      "address": "0x9fe546fa346ac092e8069a6d96891509f92f6471",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1210|acct=37602.23|month_pnl=247.0927|month_roi=0.0066|week_pnl=-467.6317|week_roi=-0.0123|all_time_pnl=-28136.1396"
+    },
+    {
+      "address": "0xa07304453bb85df5480e847765e29a8090c6ca3f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=932|acct=18944.23|month_pnl=-32722.1717|month_roi=-0.3219|week_pnl=-4516.3484|week_roi=-0.1925|all_time_pnl=-82108.4773"
+    },
+    {
+      "address": "0xa07843ae68977ca35ecdb540b5be32bc8a7d13bd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1230|acct=4492.70|month_pnl=-1944.3092|month_roi=-0.0674|week_pnl=-1830.8327|week_roi=-0.0552|all_time_pnl=93251.3300"
+    },
+    {
+      "address": "0xa0ced29fd88a50c8781dd69c787df0a54a4d086b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=963|acct=0.44|month_pnl=-11152.1680|month_roi=-0.7134|week_pnl=0.0125|week_roi=0.0001|all_time_pnl=-34781.9200"
+    },
+    {
+      "address": "0xa0fe03426d916fcd248742fc4152050350af4fe8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1071|acct=0.00|month_pnl=-352084.3950|month_roi=-0.6235|week_pnl=-126991.2650|week_roi=-0.3740|all_time_pnl=-312486.8900"
+    },
+    {
+      "address": "0xa1f90ed84363d60ece328d87c6520d06c4614362",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=700|acct=0.00|month_pnl=-37011.0092|month_roi=-0.9304|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-35431.1800"
+    },
+    {
+      "address": "0xa2ccb5ba8576761c5259bdbaf21b9495f2e5c90d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1216|acct=4702.90|month_pnl=-1732.3236|month_roi=-0.9970|week_pnl=-458.3479|week_roi=-0.0888|all_time_pnl=-1772.7870"
+    },
+    {
+      "address": "0xa3a94167cb1ae46524877a32cd402c6b9f7582c7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1258|acct=3014.31|month_pnl=-50446.5998|month_roi=-0.4196|week_pnl=-9942.8028|week_roi=-0.1273|all_time_pnl=-7570.3900"
+    },
+    {
+      "address": "0xa4536787a7a687edae7b9e5d13f82c182f6d06b7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1323|acct=0.11|month_pnl=-14793.0732|month_roi=-0.1536|week_pnl=0.0001|week_roi=0.0000|all_time_pnl=47540.7883"
+    },
+    {
+      "address": "0xa47cac80be6e9d3c30c9478287277ff1d5ac8808",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1166|acct=18926.46|month_pnl=4553.0617|month_roi=0.2104|week_pnl=7787.6499|week_roi=0.3334|all_time_pnl=2547.8376"
+    },
+    {
+      "address": "0xa4b3d1409c4ba11c76c09a8044d1729edcd2e8a0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=973|acct=47142.53|month_pnl=-58103.8195|month_roi=-0.5441|week_pnl=75.5264|week_roi=0.0016|all_time_pnl=-116105.2548"
+    },
+    {
+      "address": "0xa4fb709aac7099766ef6f09d2dabeb843db27b4c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=663|acct=24808.10|month_pnl=-11780.2246|month_roi=-0.9763|week_pnl=-1908.1051|week_roi=-0.0712|all_time_pnl=-32881.0607"
+    },
+    {
+      "address": "0xa516541e599129095d14f7faf8b11ae670c837b0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1466|acct=19074.32|month_pnl=-20919.6786|month_roi=-0.5231|week_pnl=-7446.6686|week_roi=-0.2808|all_time_pnl=-20919.6786"
+    },
+    {
+      "address": "0xa56b038e765056e30d26d738497ba78fdf8df4e8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1109|acct=43012.12|month_pnl=-79977.7697|month_roi=-0.6505|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=1499400.7747"
+    },
+    {
+      "address": "0xa5d705e908dee4a5c54803ffa8cd9502fded5797",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1344|acct=20367.29|month_pnl=8074.8008|month_roi=0.6569|week_pnl=2678.3290|week_roi=0.1514|all_time_pnl=-34171.0766"
+    },
+    {
+      "address": "0xa6e8d9b0a31025778bdd7a9739a6696a75dd177a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=302|acct=1898.54|month_pnl=-82160.9489|month_roi=-0.9774|week_pnl=64.9621|week_roi=0.0354|all_time_pnl=-304601.2637"
+    },
+    {
+      "address": "0xa865bef28b6639122c32001a104db41299e8658a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=788|acct=2913.09|month_pnl=-58908.2060|month_roi=-0.9513|week_pnl=-1515.9172|week_roi=-0.3347|all_time_pnl=-71019.2849"
+    },
+    {
+      "address": "0xa8ad3b7407031091f27af3bfedf170edc77cf761",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=373|acct=368.94|month_pnl=-261728.9582|month_roi=-0.9816|week_pnl=0.0127|week_roi=0.0000|all_time_pnl=1800109.0509"
+    },
+    {
+      "address": "0xa8c9403bdf554c047ad91a448ddb24208ab5313c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=780|acct=5.82|month_pnl=0.0000|month_roi=0.0000|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=0.0000"
+    },
+    {
+      "address": "0xa958b707a457d149cea979e5988f9f90a2d78e39",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1316|acct=0.00|month_pnl=-11303.2100|month_roi=-0.8851|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-746205.4600"
+    },
+    {
+      "address": "0xa9ce345613f2e0ea408b185bbc13714555c63173",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1306|acct=11281.49|month_pnl=-18954.0976|month_roi=-0.4190|week_pnl=1955.5044|week_roi=0.2097|all_time_pnl=-17852.9035"
+    },
+    {
+      "address": "0xaa763118f64adcf256ea617794d97b70f675c39f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=604|acct=49117.46|month_pnl=-10964.5973|month_roi=-0.1825|week_pnl=-1121.6917|week_roi=-0.0223|all_time_pnl=10715.0477"
+    },
+    {
+      "address": "0xaa81f147fd96e115a658685ce13d79ff1d233e6c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=523|acct=38.46|month_pnl=-9203.1801|month_roi=-0.2346|week_pnl=-68.6408|week_roi=-0.0173|all_time_pnl=-9203.1801"
+    },
+    {
+      "address": "0xaab9c0bb57c38e0dc1b8b91155e8394e279172e0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=444|acct=35790.67|month_pnl=-26508.8287|month_roi=-0.3741|week_pnl=-10419.6493|week_roi=-0.0959|all_time_pnl=-76995.2931"
+    },
+    {
+      "address": "0xaabef34fce1da43c29fe5ceca590899c97869f22",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=147|acct=13476.33|month_pnl=-308815.5869|month_roi=-0.5193|week_pnl=167.6895|week_roi=0.0124|all_time_pnl=-87788.4898"
+    },
+    {
+      "address": "0xac03fc4c21902e4e934b4367cb1a6c6e3f0d8037",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=814|acct=3.71|month_pnl=-249549.2443|month_roi=-0.0924|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=1685913.8657"
+    },
+    {
+      "address": "0xac651c84b852fba618e7e73fbcf40e8737657382",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=711|acct=0.00|month_pnl=-56682.4811|month_roi=-0.7233|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-61897.3800"
+    },
+    {
+      "address": "0xad8e74fa529e7930db2aa2a3f73635bb095bca4f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=286|acct=14032.23|month_pnl=54834.2054|month_roi=0.5744|week_pnl=77323.9110|week_roi=1.2689|all_time_pnl=100720.9890"
+    },
+    {
+      "address": "0xae5f7ac31ffe7c6608e20b088c1a3200cc4dd448",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=259|acct=14316.00|month_pnl=-18528.3463|month_roi=-0.5395|week_pnl=-1223.8274|week_roi=-0.0788|all_time_pnl=-17082.4756"
+    },
+    {
+      "address": "0xaf0125a80fb7ee6fdcf9c25047d8f02eb9ef9615",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=536|acct=8800.62|month_pnl=-48459.2563|month_roi=-0.8463|week_pnl=5118.2014|week_roi=1.3899|all_time_pnl=-114881.1059"
+    },
+    {
+      "address": "0xaff8c2ea5157495b7d91cb97c7129269e1430ea8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1336|acct=28837.44|month_pnl=23542.6026|month_roi=0.5087|week_pnl=6475.3805|week_roi=0.1529|all_time_pnl=-79801.2732"
+    },
+    {
+      "address": "0xaffcd702a1a55260cfdba8c3fafa5d67adb8fe4d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=328|acct=1036.78|month_pnl=-124172.6888|month_roi=-0.9917|week_pnl=-35996.4277|week_roi=-0.9720|all_time_pnl=-124172.6888"
+    },
+    {
+      "address": "0xb287ebada5128fb6bc7010d4e69856f3e9164008",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=437|acct=42324.08|month_pnl=10010.1452|month_roi=0.2624|week_pnl=2388.0817|week_roi=0.0563|all_time_pnl=44091.1628"
+    },
+    {
+      "address": "0xb3a39b435469d7131137c262cf970defa74974d0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1367|acct=19595.42|month_pnl=-5308.2011|month_roi=-0.1881|week_pnl=-251.4347|week_roi=-0.0118|all_time_pnl=-39632.7529"
+    },
+    {
+      "address": "0xb4e4293ab9a4ef957e6f95d5a1d474a2bf4e6a54",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1328|acct=0.00|month_pnl=-29734.1306|month_roi=-0.6082|week_pnl=-452.2100|week_roi=-0.0231|all_time_pnl=65569.1300"
+    },
+    {
+      "address": "0xb67c4c91728e6865b216e11d54b50c75bbd3fd5f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=360|acct=46894.75|month_pnl=-70842.2658|month_roi=-0.6017|week_pnl=-35937.0249|week_roi=-0.4339|all_time_pnl=-59130.4880"
+    },
+    {
+      "address": "0xb7211a5955c34687deb48b7ed93635b4ba365b25",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1158|acct=68.99|month_pnl=-14245.4519|month_roi=-0.9952|week_pnl=-66.3373|week_roi=-0.4902|all_time_pnl=-16682.1094"
+    },
+    {
+      "address": "0xb747bc6913eaca8f6d57831b9ca0c03fa3c83967",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1387|acct=6872.03|month_pnl=-9048.7253|month_roi=-0.4397|week_pnl=-2212.5402|week_roi=-0.1653|all_time_pnl=-219825.7196"
+    },
+    {
+      "address": "0xb7744d69b0ba03ebcf7499e41179231551c6b9ab",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=296|acct=8269.38|month_pnl=-89524.1216|month_roi=-0.9154|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-343653.4170"
+    },
+    {
+      "address": "0xb8d244adf18489527d8f0cbef7c0cc94b1343d86",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=693|acct=889.15|month_pnl=-26454.2691|month_roi=-0.9675|week_pnl=-7494.0270|week_roi=-0.8939|all_time_pnl=-34311.2672"
+    },
+    {
+      "address": "0xb9873b4f390dfe69bc1651043f52313c419b1f0a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=742|acct=0.00|month_pnl=-20392.7541|month_roi=-0.6338|week_pnl=-3195.5530|week_roi=-0.3194|all_time_pnl=-26122.4000"
+    },
+    {
+      "address": "0xba2f7ce325ad75ee72587b408d27417b56cd143d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1281|acct=888.80|month_pnl=-5848.7581|month_roi=-0.1264|week_pnl=191.4877|week_roi=0.0175|all_time_pnl=-11325.9293"
+    },
+    {
+      "address": "0xba535b96d0cf05ca6e609ce704a192739019bc61",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=345|acct=46172.45|month_pnl=-64047.2190|month_roi=-0.5811|week_pnl=12551.8071|week_roi=0.3733|all_time_pnl=-247130.0400"
+    },
+    {
+      "address": "0xbac2d8e1e3ef8cba378564667be59a2e2d8ed897",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=70|acct=29646.81|month_pnl=-278587.5364|month_roi=-0.8485|week_pnl=-29937.4369|week_roi=-0.3757|all_time_pnl=-964882.1943"
+    },
+    {
+      "address": "0xbad63e767fa4cbf5d5a1b1a0bdba05d9ea9f8ca1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1241|acct=24566.11|month_pnl=-8554.8539|month_roi=-0.2583|week_pnl=-1268.8971|week_roi=-0.0491|all_time_pnl=-8554.8539"
+    },
+    {
+      "address": "0xbb0b246f7f7c301da8484252e366b2349165e110",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1165|acct=24511.90|month_pnl=-8842.1702|month_roi=-0.8875|week_pnl=-954.0935|week_roi=-0.0373|all_time_pnl=50529.1312"
+    },
+    {
+      "address": "0xbb2a3c1f71a033c6c9badb8ad4df02fc2b61dddb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1139|acct=31882.18|month_pnl=25139.8780|month_roi=0.2458|week_pnl=-27168.9526|week_roi=-0.3917|all_time_pnl=-78769.3045"
+    },
+    {
+      "address": "0xbb5ddbe4188888f4a119bbcc41727ec3d344028a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1477|acct=0.00|month_pnl=-912.9803|month_roi=-0.1772|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-3140.6400"
+    },
+    {
+      "address": "0xbc76170c8a15b34941ba9e00567d7e0f11ba417c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=66|acct=49085.52|month_pnl=-396042.1491|month_roi=-0.8774|week_pnl=-33363.1380|week_roi=-0.3739|all_time_pnl=-612839.0900"
+    },
+    {
+      "address": "0xbd697846b0911baeba002a56bdc16f1f332d45fb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=141|acct=14902.57|month_pnl=36117.5566|month_roi=0.2804|week_pnl=5358.8179|week_roi=0.5615|all_time_pnl=-1339475.3714"
+    },
+    {
+      "address": "0xbe1c975ecd8175b238bdba1127b36de6edbefeb2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=133|acct=3372.03|month_pnl=-12340.6560|month_roi=-0.5890|week_pnl=-23477.7057|week_roi=-0.8744|all_time_pnl=-12340.6560"
+    },
+    {
+      "address": "0xbe49fe52c7c8fa64ca2e7c7ecfee423515896b2c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1446|acct=30000.45|month_pnl=-6485.6786|month_roi=-0.0737|week_pnl=678.5729|week_roi=0.0223|all_time_pnl=-5855.4728"
+    },
+    {
+      "address": "0xbe593d6cf136de297233146d1f9768c4d452521b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=305|acct=0.42|month_pnl=-25490.3584|month_roi=-0.5015|week_pnl=-14739.9455|week_roi=-0.3678|all_time_pnl=-24050.3000"
+    },
+    {
+      "address": "0xbee037290af86d7055b5a8253a2a96bbb85efa72",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1190|acct=1241.02|month_pnl=-23551.9316|month_roi=-0.9500|week_pnl=-6993.4722|week_roi=-0.8493|all_time_pnl=-768112.7211"
+    },
+    {
+      "address": "0xbfd50f7139ed7ee858bfce25d884c7b8f10d1583",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=257|acct=48421.69|month_pnl=-119094.2313|month_roi=-0.7109|week_pnl=-30387.1996|week_roi=-0.3856|all_time_pnl=-298414.0807"
+    },
+    {
+      "address": "0xc1383f8fa9771ac708349aaf0da2cced084d1293",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1080|acct=17824.00|month_pnl=-14160.2791|month_roi=-0.4427|week_pnl=-22306.3145|week_roi=-0.5558|all_time_pnl=-9193.5590"
+    },
+    {
+      "address": "0xc13f7a82cda90a1b527273b7b2a2f2c7ef0c8a35",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=519|acct=2.08|month_pnl=-27139.4911|month_roi=-0.5702|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-61293.5979"
+    },
+    {
+      "address": "0xc1d778881789792d3488d5725ca26f8c6ac1c4b2",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1455|acct=2727.01|month_pnl=-24678.3391|month_roi=-0.8980|week_pnl=1212.2130|week_roi=0.8003|all_time_pnl=-158692.3670"
+    },
+    {
+      "address": "0xc208b9cac695e958a68aec3ec49c77fbe94916bb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1489|acct=7255.58|month_pnl=-9217.6409|month_roi=-0.5595|week_pnl=-1095.1333|week_roi=-0.1311|all_time_pnl=-9217.6409"
+    },
+    {
+      "address": "0xc27835cb2ec7e21e49497d1cba13dccaf02b4bfc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=522|acct=29658.40|month_pnl=-398620.7342|month_roi=-0.9307|week_pnl=-72.0447|week_roi=-0.0024|all_time_pnl=-2440248.3120"
+    },
+    {
+      "address": "0xc2d8102dc87335c90fbd57bfc7361951b3e554fb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=815|acct=10880.28|month_pnl=-15030.2833|month_roi=-0.7282|week_pnl=-7734.8074|week_roi=-0.3346|all_time_pnl=-22664.7159"
+    },
+    {
+      "address": "0xc34b84902be7ac05a4e78d02b4e25a85e2f3d5a1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1213|acct=26198.24|month_pnl=-79922.4096|month_roi=-0.7531|week_pnl=8176.6843|week_roi=0.4537|all_time_pnl=-132770.0627"
+    },
+    {
+      "address": "0xc3592bb216418a817ddaad596c4b93ea04e617e3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=829|acct=13391.33|month_pnl=298.5339|month_roi=0.0185|week_pnl=-11719.0867|week_roi=-0.4667|all_time_pnl=-48165.4057"
+    },
+    {
+      "address": "0xc36f2fe0f39a46a45c89bbf92d2531f7d1389062",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1449|acct=5488.72|month_pnl=-21751.8126|month_roi=-0.7956|week_pnl=-7098.2580|week_roi=-0.5595|all_time_pnl=-51521.6037"
+    },
+    {
+      "address": "0xc42ec9d9156d9196f9a3887380ccfaaa518e4c8d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=496|acct=26969.03|month_pnl=-4042.3994|month_roi=-0.1304|week_pnl=-849.4912|week_roi=-0.0305|all_time_pnl=-4490.9171"
+    },
+    {
+      "address": "0xc50c92aa65b835c738d1edde49d4ee861527e35e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1115|acct=11019.71|month_pnl=-5488.2073|month_roi=-0.3325|week_pnl=3.6228|week_roi=0.0003|all_time_pnl=-206483.2540"
+    },
+    {
+      "address": "0xc5ba14d33b352090f699c82d0a1d0e8fe5a0679b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=340|acct=0.32|month_pnl=-40983.1118|month_roi=-0.2868|week_pnl=-3570.9259|week_roi=-0.0707|all_time_pnl=-2979.2385"
+    },
+    {
+      "address": "0xc62dc2849ed982a41260d8820b24672426218c4b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1283|acct=11858.54|month_pnl=4552.0486|month_roi=0.6230|week_pnl=-2171.9758|week_roi=-0.1548|all_time_pnl=-56911.9312"
+    },
+    {
+      "address": "0xc62df97dcf96324adf4edd30a4a7bffd5402f4da",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=533|acct=0.00|month_pnl=-52979.9180|month_roi=-0.9200|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-363557.2500"
+    },
+    {
+      "address": "0xc67663415662a592bf8144ada2c2310a68c77d1a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=577|acct=7656.20|month_pnl=-43860.4552|month_roi=-0.8513|week_pnl=-5647.5376|week_roi=-0.4245|all_time_pnl=51646.2317"
+    },
+    {
+      "address": "0xc6cfc26b057f9f70a4cfdd896f075d86315d9d23",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=102|acct=0.00|month_pnl=106082.9100|month_roi=0.6438|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=106194.1000"
+    },
+    {
+      "address": "0xc73a73e3bca0e0b944dc09bba6647aca552109ed",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=969|acct=1171.16|month_pnl=-37354.9300|month_roi=-0.5317|week_pnl=1.2913|week_roi=0.0010|all_time_pnl=2343514.2408"
+    },
+    {
+      "address": "0xc7b68723d7dedc6e633762d763826ed1d787c3e4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1428|acct=2129.05|month_pnl=1212.0823|month_roi=0.3232|week_pnl=3253.4683|week_roi=1.9041|all_time_pnl=595.9463"
+    },
+    {
+      "address": "0xc7db1c99dafda5760fd97a616508026e3eb9898b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=874|acct=17089.46|month_pnl=-4698.4600|month_roi=-1.0000|week_pnl=-192.5727|week_roi=-0.0111|all_time_pnl=-8098.3900"
+    },
+    {
+      "address": "0xc8656b0c5e79bf06386148b065a8af417b508371",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=243|acct=0.01|month_pnl=-11211.2690|month_roi=-0.0912|week_pnl=-54831.8764|week_roi=-0.3292|all_time_pnl=75801.9792"
+    },
+    {
+      "address": "0xc986dfaf19e0b0c9d2763dadb8fc1695498ef465",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1105|acct=14324.31|month_pnl=4123.5378|month_roi=0.0813|week_pnl=4817.6333|week_roi=0.0961|all_time_pnl=-17395.0786"
+    },
+    {
+      "address": "0xc99e9fef458154748b476778a83a8a9410b548bd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1363|acct=8567.48|month_pnl=-72222.7873|month_roi=-0.8940|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-301432.5175"
+    },
+    {
+      "address": "0xc9b5edc070ada8476d61af80a4ad24284eb7605d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=633|acct=10274.85|month_pnl=937.0159|month_roi=0.1003|week_pnl=-15426.4493|week_roi=-0.6002|all_time_pnl=937.0159"
+    },
+    {
+      "address": "0xca4a6f2b72163e37cdf039ffbbfd7a8bc25aac4e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=518|acct=44922.77|month_pnl=-8545.1709|month_roi=-0.0309|week_pnl=160.7184|week_roi=0.0007|all_time_pnl=-28395.9468"
+    },
+    {
+      "address": "0xcb801f51d908dc4e4619b7041cea75b8fb507c2a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=880|acct=19137.41|month_pnl=-16878.7346|month_roi=-0.4686|week_pnl=-1227.5694|week_roi=-0.5604|all_time_pnl=-30863.7206"
+    },
+    {
+      "address": "0xcbac9d1033674aa9a2a56d6e471b191aab607aff",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=835|acct=0.00|month_pnl=-15945.6200|month_roi=-0.6368|week_pnl=-3829.3800|week_roi=-0.2963|all_time_pnl=-15945.6200"
+    },
+    {
+      "address": "0xcbd909bc348c1fa36f0220b7f9ca187c057d7e19",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=196|acct=4012.23|month_pnl=-555698.4772|month_roi=-0.9082|week_pnl=453.9580|week_roi=0.1147|all_time_pnl=-2612501.1145"
+    },
+    {
+      "address": "0xcc33d2eedf3d33ff28b5662330bd3171de259b6d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1160|acct=20282.77|month_pnl=-16278.7397|month_roi=-0.4452|week_pnl=-4808.8563|week_roi=-0.1917|all_time_pnl=89565.6218"
+    },
+    {
+      "address": "0xcc708a199b8565c09ba2c0bd5fefa53aaf2036dc",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1068|acct=19989.26|month_pnl=-14344.7741|month_roi=-0.3426|week_pnl=-6890.7095|week_roi=-0.1768|all_time_pnl=-5517.4195"
+    },
+    {
+      "address": "0xcc982ae47f0d3ca2d26728bc0aea49e60e42e9db",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=105|acct=33182.11|month_pnl=-113144.3300|month_roi=-0.7707|week_pnl=-43565.7789|week_roi=-0.5662|all_time_pnl=-247772.4395"
+    },
+    {
+      "address": "0xcce0377e1612614483bdba8f1cc9cf6b53e00669",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1385|acct=2341.17|month_pnl=-16449.9439|month_roi=-0.8753|week_pnl=-9151.7516|week_roi=-0.7963|all_time_pnl=-16449.9439"
+    },
+    {
+      "address": "0xcd2d8965a1d3cb529b2e4c3af6c558676e362739",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=826|acct=12009.67|month_pnl=5327.9585|month_roi=0.2678|week_pnl=3.6526|week_roi=0.0003|all_time_pnl=61328.6914"
+    },
+    {
+      "address": "0xcda0c5e8ea0a334a9c717606d66cc6fd97c9e29a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1375|acct=18392.90|month_pnl=-33208.1922|month_roi=-0.6437|week_pnl=2588.5022|week_roi=0.1638|all_time_pnl=-17980.4563"
+    },
+    {
+      "address": "0xcdaa32cfee4271018a6f3cc3dd61c309040a857a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1267|acct=0.00|month_pnl=-21699.3538|month_roi=-0.6386|week_pnl=-5905.9593|week_roi=-0.3247|all_time_pnl=-72963.5200"
+    },
+    {
+      "address": "0xced5b831b41fca4c7ce11242c3e6940f7a4160c5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=939|acct=13824.33|month_pnl=-47490.9625|month_roi=-0.5840|week_pnl=-10436.8596|week_roi=-0.4302|all_time_pnl=-117331.1790"
+    },
+    {
+      "address": "0xcf02ca435adb8800ab8f402575ddb83e27d23c17",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=716|acct=0.00|month_pnl=-46016.2800|month_roi=-0.3018|week_pnl=-40081.8768|week_roi=-0.2735|all_time_pnl=-46016.2800"
+    },
+    {
+      "address": "0xcf0ff65f957dc501c51534bc6586d5cae5f5db29",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1112|acct=5862.15|month_pnl=-8042.6974|month_roi=-0.5784|week_pnl=-11217.0940|week_roi=-0.6568|all_time_pnl=-20647.9674"
+    },
+    {
+      "address": "0xcf7c4feb434751146a48b895e96caeb15838f92c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=372|acct=27349.09|month_pnl=129492.2299|month_roi=2.9237|week_pnl=25526.3920|week_roi=0.2699|all_time_pnl=37512.7300"
+    },
+    {
+      "address": "0xcfa206c5420d85e9145fd703406d1404c8001237",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=868|acct=8692.48|month_pnl=-30291.2150|month_roi=-0.7770|week_pnl=-9661.7893|week_roi=-0.5264|all_time_pnl=-45981.6487"
+    },
+    {
+      "address": "0xcfbb55fcb05534e21f3a87a095c2dbd3df6bfcd7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1060|acct=5758.23|month_pnl=-5021.1173|month_roi=-0.1118|week_pnl=7956.8334|week_roi=0.2492|all_time_pnl=132602.8106"
+    },
+    {
+      "address": "0xd064091d94a9b308e4d5d998d4baae98aab8d887",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=447|acct=440.26|month_pnl=-52792.5402|month_roi=-0.5246|week_pnl=16.6469|week_roi=0.0393|all_time_pnl=-645078.3200"
+    },
+    {
+      "address": "0xd0ab21bf0e3c0c20ccb690a0ec45d203d755ac08",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1238|acct=267.11|month_pnl=-13131.0251|month_roi=-0.7547|week_pnl=-168.8230|week_roi=-0.3873|all_time_pnl=55740.1399"
+    },
+    {
+      "address": "0xd0f9337179d095d744be87b33d569e5c1aa8ce0b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=242|acct=32257.05|month_pnl=15145.2705|month_roi=0.4868|week_pnl=9264.5840|week_roi=0.2725|all_time_pnl=-26724.0674"
+    },
+    {
+      "address": "0xd1a428cd82c488a80337fd3415e08aa3986d6465",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1194|acct=17579.09|month_pnl=-4211.1639|month_roi=-0.1881|week_pnl=86.5605|week_roi=0.0049|all_time_pnl=-398.8869"
+    },
+    {
+      "address": "0xd29d1e33e9bb28de077e9c7333c39dff5f4c0357",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1470|acct=14870.98|month_pnl=9974.0519|month_roi=1.7117|week_pnl=7627.4622|week_roi=0.9332|all_time_pnl=729.2553"
+    },
+    {
+      "address": "0xd2d4867b8886c0cfc3de5ccd5203ec66c6183764",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1009|acct=48557.32|month_pnl=-5368.8004|month_roi=-0.0847|week_pnl=-50290.5095|week_roi=-0.5013|all_time_pnl=163672.2725"
+    },
+    {
+      "address": "0xd2d8b780c5fefc8f82e60e9296ecbc9bdc58704a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=403|acct=12.95|month_pnl=-117443.2590|month_roi=-0.9999|week_pnl=-4739.6610|week_roi=-0.9973|all_time_pnl=-110580.1781"
+    },
+    {
+      "address": "0xd470711252d74f232cd686ac5c4aefb05e1f43a7",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=53|acct=0.00|month_pnl=-642293.2048|month_roi=-0.7257|week_pnl=-6230.0017|week_roi=-0.0486|all_time_pnl=-850498.0700"
+    },
+    {
+      "address": "0xd492f50d405412fa59a4d3a90a35bc21a51fe956",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=828|acct=0.00|month_pnl=-16369.1465|month_roi=-0.8050|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-7365.2500"
+    },
+    {
+      "address": "0xd50557a9b9289bec1893a40655c2a5a7014b7337",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1214|acct=0.00|month_pnl=-74665.5343|month_roi=-0.1599|week_pnl=-5472.4840|week_roi=-0.0173|all_time_pnl=-7274.6400"
+    },
+    {
+      "address": "0xd632b34b969725c3e1226ec4e409052e8bd8fcf3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1125|acct=0.04|month_pnl=211806.5372|month_roi=0.0533|week_pnl=179847.3753|week_roi=0.0449|all_time_pnl=211806.5372"
+    },
+    {
+      "address": "0xd67ca2c6f8bc84acf4fa4472b82a8740dc0a53ff",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=805|acct=2.20|month_pnl=144962.0119|month_roi=0.1394|week_pnl=-42387.1536|week_roi=-0.1338|all_time_pnl=-270214.5191"
+    },
+    {
+      "address": "0xd759e86ed8ca3b9af4fbd87b295f2feea3b8daf3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1421|acct=29128.07|month_pnl=6875.2269|month_roi=0.1049|week_pnl=6875.2269|week_roi=0.1049|all_time_pnl=3805.4256"
+    },
+    {
+      "address": "0xd7c9f3010efdff665ee72580ffa7b4141e56b17e",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=446|acct=0.09|month_pnl=-31452.8823|month_roi=-0.1869|week_pnl=-31558.0692|week_roi=-0.1874|all_time_pnl=-524064.8200"
+    },
+    {
+      "address": "0xd8592afc09c864df215d8012122aed08e4ae453f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=107|acct=28047.48|month_pnl=-132289.7177|month_roi=-0.8251|week_pnl=-44885.9486|week_roi=-0.6154|all_time_pnl=-1214468.9837"
+    },
+    {
+      "address": "0xd8b6eda533fe8d7a929cee9252259385108ac227",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1352|acct=26168.27|month_pnl=-37020.3321|month_roi=-0.2418|week_pnl=-3379.2456|week_roi=-0.0452|all_time_pnl=-219897.7797"
+    },
+    {
+      "address": "0xd922fe563c70fb4890dd333fc10ede134604023f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1264|acct=2.37|month_pnl=9042.7300|month_roi=0.1498|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=9042.7300"
+    },
+    {
+      "address": "0xd9bab3e1ddbca03d542932aa3e64d17ea9b39597",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=841|acct=8820.15|month_pnl=-15998.7368|month_roi=-0.6446|week_pnl=-1097.4552|week_roi=-0.1107|all_time_pnl=-58734.7596"
+    },
+    {
+      "address": "0xd9c4cf84bbd341add1eb92fd1ab27cce98098262",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=678|acct=7083.92|month_pnl=-79133.7556|month_roi=-0.1920|week_pnl=-7612.2411|week_roi=-0.0318|all_time_pnl=-119914.8813"
+    },
+    {
+      "address": "0xdabb1b4497f0d951c8b3357b85f0cbcb9ed1aaab",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=197|acct=14004.21|month_pnl=-118159.2207|month_roi=-0.9099|week_pnl=-22863.2707|week_roi=-0.6280|all_time_pnl=-138674.8127"
+    },
+    {
+      "address": "0xdbbf7e6f8ba27d6c90927788c073188edb097ba1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1370|acct=5.33|month_pnl=-17863.1275|month_roi=-0.0694|week_pnl=1135.3950|week_roi=0.0048|all_time_pnl=-93586.5084"
+    },
+    {
+      "address": "0xdc726e6d2948f9dc6c2bd57b914f60d16b6779df",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=620|acct=17553.76|month_pnl=-40629.3097|month_roi=-0.6987|week_pnl=3015.3751|week_roi=0.2074|all_time_pnl=-42294.5122"
+    },
+    {
+      "address": "0xddfe0b953e0c88aaa8f01f769ffeb8c856e80f51",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=96|acct=7950.12|month_pnl=-408577.6322|month_roi=-0.9916|week_pnl=-49341.3331|week_roi=-0.8612|all_time_pnl=-1455416.4778"
+    },
+    {
+      "address": "0xde82f068fdf3bbf7e81e11c910331732ac8df60c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=616|acct=14457.70|month_pnl=-9400.3826|month_roi=-0.3940|week_pnl=-2764.9074|week_roi=-0.1605|all_time_pnl=-1326579.0653"
+    },
+    {
+      "address": "0xde997decb56a016aada8f7048b486f98737f9375",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=368|acct=49338.16|month_pnl=-6858.9964|month_roi=-0.1221|week_pnl=2197.7706|week_roi=0.0466|all_time_pnl=-6858.9964"
+    },
+    {
+      "address": "0xdf2fa90f6cc6f6ad71eab02907cd128a97d8c753",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1487|acct=3949.27|month_pnl=-23891.2365|month_roi=-0.7716|week_pnl=-2648.4620|week_roi=-0.3896|all_time_pnl=-16006.0498"
+    },
+    {
+      "address": "0xdf622092183106a56795c20a1a12b2f4497aa3d5",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=649|acct=6325.98|month_pnl=-15620.7752|month_roi=-0.4603|week_pnl=-15312.1007|week_roi=-0.7012|all_time_pnl=-15598.2645"
+    },
+    {
+      "address": "0xe0c8d0d390454dc98977cf53123244d74c9478c1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=289|acct=47531.30|month_pnl=31179.8341|month_roi=1.2729|week_pnl=-21493.3479|week_roi=-0.2916|all_time_pnl=-711167.9900"
+    },
+    {
+      "address": "0xe0e1b3f7cb3fc82ade5871085a9ec46c4f7f77c6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1426|acct=0.00|month_pnl=-216365.0443|month_roi=-0.3512|week_pnl=-141564.2745|week_roi=-0.2816|all_time_pnl=-196687.6800"
+    },
+    {
+      "address": "0xe14b7101bd3109945d881676d4dc61c803dd15df",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1032|acct=0.00|month_pnl=-30028.2000|month_roi=-0.6857|week_pnl=-2684.2256|week_roi=-0.1632|all_time_pnl=-30028.2000"
+    },
+    {
+      "address": "0xe23722ed2e3dc91792cd92dd275412bd8bfbc5d6",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=422|acct=88.87|month_pnl=-407314.7303|month_roi=-0.7702|week_pnl=-2.2662|week_roi=-0.0227|all_time_pnl=-179743.1521"
+    },
+    {
+      "address": "0xe2597d4cbf8c4686312fd9c7a04fc233cead57c4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1207|acct=14946.67|month_pnl=-23045.7337|month_roi=-0.5171|week_pnl=-11625.3447|week_roi=-0.4375|all_time_pnl=1263705.8510"
+    },
+    {
+      "address": "0xe28239371b3b39a557a36ee16a67066ca3d6385d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=394|acct=24898.84|month_pnl=-35947.9661|month_roi=-0.3621|week_pnl=-77955.3329|week_roi=-0.7404|all_time_pnl=-554396.6851"
+    },
+    {
+      "address": "0xe310d4675f2875d7e752841d7642db4fd4d4516c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1346|acct=17281.63|month_pnl=-1472.3342|month_roi=-0.0772|week_pnl=-120.8882|week_roi=-0.0069|all_time_pnl=-1614.0400"
+    },
+    {
+      "address": "0xe33092a9fbb59cd753f5888f3d376e60ccff6d11",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=981|acct=0.04|month_pnl=-37375.0374|month_roi=-0.0694|week_pnl=-454.7400|week_roi=-0.0038|all_time_pnl=-116477.1100"
+    },
+    {
+      "address": "0xe4b99352582f081c2a23aa14e469682ac22a2c9c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=449|acct=0.00|month_pnl=-62706.5100|month_roi=-0.9547|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-62706.5100"
+    },
+    {
+      "address": "0xe541611d849a33c4e9577d13c21414d8ffc4b3e1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=591|acct=9307.68|month_pnl=-35362.6803|month_roi=-0.5822|week_pnl=-792.7438|week_roi=-0.0785|all_time_pnl=-316351.2138"
+    },
+    {
+      "address": "0xe6634ca72869a70015760f1ff7f8036c24a3631f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1114|acct=0.00|month_pnl=-27956.2400|month_roi=-0.1046|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-27956.2400"
+    },
+    {
+      "address": "0xe68132d06baf409eccbf1528e3cb41dfd626cf33",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1157|acct=14.78|month_pnl=-26688.4727|month_roi=-0.5771|week_pnl=-18676.2077|week_roi=-0.4885|all_time_pnl=-177590.1332"
+    },
+    {
+      "address": "0xe687b524903fea10a648326d90130ffabe0215f9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1423|acct=9875.25|month_pnl=11192.9957|month_roi=24.5992|week_pnl=-2836.5345|week_roi=-0.2231|all_time_pnl=-107012.5933"
+    },
+    {
+      "address": "0xe72b3735d04c323c8a4e0242ec69ff81d88bb548",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1076|acct=0.00|month_pnl=-1336.7074|month_roi=-0.1340|week_pnl=-25.2864|week_roi=-0.0015|all_time_pnl=-2970.6000"
+    },
+    {
+      "address": "0xe807e75a42f0cccb2a63ff2c2f2d820a8f031c1f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1435|acct=21511.74|month_pnl=9087.1291|month_roi=0.3660|week_pnl=-1080.2769|week_roi=-0.0648|all_time_pnl=-11904.9369"
+    },
+    {
+      "address": "0xe8112dc79b6f9d8f1e3a9e663ad895ce7ab47e7f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=630|acct=16711.57|month_pnl=-29701.3129|month_roi=-0.6386|week_pnl=-10673.6379|week_roi=-0.3884|all_time_pnl=168030.8648"
+    },
+    {
+      "address": "0xe8190864576e868e11b67ba82c9b91b7d4de3d1c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1084|acct=24139.30|month_pnl=-81.5253|month_roi=-0.0034|week_pnl=8827.7260|week_roi=0.5765|all_time_pnl=-154167.0757"
+    },
+    {
+      "address": "0xe84fbad5e9ae5f2111d0608dab25dfba8004f964",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=47|acct=49341.67|month_pnl=-210164.8304|month_roi=-0.8099|week_pnl=-24402.9212|week_roi=-0.3309|all_time_pnl=-3748914.8878"
+    },
+    {
+      "address": "0xe8d0210ae9927b5445919fac7ed5b0b9f4f0ba5c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=831|acct=28956.66|month_pnl=21081.4946|month_roi=0.7808|week_pnl=1722.8966|week_roi=0.0633|all_time_pnl=22264.0533"
+    },
+    {
+      "address": "0xe9169cb720a0da10fd01b311a108d15a14d18add",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1398|acct=0.00|month_pnl=-302551.1300|month_roi=-0.3591|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-302551.1300"
+    },
+    {
+      "address": "0xea3f8f9c47b215be864c793a106b60f67096296c",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=917|acct=44195.44|month_pnl=7003.7684|month_roi=0.1883|week_pnl=-2283.3198|week_roi=-0.0491|all_time_pnl=24195.4397"
+    },
+    {
+      "address": "0xea610519ae02be9418d2ad2adbda9f440ba8eb86",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1326|acct=5154.99|month_pnl=-3085.8901|month_roi=-0.3745|week_pnl=-1153.9120|week_roi=-0.1829|all_time_pnl=-5532.6626"
+    },
+    {
+      "address": "0xea6ec9ed46a058de9ada44b36291f728d8159ea3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1181|acct=4308.06|month_pnl=-947.6651|month_roi=-0.1803|week_pnl=-980.1579|week_roi=-0.1853|all_time_pnl=-947.6651"
+    },
+    {
+      "address": "0xea786fea9c79a8a9f8cf66b53222c9cda11aeed4",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=715|acct=0.00|month_pnl=-156843.4201|month_roi=-0.1162|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-86523.7800"
+    },
+    {
+      "address": "0xeb26cc44111807ef30d276e2cd390ce5eb653e1b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1270|acct=8736.07|month_pnl=-37693.6657|month_roi=-0.8118|week_pnl=-7723.0876|week_roi=-0.4692|all_time_pnl=-43980.8997"
+    },
+    {
+      "address": "0xebc510b00a70130cd705a166a784a04ab39706dd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1128|acct=31084.76|month_pnl=29290.5790|month_roi=0.4293|week_pnl=-15687.9306|week_roi=-0.2681|all_time_pnl=51664.0052"
+    },
+    {
+      "address": "0xec326a384ae965647d87e1f85db46d2efa15ae82",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=301|acct=0.69|month_pnl=226250.1500|month_roi=0.5115|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=1270357.2300"
+    },
+    {
+      "address": "0xec619c114ab71460830a47c46460b8ad5ecd3008",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=668|acct=4775.92|month_pnl=-2894.7316|month_roi=-0.8900|week_pnl=-901.4367|week_roi=-0.1588|all_time_pnl=-3021.2846"
+    },
+    {
+      "address": "0xeca57b3ab6fe52bf5ac90838e6a50116feac0afd",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=495|acct=0.00|month_pnl=482641.8418|month_roi=3.5422|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-43029.5400"
+    },
+    {
+      "address": "0xecf76db1f22a4f74c58625102f7946d58a06ae8b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1451|acct=38859.90|month_pnl=-44051.8438|month_roi=-0.5069|week_pnl=-6335.2161|week_roi=-0.1920|all_time_pnl=-86808.8662"
+    },
+    {
+      "address": "0xed41a12ea862f31df054e9bd3af1dd59486c6029",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=586|acct=0.35|month_pnl=-288905.8986|month_roi=-0.0210|week_pnl=0.0103|week_roi=0.0000|all_time_pnl=6968199.0230"
+    },
+    {
+      "address": "0xedad0a41dddd8dd89639664c2a8d1282d8835ae8",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1005|acct=45129.95|month_pnl=-73672.8144|month_roi=-0.6246|week_pnl=-15945.3344|week_roi=-0.2648|all_time_pnl=-73672.8144"
+    },
+    {
+      "address": "0xedbeeb29869daa48bcf3ee214a48678bae7ce13a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=168|acct=29404.29|month_pnl=-41533.3336|month_roi=-0.3483|week_pnl=-24036.9179|week_roi=-0.3977|all_time_pnl=-31280.7427"
+    },
+    {
+      "address": "0xedc0071fe36eac1353bb497868cf8cf125f232da",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1441|acct=429.92|month_pnl=-18537.0405|month_roi=-0.6935|week_pnl=-457.4095|week_roi=-0.0934|all_time_pnl=-18537.0405"
+    },
+    {
+      "address": "0xedf2b293d5b358f17330c8412e0be36feaa8fc0b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=758|acct=25.43|month_pnl=-210193.0749|month_roi=-0.9975|week_pnl=-70.7219|week_roi=-0.1179|all_time_pnl=-838895.0900"
+    },
+    {
+      "address": "0xee2549522a965522877497578d6f135084f2994a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=748|acct=0.21|month_pnl=-185368.0043|month_roi=-0.0450|week_pnl=119481.3291|week_roi=0.0313|all_time_pnl=-110276.6116"
+    },
+    {
+      "address": "0xee28430339766a1fb1d99eca0c7aa4400f27124f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=531|acct=21432.89|month_pnl=-47587.2990|month_roi=-0.6895|week_pnl=9787.6048|week_roi=0.8405|all_time_pnl=-47587.2990"
+    },
+    {
+      "address": "0xee7aabf5cf3d688deecb72c3d948f9c5b7ca8e10",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=795|acct=0.00|month_pnl=-80767.5200|month_roi=-0.5376|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-80767.5200"
+    },
+    {
+      "address": "0xf2128d48f27e31875fce72432c2013747fcdb522",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=681|acct=0.37|month_pnl=-36671.5200|month_roi=-1.0000|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-31668.2900"
+    },
+    {
+      "address": "0xf30b0bcd7b90f29960a5dd1b38fd953f22939e83",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1168|acct=13454.53|month_pnl=-49174.2899|month_roi=-0.7839|week_pnl=-8650.2081|week_roi=-0.3896|all_time_pnl=-12617.5763"
+    },
+    {
+      "address": "0xf44a5a5eac88b5eb6c5eddf9871a796ea7559ba9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1322|acct=4906.93|month_pnl=-1710.1454|month_roi=-0.2584|week_pnl=-4391.5776|week_roi=-0.4723|all_time_pnl=-4958.2199"
+    },
+    {
+      "address": "0xf47fe5f0f6c3ebfde365e34e6d15fb2ed4c39cdb",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1415|acct=29165.91|month_pnl=9268.1517|month_roi=0.4658|week_pnl=3189.4478|week_roi=0.1228|all_time_pnl=9261.6967"
+    },
+    {
+      "address": "0xf5629393e446a103a4be1c49a956255e7c87c1d3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1456|acct=0.11|month_pnl=-46572.7108|month_roi=-0.0091|week_pnl=0.0036|week_roi=0.0000|all_time_pnl=2309366.3400"
+    },
+    {
+      "address": "0xf6a8d3c7cee39e10f19fef95958e4690298e664a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1427|acct=0.01|month_pnl=-18697.9254|month_roi=-1.0000|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=-17112.7554"
+    },
+    {
+      "address": "0xf6baba7be794f160d6263ba4ec03ef126e4c4b87",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1208|acct=0.01|month_pnl=-14903.7450|month_roi=-0.7107|week_pnl=-4029.3647|week_roi=-0.3991|all_time_pnl=-14189.9435"
+    },
+    {
+      "address": "0xf7350064d10c7e1300d582598f6224dcbb11a27a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=892|acct=17916.27|month_pnl=18770.1044|month_roi=1.3264|week_pnl=9935.0071|week_roi=0.4322|all_time_pnl=18770.1044"
+    },
+    {
+      "address": "0xf754826cee36849d950cc58f03974fc3ad2a6eff",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=415|acct=5130.12|month_pnl=-65689.4160|month_roi=-0.9276|week_pnl=-13864.3973|week_roi=-0.7299|all_time_pnl=-43421.3360"
+    },
+    {
+      "address": "0xf79ac4339acb5fc523e022df99b17b3ecb9a3b8b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1396|acct=37753.33|month_pnl=23235.4707|month_roi=0.6215|week_pnl=10910.0776|week_roi=0.3056|all_time_pnl=19501.4175"
+    },
+    {
+      "address": "0xf7bfa3a7067624b913381f39c1e21ad9aeacf123",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=819|acct=0.00|month_pnl=-11583.2248|month_roi=-0.4755|week_pnl=-737.9319|week_roi=-0.2199|all_time_pnl=-80034.2300"
+    },
+    {
+      "address": "0xf836371b4e0204ba002ae67a1f8abe409b421222",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1126|acct=2047.50|month_pnl=-15631.2137|month_roi=-0.8842|week_pnl=699.6690|week_roi=0.5191|all_time_pnl=-36624.7724"
+    },
+    {
+      "address": "0xf855fad4fe75406295fde3a8c6ee766f56dc1b36",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1027|acct=14759.90|month_pnl=-44796.6485|month_roi=-0.7522|week_pnl=-7613.5901|week_roi=-0.3403|all_time_pnl=-141838.1413"
+    },
+    {
+      "address": "0xf88363f5941ca2ac7336752f6d5cb9940719b462",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1382|acct=20083.09|month_pnl=-2488.2588|month_roi=-0.1090|week_pnl=195.2216|week_roi=0.0097|all_time_pnl=-2488.2588"
+    },
+    {
+      "address": "0xf8ed2360d4a1ef00f2e92c46f7f2586765eb35aa",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=696|acct=9601.03|month_pnl=-30593.3267|month_roi=-0.7611|week_pnl=-5032.9860|week_roi=-0.3439|all_time_pnl=-75582.0699"
+    },
+    {
+      "address": "0xf9140f45b3d9e14e54d63edac21afe258d1611c3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1198|acct=0.79|month_pnl=-404464.1012|month_roi=-0.3226|week_pnl=-113978.4231|week_roi=-0.2266|all_time_pnl=-795804.6882"
+    },
+    {
+      "address": "0xf9d4f4892f9c9a4ddf939166c592efb9be365e91",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1196|acct=0.01|month_pnl=10216.8371|month_roi=0.0473|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=1220734.6691"
+    },
+    {
+      "address": "0xfa1690f2778f1f78c24da9f33eb63c8965293e84",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1046|acct=41418.51|month_pnl=8687.5921|month_roi=0.1601|week_pnl=4712.9875|week_roi=0.1195|all_time_pnl=30396.5637"
+    },
+    {
+      "address": "0xfa1d7f90fdd5cb77e1274cfe96c710a6a9374f48",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1179|acct=39389.71|month_pnl=-43097.2787|month_roi=-0.5225|week_pnl=-9662.5566|week_roi=-0.1970|all_time_pnl=-76330.5227"
+    },
+    {
+      "address": "0xfa679ec1d6a5d3a768f6c89b9d1c8c38f2912d59",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=982|acct=3321.13|month_pnl=-38907.1171|month_roi=-0.7703|week_pnl=-1184.0978|week_roi=-0.2288|all_time_pnl=-24573.9043"
+    },
+    {
+      "address": "0xfbf4b6bfbe15db2ee1a6a22755808896e8d986a3",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=989|acct=29047.27|month_pnl=-158228.4483|month_roi=-0.7508|week_pnl=-10888.2748|week_roi=-0.2726|all_time_pnl=-33361.6131"
+    },
+    {
+      "address": "0xfd02d3e60703de13b560ed51043fd4ad86d6fd3d",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1156|acct=37428.25|month_pnl=11393.5281|month_roi=0.4398|week_pnl=-3278.4229|week_roi=-0.0805|all_time_pnl=-203462.2739"
+    },
+    {
+      "address": "0xfd1f893d86ee5fbe77961eb80b2cc41a30018d1b",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1095|acct=29268.61|month_pnl=2388.5511|month_roi=0.0329|week_pnl=4752.2487|week_roi=0.1320|all_time_pnl=74930.6454"
+    },
+    {
+      "address": "0xfd61c90a8d952c5cbf13492cb297267fe5c740c1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1371|acct=5234.74|month_pnl=-18754.4703|month_roi=-0.7785|week_pnl=-1038.2767|week_roi=-0.1072|all_time_pnl=-14237.2749"
+    },
+    {
+      "address": "0xfeb2f0758ec218b0c03d195c202057a1f18e4d8f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=884|acct=6472.68|month_pnl=3074.6041|month_roi=0.2503|week_pnl=-2276.6819|week_roi=-0.2601|all_time_pnl=11850.6806"
+    },
+    {
+      "address": "0xff0eb24a7f8b94201a7c58c5c23e57bde97e899f",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=234|acct=22240.88|month_pnl=-57774.7939|month_roi=-0.7211|week_pnl=-765.1225|week_roi=-0.0331|all_time_pnl=133485.6025"
+    },
+    {
+      "address": "0xff38cb2441966164ffdeedbc27e547ebdc4b2cb1",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=267|acct=42688.62|month_pnl=13185.7752|month_roi=0.4453|week_pnl=-439.7221|week_roi=-0.0102|all_time_pnl=13185.7752"
+    },
+    {
+      "address": "0xff46291c750187e8baff6c1f8ffa22cecb95d1a9",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=571|acct=599.80|month_pnl=-227576.5511|month_roi=-0.4879|week_pnl=-8115.6104|week_roi=-0.0411|all_time_pnl=-229468.8200"
+    },
+    {
+      "address": "0xff9ddc75880396565abb89c433bee5a8d631b199",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=877|acct=2724.92|month_pnl=-6964.3373|month_roi=-0.7187|week_pnl=-236.7155|week_roi=-0.0799|all_time_pnl=-10336.1273"
+    },
+    {
+      "address": "0xffc3f687ec973070f01cc06c447763cf520b20e0",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=562|acct=0.32|month_pnl=-195547.2711|month_roi=-0.9605|week_pnl=-3711.3090|week_roi=-0.3608|all_time_pnl=-333392.7526"
+    },
+    {
+      "address": "0xfff2f671e4e7bc448913d98efd3cfa12f9357346",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=908|acct=11761.83|month_pnl=-2754.3000|month_roi=-0.1897|week_pnl=-6726.3302|week_roi=-0.3638|all_time_pnl=-3006.0900"
+    },
+    {
+      "address": "0xfff7ab666e2b528a8008f23f36975bdd169dde5a",
+      "role": "user",
+      "source": "leaderboard",
+      "context": "rank=1067|acct=26348.40|month_pnl=7054.3553|month_roi=0.3777|week_pnl=8161.1695|week_roi=0.4487|all_time_pnl=18080.8687"
+    },
+    {
+      "address": "0xdeb0fe5ba4902c65eaa21ab9dca53e04c09d6f52",
+      "role": "vault",
+      "source": "leaderboard",
+      "context": "rank=1462|acct=0.00|month_pnl=-3395.8564|month_roi=-0.1051|week_pnl=0.0000|week_roi=0.0000|all_time_pnl=895.6800"
+    }
+  ]
+}

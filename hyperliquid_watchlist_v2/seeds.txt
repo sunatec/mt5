@@ -1,6 +1,5 @@
 # Seed vault candidates for the v2 pipeline.
 # Add one address per line.
-
 0x115849ce84370f25cadcf0d348510d73837e1aa5
 0x4dec0a851849056e259128464ef28ce78afa27f6
 0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04
