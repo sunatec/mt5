@@ -3,8 +3,9 @@
 //
 // 核心逻辑：
 //   1. 信号周期 InpTimeframe（默认=当前图表周期）上 EMA(5)，只在该周期新K线开盘时用已收盘K线判断一次
-//      向下拐头：EMA[1] < EMA[2] 且 EMA[2] >= EMA[3]，且 |EMA[1]-EMA[2]| > 斜率门槛 → 开空
-//      向上拐头：EMA[1] > EMA[2] 且 EMA[2] <= EMA[3]，且 |EMA[1]-EMA[2]| > 斜率门槛 → 开多
+//      斜率 = EMA[k]-EMA[k+1]。EMA 拐头后（斜率变号），同方向上第一根 |斜率| > 门槛 的K线触发：
+//      斜率转负 → 开空；斜率转正 → 开多。拐头后若在达标前又拐回，该次拐头作废
+//      门槛=0 时等价于"拐头那根K线立即触发"
 //   2. 同时只持一单（仅本 EA magic）；反向信号先平旧单再反手，同向信号不加仓
 //   3. 开仓时取同周期 ATR(14)[1] 并固定保存，R = ATR × 1.5
 //      初始止损 = 开仓价 ∓ 1R；止盈 = 开仓价 ± 2R（0=不设）
@@ -24,14 +25,14 @@
 //+------------------------------------------------------------------+
 #property copyright "Fan"
 #property link      "https://www.mql5.com"
-#property version   "1.10"
+#property version   "1.20"
 #property strict
 #include <Trade/Trade.mqh>
 
 // --- 信号 ---
 input ENUM_TIMEFRAMES InpTimeframe = PERIOD_CURRENT; // 信号周期 (EMA/ATR 共用, 当前=跟随图表)
 input int    InpEMAPeriod        = 5;       // EMA 周期
-input double InpMinSlopePts      = 0;       // 最小斜率门槛 |EMA[1]-EMA[2]| (点, 0=不过滤; EMA5 建议设门槛减少假信号)
+input double InpMinSlopePts      = 0;       // 最小斜率门槛 (点, 0=拐头即开; 拐头后第一根超过门槛的K线开仓)
 // --- 手数 ---
 input double InpLots             = 0.01;    // 交易手数
 // --- 止损 / 止盈 ---
@@ -152,16 +153,27 @@ void OnTick()
 //+------------------------------------------------------------------+
 bool CheckSignal()
 {
+   const int LOOKBACK = 200;
    double ema[];
    ArraySetAsSeries(ema, true);
-   if(CopyBuffer(hEMA, 0, 1, 3, ema) != 3) return false;
-   // ema[0]=EMA[1], ema[1]=EMA[2], ema[2]=EMA[3]
+   int got = CopyBuffer(hEMA, 0, 1, LOOKBACK + 1, ema);
+   if(got < 3) return false;
+   // ema[k] = 第 k+1 根已收盘K线的 EMA；slope(k) = ema[k] - ema[k+1]
 
-   double slope = ema[0] - ema[1];
-   bool slopeOk = MathAbs(slope) > InpMinSlopePts * _Point;
-   int  signal  = 0;
-   if(slope < 0 && ema[1] >= ema[2] && slopeOk) signal = -1; // 向下拐头
-   if(slope > 0 && ema[1] <= ema[2] && slopeOk) signal =  1; // 向上拐头
+   double th = InpMinSlopePts * _Point;
+   double s0 = ema[0] - ema[1];             // 最新收盘K线的斜率
+   if(s0 == 0 || MathAbs(s0) <= th) return true;
+   int sign = (s0 > 0) ? 1 : -1;
+
+   // 沿当前同号斜率段往回找：段内更早的K线都未达标，且段起点之前斜率反向(或为0)
+   // → 本根是拐头后第一根达标K线
+   int signal = 0;
+   for(int k = 1; k < got - 1; k++)
+   {
+      double s = ema[k] - ema[k + 1];
+      if(s * sign <= 0) { signal = sign; break; } // 找到拐头点
+      if(MathAbs(s) > th) break;                 // 段内已有更早的达标K线，信号已用过
+   }
    if(signal == 0) return true;
 
    ulong ticket;
