@@ -1,0 +1,1300 @@
+// ==================================================================
+// 【功能说明】布林触轨 + 分型结构突破确认的黄金剥头皮 EA（结构突破单模式版）
+//
+// 核心逻辑：
+//   1. 布林触轨后按分型高/低点设伏，Ask 上破结构高点做多 / Bid 下破结构低点做空
+//   2. 状态机 10 根 K 线超时重置；触轨期间结构位可更新；下单失败重试 3 次
+//   3. 欧美盘 ATR 动态止损，其余时段固定止损；阶梯保本 + 移动止损
+//   4. 点差/单仓/同品种同 Magic 限制；同方向亏损止损后冷却 30 分钟
+//
+// 关键参数：InpLots=0.03, InpATRMultiplier=1.5, InpProtectTriggerPoints=6200, InpMagicNumber=888889
+// 注意事项：趋势过滤实际用 M15 EMA50（默认关闭）；移植自 GoldScalper_Structure_TrendATR，仅保留结构突破进场
+// ==================================================================
+
+//+------------------------------------------------------------------+
+//| Gold Scalper StructureBreakout (Structure + Trend MA + ATR Dynamic SL) |
+//| Copyright 2026                                                        |
+//+------------------------------------------------------------------+
+#property copyright "Copyright 2026, FullStack Engr."
+#property version   "1.00"
+#property strict
+
+#include <Trade\Trade.mqh>
+
+enum ENUM_TRADE_STATE
+{
+   STATE_IDLE = 0,         // 空闲：等待新的布林触发
+   STATE_WAIT_BUY_BREAK,   // 已触发做多观察：等待上破结构位
+   STATE_WAIT_SELL_BREAK   // 已触发做空观察：等待下破结构位
+};
+
+input group "=== Trading Settings ==="
+input double   InpLots               = 0.03;   // 下单手数
+input int      InpStopLossPoints     = 5000;   // 亚盘时段使用固定止损（点）
+input int      InpTakeProfitPoints   = 10000;  // 固定止盈（点），<=0 表示不设 TP
+input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
+input int      InpSlippagePoints     = 200;    // 允许滑点（点）
+input int      InpMaxOrderRetries    = 3;      // 等待突破状态下连续下单失败的最大重试次数（<=0 表示失败即重置）
+input int      InpRetryCooldownSec   = 5;      // 下单失败后的重试冷却秒数
+input long     InpMagicNumber        = 888889; // EA 魔术号，用于识别本EA订单
+input bool     InpSinglePositionOnly = true;   // true=同品种同Magic仅允许1单；false=允许同时持有多单
+
+input group "=== Time Settings (GMT Control) ==="
+input bool     InpUseTimeFilter      = false;  // 是否启用GMT时段过滤
+input int      InpBrokerGMTOffset    = 0;      // 经纪商服务器时间相对GMT偏移（小时）
+input int      InpStartHourGMT       = 1;      // 允许开仓起始小时（GMT，含）
+input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT，不含）
+
+input group "=== Indicator Settings ==="
+input int      InpBandsPeriod        = 20;     // 布林线周期
+input double   InpBandsDeviation     = 2.0;    // 布林线标准差倍数
+input int      InpBandsShift         = 0;      // 布林线位移
+input bool     InpUseClosedBarBands  = false;  // true=使用已收盘K线布林轨，false=使用当前K线（Tick级）
+input ENUM_TIMEFRAMES InpFractalTimeframe = PERIOD_M1; // 突破确认的分型周期
+input int      InpFractalLookback    = 5;      // 分型回看根数（用于找最近结构高低点）
+input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
+input int      InpLossCooldownMinutes = 30;    // 同方向亏损止损后的冷却分钟数，<=0关闭
+
+input group "=== Trend Filter (M15) ==="
+input bool              InpUseTrendFilter = false;      // 是否启用M15趋势均线过滤
+input int               InpTrendMAPeriod = 50;          // M15趋势均线周期（常用50或200）
+input ENUM_MA_METHOD    InpTrendMAMethod = MODE_EMA;    // M15均线类型
+input ENUM_APPLIED_PRICE InpTrendMAPrice = PRICE_CLOSE; // M15均线价格源
+
+input group "=== ATR Dynamic StopLoss ==="
+input int               InpATRPeriod         = 14;         // ATR周期
+input ENUM_TIMEFRAMES   InpATRTimeframe      = PERIOD_M5;  // ATR计算周期
+input double            InpATRMultiplier     = 1.5;        // ATR止损倍数
+input int               InpATRMaxSLPoints    = 6000;       // ATR止损最大上限（点），<=0不限制
+input bool              InpStrictATRInEuUs   = true;       // 欧美盘若波动幅度指标获取失败则跳过下单
+input int               InpLondonStartGMT    = 7;          // 伦敦开盘小时（GMT，含）
+input int               InpLondonEndGMT      = 17;         // 伦敦收盘小时（GMT，不含）
+input int               InpNewYorkStartGMT   = 13;         // 纽约开盘小时（GMT，含）
+input int               InpNewYorkEndGMT     = 22;         // 纽约收盘小时（GMT，不含）
+
+input group "=== Profit Protection (Trailing Stop) ==="
+input bool              InpEnableProfitProtect      = true;  // 是否启用利润保护移动止损
+input int               InpProtectTriggerPoints     = 6200;  // 浮盈达到该点数后触发首次保本
+input int               InpProtectBreakevenOffsetPt = 1000;  // 首次触发时止损移动到开仓价 +/- 该点数
+input int               InpProtectStepTriggerPoints = 3000;  // 浮盈每增加该点数，执行下一次抬升
+input int               InpProtectStepMovePoints    = 1300;  // 每一步止损推进点数
+
+input group "=== Debug ==="
+input bool     InpDebugLog           = true;   // 是否打印调试日志
+input int      InpLogIntervalSec     = 10;     // 调试日志最小间隔秒数，<=0 表示不节流
+input bool     InpLogTradeLifecycle  = true;   // 是否打印每笔交易开/平仓摘要（便于复盘调参）
+
+CTrade trade;                           // 交易执行对象
+int    hBands    = INVALID_HANDLE;      // 布林线句柄
+int    hFractals = INVALID_HANDLE;      // 分型句柄
+int    hTrendMA  = INVALID_HANDLE;      // M15趋势均线句柄
+int    hATR      = INVALID_HANDLE;      // ATR句柄
+
+double upperBuff[];                     // 布林线上轨缓存
+double lowerBuff[];                     // 布林线下轨缓存
+double fractalUpBuff[];                 // 上分型缓存（结构高点）
+double fractalDownBuff[];               // 下分型缓存（结构低点）
+double trendMABuff[];                   // M15趋势均线缓存
+double atrBuff[];                       // ATR缓存
+
+ENUM_TRADE_STATE currentState        = STATE_IDLE; // 当前状态机状态
+double           targetBreakoutPrice = 0.0;        // 当前等待突破的结构位价格
+datetime         signalTime          = 0;          // 进入等待状态时刻（用于超时）
+int              failedSubmitCount   = 0;          // 当前等待信号下连续下单失败次数
+datetime         nextSubmitAllowedAt = 0;          // 下次允许重试下单的时间
+bool             wasEntryBlocked = false;          // 上一tick是否处于开仓阻塞状态
+string           lastBlockReasonKey = "";          // 上一tick的阻塞原因（用于去重）
+long             trackedPosIds[];                  // 追踪中的持仓ID（用于平仓时计算点数）
+double           trackedPosEntryPrices[];          // 追踪持仓的开仓价
+int              trackedPosDirections[];           // 方向：1=BUY,-1=SELL
+double           trackedPosInitSLs[];              // 开仓初始SL
+double           trackedPosInitTPs[];              // 开仓初始TP
+
+bool ShouldLog()
+{
+   if(!InpDebugLog)
+      return false;
+
+   if(InpLogIntervalSec <= 0)
+      return true;
+
+   static datetime lastLog = 0;
+   datetime now = TimeCurrent();
+   if(now - lastLog >= InpLogIntervalSec)
+   {
+      lastLog = now;
+      return true;
+   }
+
+   return false;
+}
+
+void LogInfo(const string message)
+{
+   if(ShouldLog())
+      Print(message);
+}
+
+string BoolToText(const bool value)
+{
+   return (value ? "true" : "false");
+}
+
+string TradeStateToText(const ENUM_TRADE_STATE state)
+{
+   switch(state)
+   {
+      case STATE_IDLE:
+         return "IDLE";
+      case STATE_WAIT_BUY_BREAK:
+         return "WAIT_BUY_BREAK";
+      case STATE_WAIT_SELL_BREAK:
+         return "WAIT_SELL_BREAK";
+   }
+   return "UNKNOWN";
+}
+
+string TimeframeToText(const ENUM_TIMEFRAMES timeframe)
+{
+   switch(timeframe)
+   {
+      case PERIOD_M1:   return "M1";
+      case PERIOD_M2:   return "M2";
+      case PERIOD_M3:   return "M3";
+      case PERIOD_M4:   return "M4";
+      case PERIOD_M5:   return "M5";
+      case PERIOD_M6:   return "M6";
+      case PERIOD_M10:  return "M10";
+      case PERIOD_M12:  return "M12";
+      case PERIOD_M15:  return "M15";
+      case PERIOD_M20:  return "M20";
+      case PERIOD_M30:  return "M30";
+      case PERIOD_H1:   return "H1";
+      case PERIOD_H2:   return "H2";
+      case PERIOD_H3:   return "H3";
+      case PERIOD_H4:   return "H4";
+      case PERIOD_H6:   return "H6";
+      case PERIOD_H8:   return "H8";
+      case PERIOD_H12:  return "H12";
+      case PERIOD_D1:   return "D1";
+      case PERIOD_W1:   return "W1";
+      case PERIOD_MN1:  return "MN1";
+   }
+   return EnumToString(timeframe);
+}
+
+int FindTrackedPositionIndex(const long positionId)
+{
+   int total = ArraySize(trackedPosIds);
+   for(int i = 0; i < total; ++i)
+   {
+      if(trackedPosIds[i] == positionId)
+         return i;
+   }
+   return -1;
+}
+
+void RemoveTrackedPositionByIndex(const int idx)
+{
+   int total = ArraySize(trackedPosIds);
+   if(idx < 0 || idx >= total)
+      return;
+
+   int last = total - 1;
+   if(idx != last)
+   {
+      trackedPosIds[idx] = trackedPosIds[last];
+      trackedPosEntryPrices[idx] = trackedPosEntryPrices[last];
+      trackedPosDirections[idx] = trackedPosDirections[last];
+      trackedPosInitSLs[idx] = trackedPosInitSLs[last];
+      trackedPosInitTPs[idx] = trackedPosInitTPs[last];
+   }
+
+   ArrayResize(trackedPosIds, last);
+   ArrayResize(trackedPosEntryPrices, last);
+   ArrayResize(trackedPosDirections, last);
+   ArrayResize(trackedPosInitSLs, last);
+   ArrayResize(trackedPosInitTPs, last);
+}
+
+void UpsertTrackedPosition(const long positionId,
+                           const double entryPrice,
+                           const int direction,
+                           const double initSL,
+                           const double initTP)
+{
+   if(positionId <= 0 || direction == 0)
+      return;
+
+   int idx = FindTrackedPositionIndex(positionId);
+   if(idx < 0)
+   {
+      int newSize = ArraySize(trackedPosIds) + 1;
+      ArrayResize(trackedPosIds, newSize);
+      ArrayResize(trackedPosEntryPrices, newSize);
+      ArrayResize(trackedPosDirections, newSize);
+      ArrayResize(trackedPosInitSLs, newSize);
+      ArrayResize(trackedPosInitTPs, newSize);
+      idx = newSize - 1;
+   }
+
+   trackedPosIds[idx] = positionId;
+   trackedPosEntryPrices[idx] = entryPrice;
+   trackedPosDirections[idx] = direction;
+   trackedPosInitSLs[idx] = initSL;
+   trackedPosInitTPs[idx] = initTP;
+}
+
+bool PopTrackedPosition(const long positionId,
+                        double &entryPrice,
+                        int &direction,
+                        double &initSL,
+                        double &initTP)
+{
+   int idx = FindTrackedPositionIndex(positionId);
+   if(idx < 0)
+      return false;
+
+   entryPrice = trackedPosEntryPrices[idx];
+   direction = trackedPosDirections[idx];
+   initSL = trackedPosInitSLs[idx];
+   initTP = trackedPosInitTPs[idx];
+   RemoveTrackedPositionByIndex(idx);
+   return true;
+}
+
+string DealTypeToText(const ENUM_DEAL_TYPE dealType)
+{
+   switch(dealType)
+   {
+      case DEAL_TYPE_BUY:  return "BUY";
+      case DEAL_TYPE_SELL: return "SELL";
+   }
+   return "OTHER";
+}
+
+string DealEntryToText(const ENUM_DEAL_ENTRY entryType)
+{
+   switch(entryType)
+   {
+      case DEAL_ENTRY_IN:     return "IN";
+      case DEAL_ENTRY_OUT:    return "OUT";
+      case DEAL_ENTRY_INOUT:  return "INOUT";
+      case DEAL_ENTRY_OUT_BY: return "OUT_BY";
+   }
+   return "UNKNOWN";
+}
+
+string DealReasonToText(const ENUM_DEAL_REASON reason)
+{
+   switch(reason)
+   {
+      case DEAL_REASON_CLIENT:    return "CLIENT";
+      case DEAL_REASON_MOBILE:    return "MOBILE";
+      case DEAL_REASON_WEB:       return "WEB";
+      case DEAL_REASON_EXPERT:    return "EXPERT";
+      case DEAL_REASON_SL:        return "SL";
+      case DEAL_REASON_TP:        return "TP";
+      case DEAL_REASON_SO:        return "SO";
+      case DEAL_REASON_ROLLOVER:  return "ROLLOVER";
+      case DEAL_REASON_VMARGIN:   return "VMARGIN";
+   }
+   return "OTHER";
+}
+
+void LogTradeLifecycleByDeal(const ulong dealTicket)
+{
+   if(!InpLogTradeLifecycle)
+      return;
+
+   if(dealTicket == 0 || !HistoryDealSelect(dealTicket))
+      return;
+
+   string symbol = HistoryDealGetString(dealTicket, DEAL_SYMBOL);
+   long magic = (long)HistoryDealGetInteger(dealTicket, DEAL_MAGIC);
+   if(symbol != _Symbol || magic != InpMagicNumber)
+      return;
+
+   ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(dealTicket, DEAL_ENTRY);
+   ENUM_DEAL_TYPE dealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(dealTicket, DEAL_TYPE);
+   ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(dealTicket, DEAL_REASON);
+   long positionId = (long)HistoryDealGetInteger(dealTicket, DEAL_POSITION_ID);
+   double dealPrice = HistoryDealGetDouble(dealTicket, DEAL_PRICE);
+   double dealVolume = HistoryDealGetDouble(dealTicket, DEAL_VOLUME);
+   string dealComment = HistoryDealGetString(dealTicket, DEAL_COMMENT);
+   string chartTf = TimeframeToText((ENUM_TIMEFRAMES)_Period);
+
+   if(entryType == DEAL_ENTRY_IN)
+   {
+      double sl = HistoryDealGetDouble(dealTicket, DEAL_SL);
+      double tp = HistoryDealGetDouble(dealTicket, DEAL_TP);
+      if(!MathIsValidNumber(sl) || sl <= 0.0)
+         sl = 0.0;
+      if(!MathIsValidNumber(tp) || tp <= 0.0)
+         tp = 0.0;
+
+      int direction = 0;
+      if(dealType == DEAL_TYPE_BUY)
+         direction = 1;
+      else if(dealType == DEAL_TYPE_SELL)
+         direction = -1;
+
+      if(direction != 0 && positionId > 0)
+         UpsertTrackedPosition(positionId, dealPrice, direction, sl, tp);
+
+      double slPoints = 0.0;
+      double tpPoints = 0.0;
+      if(direction == 1)
+      {
+         if(sl > 0.0)
+            slPoints = (dealPrice - sl) / _Point;
+         if(tp > 0.0)
+            tpPoints = (tp - dealPrice) / _Point;
+      }
+      else if(direction == -1)
+      {
+         if(sl > 0.0)
+            slPoints = (sl - dealPrice) / _Point;
+         if(tp > 0.0)
+            tpPoints = (dealPrice - tp) / _Point;
+      }
+
+      double rr = 0.0;
+      if(slPoints > 0.0 && tpPoints > 0.0)
+         rr = tpPoints / slPoints;
+
+      Print(StringFormat("Trade IN: deal=%s pos=%s type=%s vol=%.2f price=%s sl=%s tp=%s slPts=%.1f tpPts=%.1f rr=%.2f reason=%s magic=%I64d chartTF=%s comment=%s",
+                         (string)dealTicket,
+                         (string)positionId,
+                         DealTypeToText(dealType),
+                         dealVolume,
+                         DoubleToString(dealPrice, _Digits),
+                         DoubleToString(sl, _Digits),
+                         DoubleToString(tp, _Digits),
+                         slPoints,
+                         tpPoints,
+                         rr,
+                         DealReasonToText(reason),
+                         magic,
+                         chartTf,
+                         dealComment));
+      return;
+   }
+
+   if(entryType == DEAL_ENTRY_OUT || entryType == DEAL_ENTRY_OUT_BY || entryType == DEAL_ENTRY_INOUT)
+   {
+      double profit = HistoryDealGetDouble(dealTicket, DEAL_PROFIT);
+      double swap = HistoryDealGetDouble(dealTicket, DEAL_SWAP);
+      double commission = HistoryDealGetDouble(dealTicket, DEAL_COMMISSION);
+      double net = profit + swap + commission;
+
+      double entryPrice = 0.0;
+      int direction = 0;
+      double initSL = 0.0;
+      double initTP = 0.0;
+      bool hasTracked = PopTrackedPosition(positionId, entryPrice, direction, initSL, initTP);
+
+      double pnlPoints = 0.0;
+      if(hasTracked && direction != 0)
+      {
+         if(direction == 1)
+            pnlPoints = (dealPrice - entryPrice) / _Point;
+         else
+            pnlPoints = (entryPrice - dealPrice) / _Point;
+      }
+
+      Print(StringFormat("Trade OUT: deal=%s pos=%s entryType=%s closeType=%s vol=%.2f exit=%s entry=%s pnlPts=%.1f net=%.2f reason=%s initSL=%s initTP=%s magic=%I64d chartTF=%s comment=%s",
+                         (string)dealTicket,
+                         (string)positionId,
+                         DealEntryToText(entryType),
+                         DealTypeToText(dealType),
+                         dealVolume,
+                         DoubleToString(dealPrice, _Digits),
+                         DoubleToString(entryPrice, _Digits),
+                         pnlPoints,
+                         net,
+                         DealReasonToText(reason),
+                         DoubleToString(initSL, _Digits),
+                         DoubleToString(initTP, _Digits),
+                         magic,
+                         chartTf,
+                         dealComment));
+   }
+}
+
+void ResetState(const string reason = "")
+{
+   currentState = STATE_IDLE;
+   targetBreakoutPrice = 0.0;
+   signalTime = 0;
+   failedSubmitCount = 0;
+   nextSubmitAllowedAt = 0;
+
+   if(reason != "")
+      LogInfo("State reset: " + reason);
+}
+
+void BeginWatchState(const ENUM_TRADE_STATE newState,
+                     const double breakoutPrice,
+                     const string messagePrefix)
+{
+   currentState = newState;
+   targetBreakoutPrice = breakoutPrice;
+   signalTime = TimeCurrent();
+   failedSubmitCount = 0;
+   nextSubmitAllowedAt = 0;
+   Print(messagePrefix, DoubleToString(targetBreakoutPrice, _Digits));
+}
+
+bool IsFatalTradeRetcode(const uint retcode)
+{
+   switch(retcode)
+   {
+      case TRADE_RETCODE_INVALID:
+      case TRADE_RETCODE_INVALID_VOLUME:
+      case TRADE_RETCODE_INVALID_PRICE:
+      case TRADE_RETCODE_INVALID_STOPS:
+      case TRADE_RETCODE_INVALID_FILL:
+      case TRADE_RETCODE_INVALID_EXPIRATION:
+      case TRADE_RETCODE_TRADE_DISABLED:
+      case TRADE_RETCODE_MARKET_CLOSED:
+      case TRADE_RETCODE_NO_MONEY:
+      case TRADE_RETCODE_ONLY_REAL:
+      case TRADE_RETCODE_LIMIT_ORDERS:
+      case TRADE_RETCODE_LIMIT_VOLUME:
+      case TRADE_RETCODE_CLIENT_DISABLES_AT:
+      case TRADE_RETCODE_SERVER_DISABLES_AT:
+         return true;
+   }
+   return false;
+}
+
+void HandleOrderFailure(const string side)
+{
+   uint retcode = trade.ResultRetcode();
+   string retMsg = trade.ResultRetcodeDescription();
+   Print(side, " failed. retcode=", retcode, " msg=", retMsg);
+
+   if(IsFatalTradeRetcode(retcode))
+   {
+      ResetState(side + " fatal error retcode=" + IntegerToString((int)retcode));
+      return;
+   }
+
+   failedSubmitCount++;
+   if(InpMaxOrderRetries <= 0 || failedSubmitCount >= InpMaxOrderRetries)
+   {
+      ResetState(side + " retries exhausted.");
+      return;
+   }
+
+   if(InpRetryCooldownSec > 0)
+      nextSubmitAllowedAt = TimeCurrent() + InpRetryCooldownSec;
+   else
+      nextSubmitAllowedAt = 0;
+
+   LogInfo(StringFormat("%s retry scheduled: count=%d/%d cooldown=%d sec retcode=%u",
+                        side, failedSubmitCount, InpMaxOrderRetries, InpRetryCooldownSec, retcode));
+}
+
+int GetCurrentGMTHour()
+{
+   MqlDateTime dt;
+   TimeCurrent(dt);
+
+   int currentGMT = dt.hour - InpBrokerGMTOffset;
+   if(currentGMT < 0)
+      currentGMT += 24;
+   if(currentGMT >= 24)
+      currentGMT -= 24;
+   return currentGMT;
+}
+
+bool IsTradingTime(int &currentGMT)
+{
+   currentGMT = GetCurrentGMTHour();
+
+   if(!InpUseTimeFilter)
+      return true;
+
+   if(InpStartHourGMT < InpEndHourGMT)
+      return (currentGMT >= InpStartHourGMT && currentGMT < InpEndHourGMT);
+
+   return (currentGMT >= InpStartHourGMT || currentGMT < InpEndHourGMT);
+}
+
+bool IsHourInRange(const int hour, const int startHour, const int endHour)
+{
+   if(startHour == endHour)
+      return true;
+
+   if(startHour < endHour)
+      return (hour >= startHour && hour < endHour);
+
+   return (hour >= startHour || hour < endHour);
+}
+
+bool IsEuUsSession(const int currentGMT)
+{
+   bool londonOpen = IsHourInRange(currentGMT, InpLondonStartGMT, InpLondonEndGMT);
+   bool nyOpen = IsHourInRange(currentGMT, InpNewYorkStartGMT, InpNewYorkEndGMT);
+   return (londonOpen || nyOpen);
+}
+
+bool ModifyPositionStops(const ulong ticket,
+                         const double stopLoss,
+                         const double takeProfit,
+                         uint &retcode,
+                         string &retMsg)
+{
+   MqlTradeRequest request;
+   MqlTradeResult result;
+   ZeroMemory(request);
+   ZeroMemory(result);
+
+   request.action = TRADE_ACTION_SLTP;
+   request.position = ticket;
+   request.symbol = _Symbol;
+   request.sl = stopLoss;
+   request.tp = takeProfit;
+
+   bool sent = OrderSend(request, result);
+   retcode = result.retcode;
+   retMsg = result.comment;
+
+   if(!sent && retcode == 0)
+      retcode = (uint)GetLastError();
+
+   return ((sent && retcode == TRADE_RETCODE_DONE) ||
+           retcode == TRADE_RETCODE_NO_CHANGES);
+}
+
+void ApplyProfitProtection(const double ask, const double bid)
+{
+   if(!InpEnableProfitProtect || InpProtectTriggerPoints <= 0)
+      return;
+
+   int stepTrigger = InpProtectStepTriggerPoints;
+   if(stepTrigger <= 0)
+      stepTrigger = InpProtectTriggerPoints;
+
+   int stepMove = InpProtectStepMovePoints;
+   if(stepMove < 0)
+      stepMove = 0;
+
+   long stopLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   long freezeLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL);
+   long minLimitPoints = (stopLevelPoints > freezeLevelPoints ? stopLevelPoints : freezeLevelPoints);
+   double minDistance = 0.0;
+   if(minLimitPoints > 0)
+      minDistance = (minLimitPoints + 1) * _Point; // 严格避开最小止损/冻结距离边界
+
+   for(int i = PositionsTotal() - 1; i >= 0; --i)
+   {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket))
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol ||
+         PositionGetInteger(POSITION_MAGIC) != InpMagicNumber)
+      {
+         continue;
+      }
+
+      ENUM_POSITION_TYPE posType = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
+      if(posType != POSITION_TYPE_BUY && posType != POSITION_TYPE_SELL)
+         continue;
+
+      double openPrice = PositionGetDouble(POSITION_PRICE_OPEN);
+      double currentSL = PositionGetDouble(POSITION_SL);
+      double currentTP = PositionGetDouble(POSITION_TP);
+
+      double profitPoints = 0.0;
+      if(posType == POSITION_TYPE_BUY)
+         profitPoints = (bid - openPrice) / _Point;
+      else
+         profitPoints = (openPrice - ask) / _Point;
+
+      if(profitPoints < InpProtectTriggerPoints)
+         continue;
+
+      int steps = 0;
+      if(stepTrigger > 0 && stepMove > 0)
+         steps = (int)MathFloor((profitPoints - InpProtectTriggerPoints) / stepTrigger);
+
+      double lockPoints = InpProtectBreakevenOffsetPt + (double)steps * stepMove;
+      if(lockPoints < InpProtectBreakevenOffsetPt)
+         lockPoints = InpProtectBreakevenOffsetPt;
+
+      double targetSL = 0.0;
+      if(posType == POSITION_TYPE_BUY)
+         targetSL = openPrice + lockPoints * _Point;
+      else
+         targetSL = openPrice - lockPoints * _Point;
+
+      if(posType == POSITION_TYPE_BUY)
+      {
+         double maxAllowedSL = bid - minDistance;
+         if(minDistance > 0.0 && targetSL > maxAllowedSL)
+            targetSL = maxAllowedSL;
+
+         if(currentTP > 0.0 && targetSL >= currentTP)
+            targetSL = currentTP - _Point;
+
+         targetSL = NormalizeDouble(targetSL, _Digits);
+         if(targetSL <= 0.0 || targetSL >= bid)
+            continue;
+         if(currentSL > 0.0 && targetSL <= currentSL + _Point * 0.5)
+            continue;
+      }
+      else
+      {
+         double minAllowedSL = ask + minDistance;
+         if(minDistance > 0.0 && targetSL < minAllowedSL)
+            targetSL = minAllowedSL;
+
+         if(currentTP > 0.0 && targetSL <= currentTP)
+            targetSL = currentTP + _Point;
+
+         targetSL = NormalizeDouble(targetSL, _Digits);
+         if(targetSL <= ask)
+            continue;
+         if(currentSL > 0.0 && targetSL >= currentSL - _Point * 0.5)
+            continue;
+      }
+
+      uint retcode = 0;
+      string retMsg = "";
+      if(ModifyPositionStops(ticket, targetSL, currentTP, retcode, retMsg))
+      {
+         LogInfo(StringFormat("Profit protect moved: ticket=%s type=%s profit=%.1fpt oldSL=%s newSL=%s",
+                              (string)ticket,
+                              (posType == POSITION_TYPE_BUY ? "BUY" : "SELL"),
+                              profitPoints,
+                              DoubleToString(currentSL, _Digits),
+                              DoubleToString(targetSL, _Digits)));
+      }
+      else
+      {
+         LogInfo(StringFormat("Profit protect failed: ticket=%s ret=%u msg=%s targetSL=%s",
+                              (string)ticket,
+                              retcode,
+                              retMsg,
+                              DoubleToString(targetSL, _Digits)));
+      }
+   }
+}
+
+int CountEAOpenPositions()
+{
+   int count = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; --i)
+   {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket))
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) == _Symbol &&
+         PositionGetInteger(POSITION_MAGIC) == InpMagicNumber)
+      {
+         count++;
+      }
+   }
+   return count;
+}
+
+bool ReadBandsByShift(const int shift, double &upper, double &lower)
+{
+   // iBands: 0=中轨,1=上轨,2=下轨
+   if(CopyBuffer(hBands, 1, shift, 1, upperBuff) < 1)
+      return false;
+
+   if(CopyBuffer(hBands, 2, shift, 1, lowerBuff) < 1)
+      return false;
+
+   upper = upperBuff[0];
+   lower = lowerBuff[0];
+   return true;
+}
+
+bool ReadBands(double &upper, double &lower)
+{
+   int shift = (InpUseClosedBarBands ? 1 : 0);
+   return ReadBandsByShift(shift, upper, lower);
+}
+
+bool ReadTrendMA(double &trendMA)
+{
+   if(CopyBuffer(hTrendMA, 0, 1, 1, trendMABuff) < 1)
+      return false;
+
+   trendMA = trendMABuff[0];
+   return (MathIsValidNumber(trendMA) && trendMA > 0.0);
+}
+
+bool ReadATR(double &atrValue)
+{
+   if(CopyBuffer(hATR, 0, 1, 1, atrBuff) < 1)
+      return false;
+
+   atrValue = atrBuff[0];
+   return (MathIsValidNumber(atrValue) && atrValue > 0.0);
+}
+
+bool IsValidPrice(const double value)
+{
+   if(!MathIsValidNumber(value))
+      return false;
+   if(value <= 0.0)
+      return false;
+   if(value == EMPTY_VALUE || value == DBL_MAX)
+      return false;
+   return true;
+}
+
+double GetRecentSwingHigh()
+{
+   int copied = CopyBuffer(hFractals, 0, 2, InpFractalLookback, fractalUpBuff);
+   if(copied <= 0)
+      return 0.0;
+
+   for(int i = 0; i < copied; i++)
+   {
+      if(IsValidPrice(fractalUpBuff[i]))
+         return fractalUpBuff[i];
+   }
+   return 0.0;
+}
+
+double GetRecentSwingLow()
+{
+   int copied = CopyBuffer(hFractals, 1, 2, InpFractalLookback, fractalDownBuff);
+   if(copied <= 0)
+      return 0.0;
+
+   for(int i = 0; i < copied; i++)
+   {
+      if(IsValidPrice(fractalDownBuff[i]))
+         return fractalDownBuff[i];
+   }
+   return 0.0;
+}
+
+bool IsSignalTimedOut()
+{
+   int periodSec = PeriodSeconds(_Period);
+   if(periodSec <= 0)
+      periodSec = 60;
+
+   return (TimeCurrent() - signalTime) > (periodSec * InpSignalTimeoutBars);
+}
+
+bool IsLossCooldownActive(const ENUM_ORDER_TYPE orderType,
+                          datetime &lastCloseTime,
+                          int &remainingSec,
+                          ulong &lastDealTicket,
+                          double &lastNetProfit)
+{
+   lastCloseTime = 0;
+   remainingSec = 0;
+   lastDealTicket = 0;
+   lastNetProfit = 0.0;
+
+   if(InpLossCooldownMinutes <= 0)
+      return false;
+
+   int lookbackSec = MathMax(InpLossCooldownMinutes * 60, 7200);
+   if(!HistorySelect(TimeCurrent() - lookbackSec, TimeCurrent()))
+      return false;
+
+   int dealsTotal = HistoryDealsTotal();
+   for(int i = dealsTotal - 1; i >= 0; --i)
+   {
+      ulong dealTicket = HistoryDealGetTicket(i);
+      if(dealTicket == 0)
+         continue;
+
+      if((long)HistoryDealGetInteger(dealTicket, DEAL_MAGIC) != InpMagicNumber)
+         continue;
+      if(HistoryDealGetString(dealTicket, DEAL_SYMBOL) != _Symbol)
+         continue;
+
+      ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(dealTicket, DEAL_ENTRY);
+      if(entryType != DEAL_ENTRY_OUT && entryType != DEAL_ENTRY_OUT_BY && entryType != DEAL_ENTRY_INOUT)
+         continue;
+
+      ENUM_DEAL_TYPE dealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(dealTicket, DEAL_TYPE);
+      bool wasBuyPosition = (dealType == DEAL_TYPE_SELL);
+      bool wasSellPosition = (dealType == DEAL_TYPE_BUY);
+
+      if((orderType == ORDER_TYPE_BUY && !wasBuyPosition) ||
+         (orderType == ORDER_TYPE_SELL && !wasSellPosition))
+      {
+         continue;
+      }
+
+      ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(dealTicket, DEAL_REASON);
+      double profit = HistoryDealGetDouble(dealTicket, DEAL_PROFIT);
+      double swap = HistoryDealGetDouble(dealTicket, DEAL_SWAP);
+      double commission = HistoryDealGetDouble(dealTicket, DEAL_COMMISSION);
+      double netProfit = profit + swap + commission;
+      datetime closeTime = (datetime)HistoryDealGetInteger(dealTicket, DEAL_TIME);
+
+      lastCloseTime = closeTime;
+      lastDealTicket = dealTicket;
+      lastNetProfit = netProfit;
+
+      if(reason == DEAL_REASON_SL && netProfit < 0.0)
+      {
+         remainingSec = InpLossCooldownMinutes * 60 - (int)(TimeCurrent() - closeTime);
+         if(remainingSec > 0)
+            return true;
+      }
+      break;
+   }
+
+   return false;
+}
+
+bool IsLossCooldownBlocked(const ENUM_ORDER_TYPE orderType,
+                          const string contextLabel)
+{
+   datetime cooldownCloseTime = 0;
+   int cooldownRemainingSec = 0;
+   ulong cooldownDealTicket = 0;
+   double cooldownNetProfit = 0.0;
+
+   if(!IsLossCooldownActive(orderType,
+                            cooldownCloseTime,
+                            cooldownRemainingSec,
+                            cooldownDealTicket,
+                            cooldownNetProfit))
+   {
+      return false;
+   }
+
+   string side = (orderType == ORDER_TYPE_BUY ? "BUY" : "SELL");
+   LogInfo(StringFormat("%s blocked: %s loss cooldown active. remain=%dsec lastSLDeal=%s close=%s net=%.2f",
+                        side,
+                        contextLabel,
+                        cooldownRemainingSec,
+                        (string)cooldownDealTicket,
+                        TimeToString(cooldownCloseTime, TIME_DATE|TIME_MINUTES|TIME_SECONDS),
+                        cooldownNetProfit));
+   return true;
+}
+
+bool BuildStopLossPrice(const ENUM_ORDER_TYPE type,
+                        const double entryPrice,
+                        const int currentGMT,
+                        double &stopLossPrice,
+                        bool &usedATR)
+{
+   stopLossPrice = 0.0;
+   usedATR = false;
+
+   bool euUsSession = IsEuUsSession(currentGMT);
+   double slDistance = 0.0;
+
+   // 欧美盘优先使用ATR动态止损；其余时段回退固定止损
+   if(euUsSession)
+   {
+      double atrValue = 0.0;
+      if(ReadATR(atrValue))
+      {
+         slDistance = atrValue * InpATRMultiplier;
+         usedATR = true;
+
+         if(InpATRMaxSLPoints > 0)
+         {
+            double maxAtrDistance = InpATRMaxSLPoints * _Point;
+            if(slDistance > maxAtrDistance)
+            {
+               LogInfo(StringFormat("ATR SL capped: raw=%.1fpt cap=%dpt",
+                                    slDistance / _Point,
+                                    InpATRMaxSLPoints));
+               slDistance = maxAtrDistance;
+            }
+         }
+      }
+      else if(InpStrictATRInEuUs)
+      {
+         return false;
+      }
+   }
+
+   if(slDistance <= 0.0)
+   {
+      if(InpStopLossPoints <= 0)
+         return true;
+
+      slDistance = InpStopLossPoints * _Point;
+      usedATR = false;
+   }
+
+   long stopsLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   double minStopDistance = stopsLevelPoints * _Point;
+   if(stopsLevelPoints > 0 && slDistance <= minStopDistance)
+   {
+      slDistance = minStopDistance + _Point; // 严格大于经纪商最小止损距离
+      LogInfo(StringFormat("SL distance adjusted by StopLevel: required>%d pt", (int)stopsLevelPoints));
+   }
+
+   if(type == ORDER_TYPE_BUY)
+      stopLossPrice = NormalizeDouble(entryPrice - slDistance, _Digits);
+   else
+      stopLossPrice = NormalizeDouble(entryPrice + slDistance, _Digits);
+
+   return true;
+}
+
+double BuildTakeProfitPrice(const ENUM_ORDER_TYPE type, const double price)
+{
+   if(InpTakeProfitPoints <= 0)
+      return 0.0;
+
+   if(type == ORDER_TYPE_BUY)
+      return NormalizeDouble(price + InpTakeProfitPoints * _Point, _Digits);
+
+   return NormalizeDouble(price - InpTakeProfitPoints * _Point, _Digits);
+}
+
+bool ProcessStructureBreakout(const int currentGMT,
+                              const double ask,
+                              const double bid,
+                              const double trendMA,
+                              const bool allowBuyTrend,
+                              const bool allowSellTrend)
+{
+   double upper = 0.0;
+   double lower = 0.0;
+   if(!ReadBands(upper, lower))
+   {
+      LogInfo("CopyBuffer failed for Bollinger Bands.");
+      return false;
+   }
+
+   switch(currentState)
+   {
+      case STATE_IDLE:
+      {
+         bool touchedLowerBand = (bid <= lower);
+         bool touchedUpperBand = (ask >= upper);
+
+         if(allowBuyTrend && touchedLowerBand)
+         {
+            double swingHigh = GetRecentSwingHigh();
+            if(IsValidPrice(swingHigh))
+            {
+               BeginWatchState(STATE_WAIT_BUY_BREAK, swingHigh, "Observe BUY: touched lower band, wait break above ");
+               return true;
+            }
+
+            LogInfo(StringFormat("Observe BUY canceled: lower band touched but no valid swing high. bid=%s lower=%s",
+                                 DoubleToString(bid, _Digits), DoubleToString(lower, _Digits)));
+         }
+         else if(allowSellTrend && touchedUpperBand)
+         {
+            double swingLow = GetRecentSwingLow();
+            if(IsValidPrice(swingLow))
+            {
+               BeginWatchState(STATE_WAIT_SELL_BREAK, swingLow, "Observe SELL: touched upper band, wait break below ");
+               return true;
+            }
+
+            LogInfo(StringFormat("Observe SELL canceled: upper band touched but no valid swing low. ask=%s upper=%s",
+                                 DoubleToString(ask, _Digits), DoubleToString(upper, _Digits)));
+         }
+         else
+         {
+            if(touchedLowerBand && !allowBuyTrend)
+            {
+               LogInfo(StringFormat("Lower band touched but BUY trend blocked: bid=%s lower=%s trendMA=%s",
+                                    DoubleToString(bid, _Digits), DoubleToString(lower, _Digits),
+                                    DoubleToString(trendMA, _Digits)));
+            }
+
+            if(touchedUpperBand && !allowSellTrend)
+            {
+               LogInfo(StringFormat("Upper band touched but SELL trend blocked: ask=%s upper=%s trendMA=%s",
+                                    DoubleToString(ask, _Digits), DoubleToString(upper, _Digits),
+                                    DoubleToString(trendMA, _Digits)));
+            }
+         }
+         return false;
+      }
+
+      case STATE_WAIT_BUY_BREAK:
+      {
+         if(!allowBuyTrend)
+         {
+            ResetState("trend filter no longer bullish.");
+            return true;
+         }
+
+         if(IsSignalTimedOut())
+         {
+            ResetState("buy confirmation timeout.");
+            return true;
+         }
+
+         if(bid <= lower)
+         {
+            double newSwingHigh = GetRecentSwingHigh();
+            if(IsValidPrice(newSwingHigh) && newSwingHigh < targetBreakoutPrice)
+            {
+               targetBreakoutPrice = newSwingHigh;
+               LogInfo("BUY level updated: " + DoubleToString(targetBreakoutPrice, _Digits));
+            }
+         }
+
+         if(ask > targetBreakoutPrice)
+         {
+            if(nextSubmitAllowedAt > 0 && TimeCurrent() < nextSubmitAllowedAt)
+            {
+               LogInfo(StringFormat("BUY cooldown: wait %d sec before retry.", (int)(nextSubmitAllowedAt - TimeCurrent())));
+               return true;
+            }
+
+            if(IsLossCooldownBlocked(ORDER_TYPE_BUY, "Structure Break Buy"))
+               return true;
+
+            double sl = 0.0;
+            bool usedATR = false;
+            if(!BuildStopLossPrice(ORDER_TYPE_BUY, ask, currentGMT, sl, usedATR))
+            {
+               LogInfo("BUY blocked: ATR unavailable in EU/US session.");
+               return true;
+            }
+
+            double tp = BuildTakeProfitPrice(ORDER_TYPE_BUY, ask);
+            LogInfo(StringFormat("BUY submit: ask=%s target=%s sl=%s tp=%s mode=%s",
+                                 DoubleToString(ask, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits),
+                                 DoubleToString(sl, _Digits),
+                                 DoubleToString(tp, _Digits),
+                                 (usedATR ? "ATR" : "Fixed")));
+
+            if(trade.Buy(InpLots, _Symbol, ask, sl, tp, "Structure Break Buy"))
+            {
+               Print("BUY opened: ", DoubleToString(ask, _Digits), " SL=", DoubleToString(sl, _Digits),
+                     " TP=", DoubleToString(tp, _Digits), " mode=", (usedATR ? "ATR" : "Fixed"));
+               ResetState();
+            }
+            else
+            {
+               HandleOrderFailure("BUY");
+            }
+         }
+         else
+         {
+            LogInfo(StringFormat("BUY waiting breakout: ask=%s <= target=%s",
+                                 DoubleToString(ask, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits)));
+         }
+         return true;
+      }
+
+      case STATE_WAIT_SELL_BREAK:
+      {
+         if(!allowSellTrend)
+         {
+            ResetState("trend filter no longer bearish.");
+            return true;
+         }
+
+         if(IsSignalTimedOut())
+         {
+            ResetState("sell confirmation timeout.");
+            return true;
+         }
+
+         if(ask >= upper)
+         {
+            double newSwingLow = GetRecentSwingLow();
+            if(IsValidPrice(newSwingLow) && newSwingLow > targetBreakoutPrice)
+            {
+               targetBreakoutPrice = newSwingLow;
+               LogInfo("SELL level updated: " + DoubleToString(targetBreakoutPrice, _Digits));
+            }
+         }
+
+         if(bid < targetBreakoutPrice)
+         {
+            if(nextSubmitAllowedAt > 0 && TimeCurrent() < nextSubmitAllowedAt)
+            {
+               LogInfo(StringFormat("SELL cooldown: wait %d sec before retry.", (int)(nextSubmitAllowedAt - TimeCurrent())));
+               return true;
+            }
+
+            if(IsLossCooldownBlocked(ORDER_TYPE_SELL, "Structure Break Sell"))
+               return true;
+
+            double sl = 0.0;
+            bool usedATR = false;
+            if(!BuildStopLossPrice(ORDER_TYPE_SELL, bid, currentGMT, sl, usedATR))
+            {
+               LogInfo("SELL blocked: ATR unavailable in EU/US session.");
+               return true;
+            }
+
+            double tp = BuildTakeProfitPrice(ORDER_TYPE_SELL, bid);
+            LogInfo(StringFormat("SELL submit: bid=%s target=%s sl=%s tp=%s mode=%s",
+                                 DoubleToString(bid, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits),
+                                 DoubleToString(sl, _Digits),
+                                 DoubleToString(tp, _Digits),
+                                 (usedATR ? "ATR" : "Fixed")));
+
+            if(trade.Sell(InpLots, _Symbol, bid, sl, tp, "Structure Break Sell"))
+            {
+               Print("SELL opened: ", DoubleToString(bid, _Digits), " SL=", DoubleToString(sl, _Digits),
+                     " TP=", DoubleToString(tp, _Digits), " mode=", (usedATR ? "ATR" : "Fixed"));
+               ResetState();
+            }
+            else
+            {
+               HandleOrderFailure("SELL");
+            }
+         }
+         else
+         {
+            LogInfo(StringFormat("SELL waiting breakout: bid=%s >= target=%s",
+                                 DoubleToString(bid, _Digits),
+                                 DoubleToString(targetBreakoutPrice, _Digits)));
+         }
+         return true;
+      }
+   }
+
+   return false;
+}
+
+int OnInit()
+{
+   // 初始化指标句柄
+   hBands = iBands(_Symbol, _Period, InpBandsPeriod, InpBandsShift, InpBandsDeviation, PRICE_CLOSE);
+   hFractals = iFractals(_Symbol, InpFractalTimeframe);
+   if(InpUseTrendFilter)
+      hTrendMA = iMA(_Symbol, PERIOD_M15, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+   else
+      hTrendMA = INVALID_HANDLE;
+   hATR = iATR(_Symbol, InpATRTimeframe, InpATRPeriod);
+
+   if(hBands == INVALID_HANDLE || hFractals == INVALID_HANDLE || hATR == INVALID_HANDLE)
+   {
+      Print("Failed to initialize indicators.");
+      return INIT_FAILED;
+   }
+   if(InpUseTrendFilter && hTrendMA == INVALID_HANDLE)
+   {
+      Print("Failed to initialize M15 trend MA indicator.");
+      return INIT_FAILED;
+   }
+
+   // 设置为时间序列：索引0代表最新K线
+   ArraySetAsSeries(upperBuff, true);
+   ArraySetAsSeries(lowerBuff, true);
+   ArraySetAsSeries(fractalUpBuff, true);
+   ArraySetAsSeries(fractalDownBuff, true);
+   ArraySetAsSeries(trendMABuff, true);
+   ArraySetAsSeries(atrBuff, true);
+
+   trade.SetExpertMagicNumber(InpMagicNumber);
+   trade.SetDeviationInPoints(InpSlippagePoints);
+   trade.SetTypeFilling(ORDER_FILLING_IOC);
+
+   if(!InpUseClosedBarBands)
+      Print("Note: Bands use current bar ticks. Backtest with 'Every tick based on real ticks'.");
+
+   Print("GoldScalper_StructureBreakout initialized.");
+   return INIT_SUCCEEDED;
+}
+
+void OnDeinit(const int reason)
+{
+   if(hBands != INVALID_HANDLE)
+      IndicatorRelease(hBands);
+   if(hFractals != INVALID_HANDLE)
+      IndicatorRelease(hFractals);
+   if(hTrendMA != INVALID_HANDLE)
+      IndicatorRelease(hTrendMA);
+   if(hATR != INVALID_HANDLE)
+      IndicatorRelease(hATR);
+
+   Print("GoldScalper_StructureBreakout deinitialized. reason=", reason);
+}
+
+void OnTradeTransaction(const MqlTradeTransaction &trans,
+                        const MqlTradeRequest &request,
+                        const MqlTradeResult &result)
+{
+   if(!InpLogTradeLifecycle)
+      return;
+
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD)
+      return;
+
+   LogTradeLifecycleByDeal(trans.deal);
+}
+
+void OnTick()
+{
+   int currentGMT = 0;
+   bool allowTime = IsTradingTime(currentGMT);
+   long spread = SymbolInfoInteger(_Symbol, SYMBOL_SPREAD);
+   bool allowSpread = (spread <= InpMaxSpreadPoints);
+   int positionCount = CountEAOpenPositions();
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+
+   // 持仓管理独立于开仓过滤，避免浮盈回吐后再被打止损
+   ApplyProfitProtection(ask, bid);
+
+   // 单仓模式：已有本EA持仓时，禁止再次开仓
+   bool allowPosition = (!InpSinglePositionOnly || positionCount == 0);
+
+   if(!allowTime || !allowSpread || !allowPosition)
+   {
+      // 仅在阻塞首次出现或阻塞类型变化时打印，避免同一原因在每个tick重复刷屏
+      string blockReasonKey = StringFormat("time=%s|spread=%s|position=%s|state=%s",
+                                           BoolToText(allowTime),
+                                           BoolToText(allowSpread),
+                                           BoolToText(allowPosition),
+                                           TradeStateToText(currentState));
+      if(!wasEntryBlocked || blockReasonKey != lastBlockReasonKey)
+      {
+         LogInfo(StringFormat("Entry blocked: allowTime=%s gmt=%d spread=%d/%d allowPosition=%s pos=%d state=%s",
+                              BoolToText(allowTime), currentGMT, spread, InpMaxSpreadPoints,
+                              BoolToText(allowPosition), positionCount, TradeStateToText(currentState)));
+         lastBlockReasonKey = blockReasonKey;
+      }
+      wasEntryBlocked = true;
+
+      if(currentState != STATE_IDLE)
+         ResetState("filters blocked during pending signal.");
+      return;
+   }
+   else if(wasEntryBlocked)
+   {
+      wasEntryBlocked = false;
+      lastBlockReasonKey = "";
+   }
+
+   double trendMA = 0.0;
+   bool allowBuyTrend = true;
+   bool allowSellTrend = true;
+   if(InpUseTrendFilter)
+   {
+      if(!ReadTrendMA(trendMA))
+      {
+         LogInfo("CopyBuffer failed for M15 trend MA.");
+         return;
+      }
+      allowBuyTrend = (bid > trendMA);
+      allowSellTrend = (ask < trendMA);
+   }
+
+   ProcessStructureBreakout(currentGMT, ask, bid, trendMA, allowBuyTrend, allowSellTrend);
+}
+//+------------------------------------------------------------------+
