@@ -6,14 +6,12 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/hl-monitor
-Environment=HL_ACCOUNT_ADDRESS=0xYOUR_MAIN_ACCOUNT
-Environment=HL_SECRET_KEY=0xYOUR_API_WALLET_PRIVATE_KEY
-Environment=HL_TELEGRAM_BOT_TOKEN=
-Environment=HL_TELEGRAM_CHAT_ID=
-ExecStart=/home/ubuntu/hl-monitor/.venv/bin/python3 /home/ubuntu/hl-monitor/hyperliquid_watchlist_v2/copytrader/main.py --config /home/ubuntu/hl-monitor/hyperliquid_watchlist_v2/copytrader/config.json
+WorkingDirectory=/home/ubuntu/hl-copytrader
+EnvironmentFile=-/home/ubuntu/hl-copytrader/copytrader.env
+ExecStart=/home/ubuntu/hl-copytrader/.venv/bin/python3 /home/ubuntu/hl-copytrader/hyperliquid_watchlist_v2/copytrader/main.py --config /home/ubuntu/hl-copytrader/hyperliquid_watchlist_v2/copytrader/config.json
 Restart=always
 RestartSec=5
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target

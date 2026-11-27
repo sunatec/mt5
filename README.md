@@ -2,35 +2,31 @@
 
 这个仓库现在分成 5 个主要区域：
 
-- `mt5/`：MT5 的 `.mq5` 源码
-- `hyperliquid/`：旧版 Hyperliquid 工具、输入、输出、配置
+- `src/mq5/`：MT5 的 `.mq5` 源码
+- `src/hyper/`：旧版 Hyperliquid 工具、地址文件、输出、配置
 - `hyperliquid_watchlist_v2/`：新版 watchlist / copytrader 独立方案
-- `weibo/`：Weibo 同步到 Obsidian 的配置和调试文件
+- `src/weibo/`：Weibo 同步到 Obsidian 的脚本、配置和调试文件
 - `scripts/`：临时工具脚本
 
-根目录保留了一些兼容入口脚本，例如：
+入口脚本和真实实现都放在对应子目录里，例如：
 
-- `hyperliquid_smart_money.py`
-- `hyperliquid_monitor.py`
-- `hyperliquid_watchlist_builder.py`
-- `weibo_obsidian_sync.py`
+- `src/hyper/hyperliquid_smart_money.py`
+- `src/hyper/hyperliquid_monitor.py`
+- `src/hyper/hyperliquid_watchlist_builder.py`
+- `src/weibo/weibo_obsidian_sync.py`
 
-这些脚本仍然可以直接执行，但真实实现已经整理到对应子目录里。
+这些脚本可以直接执行，同目录下的 `*_impl.py` 是真实实现。
 
 ## 目录结构
 
 ### MT5
 
-- `mt5/Experts/`：EA
-- `mt5/Scripts/`：一次性脚本
+- `src/mq5/`：EA 和一次性脚本
 
 ### Hyperliquid 旧版工具
 
-- `hyperliquid/tools/`：真实实现
-- `hyperliquid/inputs/`：输入地址文件
-- `hyperliquid/output/`：运行结果和状态文件
-- `hyperliquid/config/`：示例配置、service 文件
-- `hyperliquid/notes/`：调试记录、网页快照、笔记
+- `src/hyper/*_impl.py`：真实实现
+- `src/hyper/`：地址文件、运行结果、状态文件、示例配置、service 文件、笔记快照
 
 ### Hyperliquid v2
 
@@ -41,14 +37,14 @@
 
 ### Weibo
 
-- `weibo/weibo_obsidian_config.example.json`：示例配置
-- `weibo/weibo_obsidian_config.json`：本地实际配置
+- `src/weibo/weibo_obsidian_config.example.json`：示例配置
+- `src/weibo/weibo_obsidian_config.json`：本地实际配置
 
 ## Weibo 同步到 Obsidian
 
 ### 作用
 
-`weibo_obsidian_sync.py` 会复用你已经登录的 Weibo 浏览器会话，抓取可见微博内容，并写入 Obsidian 笔记。
+`src/weibo/weibo_obsidian_sync.py` 会复用你已经登录的 Weibo 浏览器会话，抓取可见微博内容，并写入 Obsidian 笔记。
 
 主要能力：
 
@@ -72,7 +68,7 @@ playwright install chromium
 把示例配置复制成正式配置：
 
 ```powershell
-Copy-Item .\weibo\weibo_obsidian_config.example.json .\weibo\weibo_obsidian_config.json
+Copy-Item .\src\weibo\weibo_obsidian_config.example.json .\src\weibo\weibo_obsidian_config.json
 ```
 
 需要重点填写这些字段：
@@ -88,31 +84,31 @@ Copy-Item .\weibo\weibo_obsidian_config.example.json .\weibo\weibo_obsidian_conf
 首次登录：
 
 ```powershell
-python .\weibo_obsidian_sync.py --login
+python .\src\weibo\weibo_obsidian_sync.py --login
 ```
 
 执行一次同步：
 
 ```powershell
-python .\weibo_obsidian_sync.py
+python .\src\weibo\weibo_obsidian_sync.py
 ```
 
 同步指定日期：
 
 ```powershell
-python .\weibo_obsidian_sync.py --date 2026-04-20
+python .\src\weibo\weibo_obsidian_sync.py --date 2026-04-20
 ```
 
 忽略状态文件，回填某一天：
 
 ```powershell
-python .\weibo_obsidian_sync.py --date 2026-04-20 --ignore-state
+python .\src\weibo\weibo_obsidian_sync.py --date 2026-04-20 --ignore-state
 ```
 
 可视化调试：
 
 ```powershell
-python .\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --debug
+python .\src\weibo\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --debug
 ```
 
 ### 说明
@@ -125,7 +121,7 @@ python .\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --deb
 
 ### 作用
 
-`hyperliquid_smart_money.py` 用 Hyperliquid 官方公开接口筛选地址，输出一批更像“聪明钱”的账户。
+`src/hyper/hyperliquid_smart_money.py` 用 Hyperliquid 官方公开接口筛选地址，输出一批更像“聪明钱”的账户。
 
 主要会读取：
 
@@ -147,28 +143,28 @@ python .\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --deb
 
 常用输入文件：
 
-- `hyperliquid/inputs/hyperliquid_addresses.example.txt`
-- `hyperliquid/inputs/hyperliquid_addresses.official20.txt`
+- `src/hyper/hyperliquid_addresses.example.txt`
+- `src/hyper/hyperliquid_addresses.official20.txt`
 
 常用输出文件：
 
-- `hyperliquid/output/smart_money.csv`
-- `hyperliquid/output/failed_addresses.csv`
-- `hyperliquid/output/hyperliquid_discovered.txt`
-- `hyperliquid/output/hyperliquid_discovered.csv`
-- `hyperliquid/output/hyperliquid_addresses.final20.txt`
-- `hyperliquid/output/hyperliquid_final20.csv`
+- `src/hyper/smart_money.csv`
+- `src/hyper/failed_addresses.csv`
+- `src/hyper/hyperliquid_discovered.txt`
+- `src/hyper/hyperliquid_discovered.csv`
+- `src/hyper/hyperliquid_addresses.final20.txt`
+- `src/hyper/hyperliquid_final20.csv`
 
 ### 快速开始
 
 把地址放进：
 
-- `hyperliquid/inputs/hyperliquid_addresses.example.txt`
+- `src/hyper/hyperliquid_addresses.example.txt`
 
 然后执行：
 
 ```powershell
-python .\hyperliquid_smart_money.py --days 30
+python .\src\hyper\hyperliquid_smart_money.py --days 30
 ```
 
 ### 常用参数
@@ -187,8 +183,8 @@ python .\hyperliquid_smart_money.py --days 30
 
 ### 示例：普通筛选--hyperliquid_addresses.example.txt地址评分
 
-python .\hyperliquid_smart_money.py `
-  --addresses-file .\hyperliquid\inputs\hyperliquid_addresses.example.txt `
+python .\src\hyper\hyperliquid_smart_money.py `
+  --addresses-file .\src\hyper\hyperliquid_addresses.example.txt `
   --days 30 `
   --min-account-value 20000 `
   --max-drawdown 0.18 `
@@ -199,16 +195,16 @@ python .\hyperliquid_smart_money.py `
   --max-retries 6 `
   --retry-backoff 3 `
   --include-vaults `
-  --csv-out .\hyperliquid\output\smart_money.csv `
-  --failed-out .\hyperliquid\output\failed_addresses.csv
+  --csv-out .\src\hyper\smart_money.csv `
+  --failed-out .\src\hyper\failed_addresses.csv
 ```
 
 ### 示例：先发现候选池
 
 ```powershell
-python' .\hyperliquid_smart_money.py `
+python' .\src\hyper\hyperliquid_smart_money.py `
   --discover-pool `
-  --discover-seed-file .\hyperliquid\inputs\hyperliquid_addresses.official20.txt `
+  --discover-seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-include-leaders `
   --discover-include-related-vaults `
   --discover-limit 20 `
@@ -217,17 +213,17 @@ python' .\hyperliquid_smart_money.py `
   --pause 1.0 `
   --max-retries 6 `
   --retry-backoff 3 `
-  --discover-out .\hyperliquid\output\hyperliquid_discovered.txt `
-  --discover-csv-out .\hyperliquid\output\hyperliquid_discovered.csv `
-  --failed-out .\hyperliquid\output\hyperliquid_discover_failed.csv
+  --discover-out .\src\hyper\hyperliquid_discovered.txt `
+  --discover-csv-out .\src\hyper\hyperliquid_discovered.csv `
+  --failed-out .\src\hyper\hyperliquid_discover_failed.csv
 ```
 
 ### 示例：一条命令直接产出 final20
 
 ```powershell
-python .\hyperliquid_smart_money.py `
+python .\src\hyper\hyperliquid_smart_money.py `
   --discover-pool `
-  --discover-seed-file .\hyperliquid\inputs\hyperliquid_addresses.official20.txt `
+  --discover-seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-include-leaders `
   --discover-include-related-vaults `
   --discover-limit 20 `
@@ -245,11 +241,11 @@ python .\hyperliquid_smart_money.py `
   --retry-backoff 3 `
   --auto-final `
   --auto-final-count 20 `
-  --discover-out .\hyperliquid\output\hyperliquid_discovered.txt `
-  --discover-csv-out .\hyperliquid\output\hyperliquid_discovered.csv `
-  --final-out .\hyperliquid\output\hyperliquid_addresses.final20.txt `
-  --final-csv-out .\hyperliquid\output\hyperliquid_final20.csv `
-  --failed-out .\hyperliquid\output\hyperliquid_final20_failed.csv
+  --discover-out .\src\hyper\hyperliquid_discovered.txt `
+  --discover-csv-out .\src\hyper\hyperliquid_discovered.csv `
+  --final-out .\src\hyper\hyperliquid_addresses.final20.txt `
+  --final-csv-out .\src\hyper\hyperliquid_final20.csv `
+  --failed-out .\src\hyper\hyperliquid_final20_failed.csv
 ```
 
 ### 参数理解
@@ -275,7 +271,7 @@ python .\hyperliquid_smart_money.py `
 
 ### 作用
 
-`hyperliquid_watchlist_builder.py` 用来生成更适合实时跟踪的 watchlist。
+`src/hyper/hyperliquid_watchlist_builder.py` 用来生成更适合实时跟踪的 watchlist。
 
 它会：
 
@@ -285,27 +281,27 @@ python .\hyperliquid_smart_money.py `
 
 ### 相关文件
 
-- 入口：`hyperliquid_watchlist_builder.py`
-- 配置：`hyperliquid/config/hyperliquid_watchlist_config.example.json`
-- 默认输出：`hyperliquid/output/hyperliquid_addresses.watchlist.txt`
+- 入口：`src/hyper/hyperliquid_watchlist_builder.py`
+- 配置：`src/hyper/hyperliquid_watchlist_config.example.json`
+- 默认输出：`src/hyper/hyperliquid_addresses.watchlist.txt`
 
 ### 快速开始
 
 ```powershell
-python .\hyperliquid_watchlist_builder.py
+python .\src\hyper\hyperliquid_watchlist_builder.py
 ```
 
 使用 JSON 配置：
 
 ```powershell
-python .\hyperliquid_watchlist_builder.py --config .\hyperliquid\config\hyperliquid_watchlist_config.example.json
+python .\src\hyper\hyperliquid_watchlist_builder.py --config .\src\hyper\hyperliquid_watchlist_config.example.json
 ```
 
 ### 示例
 
 ```powershell
-python' .\hyperliquid_watchlist_builder.py `
-  --seed-file .\hyperliquid\inputs\hyperliquid_addresses.official20.txt `
+python' .\src\hyper\hyperliquid_watchlist_builder.py `
+  --seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-limit 20 `
   --discover-leaderboard-limit 100 `
   --min-account-value 30000 `
@@ -317,25 +313,25 @@ python' .\hyperliquid_watchlist_builder.py `
   --min-active-days 7 `
   --min-win-rate 0.52 `
   --max-watchlist 25 `
-  --watchlist-out .\hyperliquid\output\hyperliquid_addresses.watchlist.txt `
-  --csv-out .\hyperliquid\output\hyperliquid_watchlist.csv `
-  --json-out .\hyperliquid\output\hyperliquid_watchlist.json `
-  --failed-out .\hyperliquid\output\hyperliquid_watchlist_failed.csv
+  --watchlist-out .\src\hyper\hyperliquid_addresses.watchlist.txt `
+  --csv-out .\src\hyper\hyperliquid_watchlist.csv `
+  --json-out .\src\hyper\hyperliquid_watchlist.json `
+  --failed-out .\src\hyper\hyperliquid_watchlist_failed.csv
 ```
 
 把 watchlist 交给 monitor：
 
 ```powershell
-python .\hyperliquid_monitor.py `
-  --addresses-file .\hyperliquid\output\hyperliquid_addresses.watchlist.txt `
-  --config .\hyperliquid\config\hyperliquid_monitor_config.example.json
+python .\src\hyper\hyperliquid_monitor.py `
+  --addresses-file .\src\hyper\hyperliquid_addresses.watchlist.txt `
+  --config .\src\hyper\hyperliquid_monitor_config.example.json
 ```
 
 ## Hyperliquid Monitor
 
 ### 作用
 
-`hyperliquid_monitor.py` 会轮询 Hyperliquid 地址列表，把新成交和仓位变化推送到 Telegram / 飞书。
+`src/hyper/hyperliquid_monitor.py` 会轮询 Hyperliquid 地址列表，把新成交和仓位变化推送到 Telegram / 飞书。
 
 主要行为：
 
@@ -345,18 +341,18 @@ python .\hyperliquid_monitor.py `
 
 ### 相关文件
 
-- 入口：`hyperliquid_monitor.py`
-- 配置：`hyperliquid/config/hyperliquid_monitor_config.example.json`
-- service 模板：`hyperliquid/config/hyperliquid_monitor.service.example`
-- 常用地址文件：`hyperliquid/output/hyperliquid_addresses.final20.txt`
-- 常用状态文件：`hyperliquid/output/hyperliquid_monitor_state.json`
+- 入口：`src/hyper/hyperliquid_monitor.py`
+- 配置：`src/hyper/hyperliquid_monitor_config.example.json`
+- service 模板：`src/hyper/hyperliquid_monitor.service.example`
+- 常用地址文件：`src/hyper/hyperliquid_addresses.final20.txt`
+- 常用状态文件：`src/hyper/hyperliquid_monitor_state.json`
 
 ### 配置示例
 
 ```json
 {
-  "addresses_file": "./hyperliquid/output/hyperliquid_addresses.final20.txt",
-  "state_file": "./hyperliquid/output/hyperliquid_monitor_state.json",
+  "addresses_file": "./src/hyper/hyperliquid_addresses.final20.txt",
+  "state_file": "./src/hyper/hyperliquid_monitor_state.json",
   "poll_seconds": 30,
   "fills_lookback_minutes": 720,
   "fill_overlap_seconds": 60,
@@ -382,25 +378,27 @@ python .\hyperliquid_monitor.py `
 ### 本地测试一轮
 
 ```powershell
-pytho .\hyperliquid_monitor.py `
-  --config .\hyperliquid\config\hyperliquid_monitor_config.example.json `
+pytho .\src\hyper\hyperliquid_monitor.py `
+  --config .\src\hyper\hyperliquid_monitor_config.example.json `
   --once `
   --notify-startup
 ```
 
 ### Ubuntu 部署
 
-1. 上传这些文件：
+1. 上传这些文件（入口脚本依赖同目录的 `*_impl.py`，直接整个目录上传最省事）：
 
-- `hyperliquid_monitor.py`
-- `hyperliquid_smart_money.py`
-- `hyperliquid/output/hyperliquid_addresses.final20.txt`
-- `hyperliquid/config/hyperliquid_monitor_config.example.json`
+- `src/hyper/hyperliquid_monitor.py`
+- `src/hyper/hyperliquid_smart_money.py`
+- `src/hyper/monitor_impl.py`
+- `src/hyper/smart_money_impl.py`
+- `src/hyper/hyperliquid_addresses.final20.txt`
+- `src/hyper/hyperliquid_monitor_config.example.json`
 
 2. 复制配置：
 
 ```bash
-cp hyperliquid/config/hyperliquid_monitor_config.example.json hyperliquid_monitor_config.json
+cp src/hyper/hyperliquid_monitor_config.example.json hyperliquid_monitor_config.json
 ```
 
 3. 编辑 `hyperliquid_monitor_config.json`，填入：
@@ -414,17 +412,17 @@ cp hyperliquid/config/hyperliquid_monitor_config.example.json hyperliquid_monito
 ```json
 {
   "telegram_bot_token": "<token>",
-  "state_file": "./hyperliquid/output/hyperliquid_monitor_state.json",
+  "state_file": "./src/hyper/hyperliquid_monitor_state.json",
   "address_routes": [
     {
       "name": "topic-a",
-      "addresses_file": "./hyperliquid/output/hyperliquid_addresses.watchlist_a.txt",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_a.txt",
       "telegram_chat_id": "-1001234567890",
       "telegram_message_thread_id": 101
     },
     {
       "name": "topic-b",
-      "addresses_file": "./hyperliquid/output/hyperliquid_addresses.watchlist_b.txt",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_b.txt",
       "telegram_chat_id": "-1001234567890",
       "telegram_message_thread_id": 102
     }
@@ -443,7 +441,7 @@ python3 hyperliquid_monitor.py --config ./hyperliquid_monitor_config.json --once
 5. 安装 systemd 服务：
 
 ```bash
-sudo cp hyperliquid/config/hyperliquid_monitor.service.example /etc/systemd/system/hyperliquid-monitor.service
+sudo cp src/hyper/hyperliquid_monitor.service.example /etc/systemd/system/hyperliquid-monitor.service
 sudo systemctl daemon-reload
 sudo systemctl enable hyperliquid-monitor
 sudo systemctl start hyperliquid-monitor
@@ -462,8 +460,8 @@ sudo systemctl stop hyperliquid-monitor
 
 ```bash
 python3 hyperliquid_monitor.py \
-  --addresses-file ./hyperliquid/output/hyperliquid_addresses.final20.txt \
-  --state-file ./hyperliquid/output/hyperliquid_monitor_state.json \
+  --addresses-file ./src/hyper/hyperliquid_addresses.final20.txt \
+  --state-file ./src/hyper/hyperliquid_monitor_state.json \
   --poll-seconds 30 \
   --telegram-bot-token "<token>" \
   --telegram-chat-id "<chat_id>" \
