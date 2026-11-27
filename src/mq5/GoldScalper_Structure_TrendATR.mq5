@@ -4,11 +4,11 @@
 // 核心逻辑：
 //   1. 趋势过滤 + 分型结构突破 + ATR 自适应止损，四类进场模式互斥
 //   2. 模式含结构突破、布林收回、Tick 反弹、M1 极速；状态机设伏等突破，10 根 K 线超时
-//   3. 下单失败重试 3 次；阶梯保本 + 移动止损，浮盈 6200 点触发分步抬升 SL
-//   4. 点差/单仓/同品种同 Magic 限制，无加仓分批
+//   3. 下单失败重试 3 次；支持 R 倍数保本 + ATR 吊灯渐进收紧（及旧版固定点数阶梯）移动止损，带改单失败冷却
+//   4. 点差/单仓/同品种同 Magic 限制，无加仓分批；M1 极速模式支持结构止损上下限保护
 //
-// 关键参数：InpLots=0.03, InpATRMultiplier=1.5, InpProtectTriggerPoints=6200, InpMagicNumber=888888
-// 注意事项：注释称 H1 趋势过滤，实际用 M15 EMA50；三套进场模式默认关闭；买卖分支重复代码与调试日志较多
+// 关键参数：InpLots=0.03, InpATRMultiplier=1.5, InpTrailingMode=ADAPTIVE_R_ATR, InpMagicNumber=888888
+// 注意事项：默认开启 M1 极速突破模式；趋势均线周期由 InpTrendMATimeframe 控制（默认 H1）
 // ==================================================================
 
 //+------------------------------------------------------------------+
@@ -35,10 +35,16 @@ enum ENUM_FAST_REENTRY_STATE
    FAST_WAIT_SELL_BREAK
 };
 
+enum ENUM_TRAILING_MODE
+{
+   TRAILING_MODE_ADAPTIVE_R_ATR = 0, // R倍数保本 + ATR吊灯渐进收紧（推荐）
+   TRAILING_MODE_FIXED_STEP          // 固定点数阶梯保本/移动止损（旧版）
+};
+
 input group "=== Trading Settings ==="
 input double   InpLots               = 0.03;   // 下单手数
 input int      InpStopLossPoints     = 5000;   // 亚盘时段使用固定止损（点）
-input int      InpTakeProfitPoints   = 10000;   // 固定止盈（点），<=0 表示不设 TP
+input int      InpTakeProfitPoints   = 0;       // 固定止盈（点），<=0 表示不设 TP（交由ATR吊灯移动止损追踪）
 input int      InpMaxSpreadPoints    = 700;    // 允许的最大点差（点）
 input int      InpSlippagePoints     = 200;    // 允许滑点（点）
 input int      InpMaxOrderRetries    = 3;      // 等待突破状态下连续下单失败的最大重试次数（<=0 表示失败即重置）
@@ -55,15 +61,17 @@ input int      InpEndHourGMT         = 8;      // 允许开仓结束小时（GMT
 input group "=== Entry Mode Switches ==="
 input bool     InpEnableStructureBreakout = false;  // 启用结构突破确认开仓
 input bool     InpEnableBandReentry       = false;  // 启用布林带收回进场
-input bool     InpEnableTickReboundReentry = true; // 启用当前K线(shift=0)触轨后反弹进场
-input bool     InpEnableM1FastBreakReentry = false; // 启用独立布林触发设伏 + M1上一根高低点实时突破进场
+input bool     InpEnableTickReboundReentry = false; // 启用当前K线(shift=0)触轨后反弹进场
+input bool     InpEnableM1FastBreakReentry = true;  // 启用独立布林触发设伏 + M1上一根高低点实时突破进场
 input bool     InpEnableTickReboundBuy     = true; // 启用下轨触发反弹做多
 input bool     InpEnableTickReboundSell    = true; // 启用上轨触发回落做空
 input int      InpTickReboundPoints        = 1000;   // 从当根K线极值反弹/回落点数（50点约0.5美元）
 input bool     InpEnableBandDistanceFilter  = true;  // 启用远离布林线过滤：触轨后需远离N点才激活反弹条件
-input int      InpBandDistancePoints        = 3000;    // 远离布林线距离（点）：极值需超出布林轨至少该距离
-input int      InpM1FastBreakSLBufferPoints = 300;   // 极速版止损缓冲点数：基于 M1[1] 高/低点上下偏移
-input int      InpM1FastCooldownMinutes    = 30;    // 同方向亏损止损后的冷却分钟数，适用于全部进场模式，<=0关闭
+input int      InpBandDistancePoints        = 4000;    // 远离布林线距离（点）：极值需超出布林轨至少该距离
+input int      InpM1FastBreakSLBufferPoints = 500;   // 极速版止损缓冲点数：基于 M1[1] 高/低点上下偏移
+input int      InpM1FastMinSLPoints         = 1200;  // 极速版最小止损下限（点），防M1极小K线被扫，<=0不限制
+input int      InpM1FastMaxSLPoints         = 4000;  // 极速版最大止损上限（点），M1巨幅K线超限时跳过开仓，<=0不限制
+input int      InpM1FastCooldownMinutes    = 60;    // 同方向亏损止损后的冷却分钟数，适用于全部进场模式，<=0关闭
 
 input group "=== Indicator Settings ==="
 input int      InpBandsPeriod        = 20;     // 布林线周期
@@ -73,13 +81,14 @@ input bool     InpUseClosedBarBands  = false;  // true=使用已收盘K线布林
 input bool     InpRequireCandleColor = true;   // true=要求收回K线方向确认（买阳卖阴）
 input ENUM_TIMEFRAMES InpFractalTimeframe = PERIOD_M1; // 突破确认的分型周期
 input int      InpFractalLookback    = 5;     // 分型回看根数（用于找最近结构高低点）
-input int      InpSignalTimeoutBars  = 10;     // 观察信号超时K线数
+input int      InpSignalTimeoutBars  = 6;      // 观察信号超时K线数
 
-input group "=== H1 Trend Filter ==="
-input bool              InpUseTrendFilter = false;       // 是否启用H1趋势均线过滤
-input int               InpTrendMAPeriod = 50;     // H1趋势均线周期（常用50或200）
-input ENUM_MA_METHOD    InpTrendMAMethod = MODE_EMA;    // H1均线类型
-input ENUM_APPLIED_PRICE InpTrendMAPrice = PRICE_CLOSE; // H1均线价格源
+input group "=== Trend Filter ==="
+input bool              InpUseTrendFilter    = false;       // 是否启用趋势均线过滤
+input ENUM_TIMEFRAMES   InpTrendMATimeframe  = PERIOD_H1;   // 趋势均线周期（默认H1）
+input int               InpTrendMAPeriod     = 50;          // 趋势均线周期（常用50或200）
+input ENUM_MA_METHOD    InpTrendMAMethod     = MODE_EMA;    // 均线类型
+input ENUM_APPLIED_PRICE InpTrendMAPrice     = PRICE_CLOSE; // 均线价格源
 
 input group "=== ATR Dynamic StopLoss ==="
 input int               InpATRPeriod         = 14;         // ATR周期
@@ -93,11 +102,19 @@ input int               InpNewYorkStartGMT   = 13;  // 纽约开盘小时（GMT�
 input int               InpNewYorkEndGMT     = 22;  // 纽约收盘小时（GMT，不含）
 
 input group "=== Profit Protection (Trailing Stop) ==="
-input bool              InpEnableProfitProtect      = true;  // 是否启用利润保护移动止损
-input int               InpProtectTriggerPoints     = 6200;  // 浮盈达到该点数后触发首次保本
-input int               InpProtectBreakevenOffsetPt = 1000;   // 首次触发时止损移动到开仓价 +/- 该点数
-input int               InpProtectStepTriggerPoints = 3000;  // 浮盈每增加该点数，执行下一次抬升
-input int               InpProtectStepMovePoints    = 1300;  // 每一步止损推进点数
+input bool               InpEnableProfitProtect      = true;                         // 是否启用利润保护移动止损
+input ENUM_TRAILING_MODE InpTrailingMode             = TRAILING_MODE_ADAPTIVE_R_ATR; // 移动止损模式
+input double             InpProtectBETriggerR        = 1.0;                          // [自适应] 浮盈达多少R触发保本（1R=初始止损距离）
+input int                InpProtectBEBufferPoints    = 150;                          // [自适应] 保本锁利缓冲点数（覆盖点差/手续费）
+input double             InpProtectTrailStartR       = 1.5;                          // [自适应] 浮盈达多少R启动ATR吊灯追踪
+input double             InpProtectTrailATRMult      = 1.6;                          // [自适应] 第一阶段ATR吊灯回撤倍数
+input double             InpProtectTightR            = 2.5;                          // [自适应] 浮盈达多少R进入收紧锁定阶段
+input double             InpProtectTightATRMult      = 0.9;                          // [自适应] 收紧阶段ATR吊灯回撤倍数
+input int                InpProtectModifyRetrySec    = 3;                            // 改单失败后的最小重试冷却秒数
+input int                InpProtectTriggerPoints     = 6200;                         // [固定点数] 浮盈达到该点数后触发首次保本
+input int                InpProtectBreakevenOffsetPt = 1000;                         // [固定点数] 首次触发时止损移动到开仓价 +/- 该点数
+input int                InpProtectStepTriggerPoints = 3000;                         // [固定点数] 浮盈每增加该点数，执行下一次抬升
+input int                InpProtectStepMovePoints    = 1300;                         // [固定点数] 每一步止损推进点数
 
 input group "=== Debug ==="
 input bool     InpDebugLog           = true;   // 是否打印调试日志
@@ -149,6 +166,10 @@ double           trackedPosEntryPrices[];          // 追踪持仓的开仓价
 int              trackedPosDirections[];           // 方向：1=BUY,-1=SELL
 double           trackedPosInitSLs[];              // 开仓初始SL
 double           trackedPosInitTPs[];              // 开仓初始TP
+long             posProtectIds[];                  // 移动止损追踪中的持仓ID（POSITION_IDENTIFIER）
+double           posProtectInitRisks[];            // 持仓初始风险1R（价格距离）
+double           posProtectBestPrices[];           // 持仓期间最有利价格（多单最高Bid/空单最低Ask）
+datetime         posProtectLastFailTimes[];        // 最近一次改单失败时间（用于退避冷却）
 
 bool ShouldLog()
 {
@@ -666,9 +687,163 @@ bool ModifyPositionStops(const ulong ticket,
            retcode == TRADE_RETCODE_NO_CHANGES);
 }
 
+bool ReadATR(double &atrValue);
+
+int FindPosProtectIndex(const long posId)
+{
+   int total = ArraySize(posProtectIds);
+   for(int i = 0; i < total; ++i)
+   {
+      if(posProtectIds[i] == posId)
+         return i;
+   }
+   return -1;
+}
+
+void RemovePosProtectByIndex(const int idx)
+{
+   int total = ArraySize(posProtectIds);
+   if(idx < 0 || idx >= total)
+      return;
+
+   int last = total - 1;
+   if(idx != last)
+   {
+      posProtectIds[idx] = posProtectIds[last];
+      posProtectInitRisks[idx] = posProtectInitRisks[last];
+      posProtectBestPrices[idx] = posProtectBestPrices[last];
+      posProtectLastFailTimes[idx] = posProtectLastFailTimes[last];
+   }
+
+   ArrayResize(posProtectIds, last);
+   ArrayResize(posProtectInitRisks, last);
+   ArrayResize(posProtectBestPrices, last);
+   ArrayResize(posProtectLastFailTimes, last);
+}
+
+void RegisterPosProtectOnEntry(const long posId,
+                               const double entryPrice,
+                               const double initSL,
+                               const int direction)
+{
+   if(posId <= 0 || entryPrice <= 0.0 || direction == 0)
+      return;
+
+   double risk = 0.0;
+   if(direction == 1 && initSL > 0.0 && initSL < entryPrice)
+      risk = entryPrice - initSL;
+   else if(direction == -1 && initSL > 0.0 && initSL > entryPrice)
+      risk = initSL - entryPrice;
+
+   int idx = FindPosProtectIndex(posId);
+   if(idx < 0)
+   {
+      int newSize = ArraySize(posProtectIds) + 1;
+      ArrayResize(posProtectIds, newSize);
+      ArrayResize(posProtectInitRisks, newSize);
+      ArrayResize(posProtectBestPrices, newSize);
+      ArrayResize(posProtectLastFailTimes, newSize);
+      idx = newSize - 1;
+
+      posProtectIds[idx] = posId;
+      posProtectInitRisks[idx] = risk;
+      posProtectBestPrices[idx] = entryPrice;
+      posProtectLastFailTimes[idx] = 0;
+   }
+   else if(risk > 0.0 && posProtectInitRisks[idx] <= 0.0)
+   {
+      posProtectInitRisks[idx] = risk;
+   }
+}
+
+void CleanupClosedPosProtect()
+{
+   int total = ArraySize(posProtectIds);
+   for(int i = total - 1; i >= 0; --i)
+   {
+      long trackedId = posProtectIds[i];
+      bool stillOpen = false;
+      for(int j = PositionsTotal() - 1; j >= 0; --j)
+      {
+         ulong ticket = PositionGetTicket(j);
+         if(ticket == 0 || !PositionSelectByTicket(ticket))
+            continue;
+         if(PositionGetString(POSITION_SYMBOL) == _Symbol &&
+            PositionGetInteger(POSITION_MAGIC) == InpMagicNumber &&
+            (long)PositionGetInteger(POSITION_IDENTIFIER) == trackedId)
+         {
+            stillOpen = true;
+            break;
+         }
+      }
+      if(!stillOpen)
+         RemovePosProtectByIndex(i);
+   }
+}
+
+int EnsurePosProtectEntry(const long posId,
+                          const ENUM_POSITION_TYPE posType,
+                          const double openPrice,
+                          const double currentSL,
+                          const double marketPrice)
+{
+   int idx = FindPosProtectIndex(posId);
+   if(idx < 0)
+   {
+      int newSize = ArraySize(posProtectIds) + 1;
+      ArrayResize(posProtectIds, newSize);
+      ArrayResize(posProtectInitRisks, newSize);
+      ArrayResize(posProtectBestPrices, newSize);
+      ArrayResize(posProtectLastFailTimes, newSize);
+      idx = newSize - 1;
+
+      posProtectIds[idx] = posId;
+      posProtectInitRisks[idx] = 0.0;
+      posProtectBestPrices[idx] = openPrice;
+      posProtectLastFailTimes[idx] = 0;
+   }
+
+   if(posProtectInitRisks[idx] <= 0.0)
+   {
+      double inferredRisk = 0.0;
+      if(posType == POSITION_TYPE_BUY && currentSL > 0.0 && currentSL < openPrice)
+         inferredRisk = openPrice - currentSL;
+      else if(posType == POSITION_TYPE_SELL && currentSL > 0.0 && currentSL > openPrice)
+         inferredRisk = currentSL - openPrice;
+
+      if(inferredRisk <= 0.0)
+      {
+         double atrVal = 0.0;
+         if(ReadATR(atrVal) && InpATRMultiplier > 0.0)
+            inferredRisk = atrVal * InpATRMultiplier;
+         else if(InpStopLossPoints > 0)
+            inferredRisk = InpStopLossPoints * _Point;
+         else
+            inferredRisk = 1000 * _Point;
+      }
+      posProtectInitRisks[idx] = inferredRisk;
+   }
+
+   if(posType == POSITION_TYPE_BUY)
+   {
+      if(marketPrice > posProtectBestPrices[idx])
+         posProtectBestPrices[idx] = marketPrice;
+   }
+   else
+   {
+      if(posProtectBestPrices[idx] <= 0.0 || marketPrice < posProtectBestPrices[idx])
+         posProtectBestPrices[idx] = marketPrice;
+   }
+
+   return idx;
+}
+
 void ApplyProfitProtection(const double ask, const double bid)
 {
-   if(!InpEnableProfitProtect || InpProtectTriggerPoints <= 0)
+   if(!InpEnableProfitProtect)
+      return;
+
+   if(InpTrailingMode == TRAILING_MODE_FIXED_STEP && InpProtectTriggerPoints <= 0)
       return;
 
    int stepTrigger = InpProtectStepTriggerPoints;
@@ -686,6 +861,13 @@ void ApplyProfitProtection(const double ask, const double bid)
    if(minLimitPoints > 0)
       minDistance = (minLimitPoints + 1) * _Point; // 严格避开最小止损/冻结距离边界
 
+   double atrValue = 0.0;
+   bool hasATR = false;
+   if(InpTrailingMode == TRAILING_MODE_ADAPTIVE_R_ATR)
+      hasATR = ReadATR(atrValue);
+
+   datetime now = TimeCurrent();
+
    for(int i = PositionsTotal() - 1; i >= 0; --i)
    {
       ulong ticket = PositionGetTicket(i);
@@ -702,32 +884,99 @@ void ApplyProfitProtection(const double ask, const double bid)
       if(posType != POSITION_TYPE_BUY && posType != POSITION_TYPE_SELL)
          continue;
 
+      long posId = (long)PositionGetInteger(POSITION_IDENTIFIER);
       double openPrice = PositionGetDouble(POSITION_PRICE_OPEN);
       double currentSL = PositionGetDouble(POSITION_SL);
       double currentTP = PositionGetDouble(POSITION_TP);
+      double marketPrice = (posType == POSITION_TYPE_BUY ? bid : ask);
 
-      double profitPoints = 0.0;
-      if(posType == POSITION_TYPE_BUY)
-         profitPoints = (bid - openPrice) / _Point;
-      else
-         profitPoints = (openPrice - ask) / _Point;
-
-      if(profitPoints < InpProtectTriggerPoints)
+      int pIdx = EnsurePosProtectEntry(posId, posType, openPrice, currentSL, marketPrice);
+      if(InpProtectModifyRetrySec > 0 &&
+         posProtectLastFailTimes[pIdx] > 0 &&
+         (now - posProtectLastFailTimes[pIdx]) < InpProtectModifyRetrySec)
+      {
          continue;
+      }
 
-      int steps = 0;
-      if(stepTrigger > 0 && stepMove > 0)
-         steps = (int)MathFloor((profitPoints - InpProtectTriggerPoints) / stepTrigger);
-
-      double lockPoints = InpProtectBreakevenOffsetPt + (double)steps * stepMove;
-      if(lockPoints < InpProtectBreakevenOffsetPt)
-         lockPoints = InpProtectBreakevenOffsetPt;
-
+      double profitPrice = (posType == POSITION_TYPE_BUY ? (bid - openPrice) : (openPrice - ask));
+      double profitPoints = profitPrice / _Point;
       double targetSL = 0.0;
-      if(posType == POSITION_TYPE_BUY)
-         targetSL = openPrice + lockPoints * _Point;
+      double logProfitR = 0.0;
+      double logBestR = 0.0;
+
+      if(InpTrailingMode == TRAILING_MODE_ADAPTIVE_R_ATR)
+      {
+         double initRisk = posProtectInitRisks[pIdx];
+         if(initRisk <= 0.0)
+            continue;
+
+         double bestPrice = posProtectBestPrices[pIdx];
+         double bestProfitPrice = (posType == POSITION_TYPE_BUY ? (bestPrice - openPrice) : (openPrice - bestPrice));
+         logProfitR = profitPrice / initRisk;
+         logBestR = bestProfitPrice / initRisk;
+
+         bool hasTarget = false;
+
+         // 第一阶段：达到指定R倍数后立即保本（带小额锁利缓冲）
+         if(InpProtectBETriggerR > 0.0 && logBestR >= InpProtectBETriggerR)
+         {
+            double beOffset = MathMax(0, InpProtectBEBufferPoints) * _Point;
+            double beSL = (posType == POSITION_TYPE_BUY ? (openPrice + beOffset) : (openPrice - beOffset));
+            targetSL = beSL;
+            hasTarget = true;
+         }
+
+         // 第二/三阶段：达到追踪R倍数后启动ATR吊灯追踪，并在高R时收紧回撤倍数
+         if(InpProtectTrailStartR > 0.0 && logBestR >= InpProtectTrailStartR)
+         {
+            double atrBasis = (hasATR ? atrValue : initRisk);
+            double atrMult = InpProtectTrailATRMult;
+            if(InpProtectTightR > 0.0 && logBestR >= InpProtectTightR && InpProtectTightATRMult > 0.0)
+               atrMult = InpProtectTightATRMult;
+
+            if(atrMult > 0.0)
+            {
+               double trailDist = atrBasis * atrMult;
+               double chandelierSL = (posType == POSITION_TYPE_BUY ? (bestPrice - trailDist) : (bestPrice + trailDist));
+               if(!hasTarget)
+               {
+                  targetSL = chandelierSL;
+                  hasTarget = true;
+               }
+               else if(posType == POSITION_TYPE_BUY)
+               {
+                  if(chandelierSL > targetSL)
+                     targetSL = chandelierSL;
+               }
+               else
+               {
+                  if(chandelierSL < targetSL)
+                     targetSL = chandelierSL;
+               }
+            }
+         }
+
+         if(!hasTarget)
+            continue;
+      }
       else
-         targetSL = openPrice - lockPoints * _Point;
+      {
+         if(profitPoints < InpProtectTriggerPoints)
+            continue;
+
+         int steps = 0;
+         if(stepTrigger > 0 && stepMove > 0)
+            steps = (int)MathFloor((profitPoints - InpProtectTriggerPoints) / stepTrigger);
+
+         double lockPoints = InpProtectBreakevenOffsetPt + (double)steps * stepMove;
+         if(lockPoints < InpProtectBreakevenOffsetPt)
+            lockPoints = InpProtectBreakevenOffsetPt;
+
+         if(posType == POSITION_TYPE_BUY)
+            targetSL = openPrice + lockPoints * _Point;
+         else
+            targetSL = openPrice - lockPoints * _Point;
+      }
 
       if(posType == POSITION_TYPE_BUY)
       {
@@ -764,22 +1013,42 @@ void ApplyProfitProtection(const double ask, const double bid)
       string retMsg = "";
       if(ModifyPositionStops(ticket, targetSL, currentTP, retcode, retMsg))
       {
-         LogInfo(StringFormat("Profit protect moved: ticket=%s type=%s profit=%.1fpt oldSL=%s newSL=%s",
-                              (string)ticket,
-                              (posType == POSITION_TYPE_BUY ? "BUY" : "SELL"),
-                              profitPoints,
-                              DoubleToString(currentSL, _Digits),
-                              DoubleToString(targetSL, _Digits)));
+         posProtectLastFailTimes[pIdx] = 0;
+         if(InpTrailingMode == TRAILING_MODE_ADAPTIVE_R_ATR)
+         {
+            LogInfo(StringFormat("Profit protect moved(R-ATR): ticket=%s type=%s profit=%.1fpt(%.2fR/max%.2fR) oldSL=%s newSL=%s",
+                                 (string)ticket,
+                                 (posType == POSITION_TYPE_BUY ? "BUY" : "SELL"),
+                                 profitPoints,
+                                 logProfitR,
+                                 logBestR,
+                                 DoubleToString(currentSL, _Digits),
+                                 DoubleToString(targetSL, _Digits)));
+         }
+         else
+         {
+            LogInfo(StringFormat("Profit protect moved: ticket=%s type=%s profit=%.1fpt oldSL=%s newSL=%s",
+                                 (string)ticket,
+                                 (posType == POSITION_TYPE_BUY ? "BUY" : "SELL"),
+                                 profitPoints,
+                                 DoubleToString(currentSL, _Digits),
+                                 DoubleToString(targetSL, _Digits)));
+         }
       }
       else
       {
-         LogInfo(StringFormat("Profit protect failed: ticket=%s ret=%u msg=%s targetSL=%s",
+         posProtectLastFailTimes[pIdx] = now;
+         LogInfo(StringFormat("Profit protect failed: ticket=%s ret=%u msg=%s targetSL=%s cooldown=%ds",
                               (string)ticket,
                               retcode,
                               retMsg,
-                              DoubleToString(targetSL, _Digits)));
+                              DoubleToString(targetSL, _Digits),
+                              InpProtectModifyRetrySec));
       }
    }
+
+   if(ArraySize(posProtectIds) > 0)
+      CleanupClosedPosProtect();
 }
 
 int CountEAOpenPositions()
@@ -1029,6 +1298,36 @@ bool BuildM1FastBreakStopLossPrice(const ENUM_ORDER_TYPE type,
       if(!IsValidPrice(m1SignalBar.high))
          return false;
       rawStop = m1SignalBar.high + bufferDistance;
+   }
+
+   double rawDistance = (type == ORDER_TYPE_BUY ? (entryPrice - rawStop) : (rawStop - entryPrice));
+   if(rawDistance <= 0.0)
+      return false;
+
+   if(InpM1FastMaxSLPoints > 0)
+   {
+      double maxFastDist = InpM1FastMaxSLPoints * _Point;
+      if(rawDistance > maxFastDist)
+      {
+         LogInfo(StringFormat("M1 fast %s SL too wide: raw=%.1fpt > max=%dpt, skip entry.",
+                              (type == ORDER_TYPE_BUY ? "BUY" : "SELL"),
+                              rawDistance / _Point,
+                              InpM1FastMaxSLPoints));
+         return false;
+      }
+   }
+
+   if(InpM1FastMinSLPoints > 0)
+   {
+      double minFastDist = InpM1FastMinSLPoints * _Point;
+      if(rawDistance < minFastDist)
+      {
+         rawStop = (type == ORDER_TYPE_BUY ? (entryPrice - minFastDist) : (entryPrice + minFastDist));
+         LogInfo(StringFormat("M1 fast %s SL widened to floor: raw=%.1fpt -> min=%dpt",
+                              (type == ORDER_TYPE_BUY ? "BUY" : "SELL"),
+                              rawDistance / _Point,
+                              InpM1FastMinSLPoints));
+      }
    }
 
    long stopsLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
@@ -2115,7 +2414,7 @@ int OnInit()
    hBands = iBands(_Symbol, _Period, InpBandsPeriod, InpBandsShift, InpBandsDeviation, PRICE_CLOSE);
    hFractals = iFractals(_Symbol, InpFractalTimeframe);
    if(InpUseTrendFilter)
-      hTrendMA = iMA(_Symbol, PERIOD_M15, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
+      hTrendMA = iMA(_Symbol, InpTrendMATimeframe, InpTrendMAPeriod, 0, InpTrendMAMethod, InpTrendMAPrice);
    else
       hTrendMA = INVALID_HANDLE;
    hATR = iATR(_Symbol, InpATRTimeframe, InpATRPeriod);
@@ -2171,10 +2470,28 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
                         const MqlTradeRequest &request,
                         const MqlTradeResult &result)
 {
-   if(!InpLogTradeLifecycle)
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD)
       return;
 
-   if(trans.type != TRADE_TRANSACTION_DEAL_ADD)
+   if(trans.deal > 0 && HistoryDealSelect(trans.deal))
+   {
+      if(HistoryDealGetString(trans.deal, DEAL_SYMBOL) == _Symbol &&
+         (long)HistoryDealGetInteger(trans.deal, DEAL_MAGIC) == InpMagicNumber)
+      {
+         ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(trans.deal, DEAL_ENTRY);
+         if(entryType == DEAL_ENTRY_IN)
+         {
+            long posId = (long)HistoryDealGetInteger(trans.deal, DEAL_POSITION_ID);
+            double dealPrice = HistoryDealGetDouble(trans.deal, DEAL_PRICE);
+            double dealSL = HistoryDealGetDouble(trans.deal, DEAL_SL);
+            ENUM_DEAL_TYPE dealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(trans.deal, DEAL_TYPE);
+            int dir = (dealType == DEAL_TYPE_BUY ? 1 : (dealType == DEAL_TYPE_SELL ? -1 : 0));
+            RegisterPosProtectOnEntry(posId, dealPrice, dealSL, dir);
+         }
+      }
+   }
+
+   if(!InpLogTradeLifecycle)
       return;
 
    LogTradeLifecycleByDeal(trans.deal);
