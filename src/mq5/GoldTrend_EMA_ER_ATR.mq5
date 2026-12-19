@@ -1,5 +1,5 @@
 // ==================================================================
-// 【功能说明】EMA_Turn_M5 v3 波段版 —— 只做"横盘结束、波段启动"的行情
+// 【功能说明】GoldTrend_EMA_ER_ATR（原 EMA_Turn_M5 v3 波段版）—— 只做"横盘结束、波段启动"的行情
 //
 // 与 v2 的区别：
 //   1. 趋势锚从 H1 换成 M15 EMA20（能吃到日内反 H1 的波段，持仓从 52h 降到 1h 内）
@@ -55,7 +55,7 @@ input bool   InpFridayClose      = true;    // 周五强平开关
 input string InpFridayCloseTime  = "21:30"; // 周五强平时间 (服务器时间)
 // --- 其他 ---
 input long   InpMagicNum         = 20251125; // EA 魔术号
-input int    InpSlippagePts      = 30;       // 允许滑点 (点)
+input int    InpSlippagePts      = 200;      // 允许滑点 (点, 3位报价下200点=$0.20)
 
 // --- 全局变量 ---
 CTrade   trade;
@@ -156,7 +156,7 @@ int OnInit()
    lastBarTime = iTime(_Symbol, PERIOD_M5, 0);
    CleanupGlobals();
 
-   Print("✅ EMA_Turn_M5 v3 波段版 初始化成功");
+   Print("✅ GoldTrend_EMA_ER_ATR 初始化成功");
    return(INIT_SUCCEEDED);
 }
 
@@ -309,14 +309,14 @@ void OpenPosition(const int dir)
       double price = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
       double sl = NormalizeDouble(price - R, digits);
       double tp = InpTP_R > 0 ? NormalizeDouble(price + R * InpTP_R, digits) : 0;
-      ok = trade.Buy(InpLots, _Symbol, price, sl, tp, "EMA_Turn_M5_v3");
+      ok = trade.Buy(InpLots, _Symbol, price, sl, tp, "GoldTrend_EMA_ER_ATR");
    }
    else
    {
       double price = SymbolInfoDouble(_Symbol, SYMBOL_BID);
       double sl = NormalizeDouble(price + R, digits);
       double tp = InpTP_R > 0 ? NormalizeDouble(price - R * InpTP_R, digits) : 0;
-      ok = trade.Sell(InpLots, _Symbol, price, sl, tp, "EMA_Turn_M5_v3");
+      ok = trade.Sell(InpLots, _Symbol, price, sl, tp, "GoldTrend_EMA_ER_ATR");
    }
 
    if(!ok || (trade.ResultRetcode() != TRADE_RETCODE_DONE && trade.ResultRetcode() != TRADE_RETCODE_PLACED))
