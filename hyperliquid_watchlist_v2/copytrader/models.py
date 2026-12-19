@@ -31,6 +31,8 @@ class SignalEvent:
     new_size: float
     old_value: float
     new_value: float
+    old_leverage: float
+    new_leverage: float
 
 
 @dataclass
@@ -41,3 +43,4 @@ class OrderDecision:
     current_notional: float
     delta_notional: float
     reason: str
+    target_leverage: float = 0.0

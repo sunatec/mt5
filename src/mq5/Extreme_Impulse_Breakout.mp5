@@ -1,0 +1,225 @@
+//+------------------------------------------------------------------+
+//|                                     Extreme_Impulse_Breakout.mq5 |
+//|                             Target: XAUUSD, High Leverage Micro  |
+//+------------------------------------------------------------------+
+#property copyright "Proprietary Quant Architecture"
+#property version   "1.00"
+
+#include <Trade\Trade.mqh>
+#include <Trade\PositionInfo.mqh>
+#include <Trade\OrderInfo.mqh>
+#include <Trade\AccountInfo.mqh>
+
+//--- 输入参数
+input group "=== Risk Management ==="
+input double   InpLots           = 0.02;      // 交易手数 (200U本金建议 0.01-0.02)
+input int      InpStopLoss       = 4000;       // 初始止损点数 (Point, 例如 400 = $4)
+input int      InpTrailingStart  = 3000;       // 触发追踪的盈利点数 (Point, 达到 $3 开始保本)
+input int      InpTrailingStep   = 1500;       // 追踪步长 (Point)
+
+input group "=== Time & Box Settings ==="
+input int      InpBoxStartHour   = 1;         // 盘整统计起始小时 (服务器时间, 亚盘)
+input int      InpStartHour      = 15;        // 突破交易激活小时 (服务器时间, 欧美盘交接)
+input int      InpMaxBoxPoints   = 8000;       // 允许的最大盘整区间高度 (Point, 超过则放弃当天交易)
+input int      InpBufferPoints   = 500;        // 突破挂单的缓冲偏移点数
+
+input group "=== System ==="
+input ulong    InpMagicNumber    = 888888;    // 策略独立识别码
+
+//--- 全局对象
+CTrade         trade;
+CPositionInfo  posInfo;
+COrderInfo     orderInfo;
+CAccountInfo   accInfo;
+
+//--- 状态控制
+datetime       lastTradeDay      = 0;
+bool           ordersPlacedToday = false;
+
+//+------------------------------------------------------------------+
+//| Expert initialization function                                   |
+//+------------------------------------------------------------------+
+int OnInit()
+{
+    // 强制限制仅能运行于黄金
+    if(StringFind(Symbol(), "XAU") < 0 && StringFind(Symbol(), "GOLD") < 0)
+    {
+        Print("此策略专为黄金(XAUUSD)设计，请更换图表品种！");
+        return(INIT_FAILED);
+    }
+
+    trade.SetExpertMagicNumber(InpMagicNumber);
+    trade.SetTypeFilling(ORDER_FILLING_FOK); // Fill or Kill
+    trade.SetMarginMode();
+    trade.SetDeviationInPoints(30);          // 允许最大滑点
+    
+    return(INIT_SUCCEEDED);
+}
+
+//+------------------------------------------------------------------+
+//| Expert tick function                                             |
+//+------------------------------------------------------------------+
+void OnTick()
+{
+    // 1. 处理 OCO 和追踪止损 (最高优先级)
+    ManageOCO();
+    ManageTrailingStop();
+
+    // 2. 时间控制：只在每天特定时间触发一次挂单判定
+    MqlDateTime dt;
+    TimeCurrent(dt);
+    
+    // 新的一天，重置状态
+    if(dt.day != lastTradeDay && dt.hour == 0)
+    {
+        lastTradeDay = dt.day;
+        ordersPlacedToday = false;
+    }
+
+    // 3. 检查是否到达突破爆发窗口
+    if(dt.hour == InpStartHour && !ordersPlacedToday)
+    {
+        ExecuteBreakoutStrategy(dt);
+        ordersPlacedToday = true; // 无论成功与否，当天不再重复计算挂单
+    }
+}
+
+//+------------------------------------------------------------------+
+//| 核心逻辑：计算箱体并挂单                                         |
+//+------------------------------------------------------------------+
+void ExecuteBreakoutStrategy(MqlDateTime &current_dt)
+{
+    // 确定今天箱体统计的起止时间
+    MqlDateTime start_dt = current_dt;
+    start_dt.hour = InpBoxStartHour;
+    start_dt.min = 0; start_dt.sec = 0;
+    datetime startTime = StructToTime(start_dt);
+    
+    MqlDateTime end_dt = current_dt;
+    end_dt.min = 0; end_dt.sec = 0;
+    datetime endTime = StructToTime(end_dt);
+
+    // 获取期间最高价和最低价 (CopyHigh / CopyLow)
+    int startIndex = iBarShift(_Symbol, PERIOD_M15, startTime);
+    int endIndex   = iBarShift(_Symbol, PERIOD_M15, endTime);
+    if(startIndex < 0 || endIndex < 0 || startIndex <= endIndex) return;
+
+    double highArray[], lowArray[];
+    if(CopyHigh(_Symbol, PERIOD_M15, endIndex, startIndex - endIndex + 1, highArray) <= 0) return;
+    if(CopyLow(_Symbol, PERIOD_M15, endIndex, startIndex - endIndex + 1, lowArray) <= 0) return;
+
+    double boxHigh = highArray[ArrayMaximum(highArray)];
+    double boxLow  = lowArray[ArrayMinimum(lowArray)];
+
+    // 波动率过滤：区间过大说明能量已经释放，放弃交易
+    double boxSizePoints = (boxHigh - boxLow) / _Point;
+    if(boxSizePoints > InpMaxBoxPoints)
+    {
+        Print("今日盘整区间过大 (", boxSizePoints, " points)，波动率超标，休眠防守。");
+        return;
+    }
+
+    // 计算挂单价格
+    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+    
+    double buyStopPrice  = boxHigh + InpBufferPoints * _Point;
+    double sellStopPrice = boxLow - InpBufferPoints * _Point;
+
+    // 放置 Buy Stop 挂单
+    if(buyStopPrice > ask)
+    {
+        double sl = buyStopPrice - InpStopLoss * _Point;
+        trade.BuyStop(InpLots, buyStopPrice, _Symbol, sl, 0, ORDER_TIME_DAY, 0, "Breakout_Buy");
+    }
+    
+    // 放置 Sell Stop 挂单
+    if(sellStopPrice < bid)
+    {
+        double sl = sellStopPrice + InpStopLoss * _Point;
+        trade.SellStop(InpLots, sellStopPrice, _Symbol, sl, 0, ORDER_TIME_DAY, 0, "Breakout_Sell");
+    }
+    
+    Print("挂单完成. Box High: ", boxHigh, " Low: ", boxLow);
+}
+
+//+------------------------------------------------------------------+
+//| OCO 逻辑：一边成交，删除另一边挂单                               |
+//+------------------------------------------------------------------+
+void ManageOCO()
+{
+    bool hasOpenPosition = false;
+    
+    // 检查是否有持仓
+    for(int i = PositionsTotal() - 1; i >= 0; i--)
+    {
+        if(posInfo.SelectByIndex(i))
+        {
+            if(posInfo.Symbol() == _Symbol && posInfo.Magic() == InpMagicNumber)
+            {
+                hasOpenPosition = true;
+                break;
+            }
+        }
+    }
+
+    // 如果有持仓，删除本策略所有的未触发挂单
+    if(hasOpenPosition)
+    {
+        for(int i = OrdersTotal() - 1; i >= 0; i--)
+        {
+            if(orderInfo.SelectByIndex(i))
+            {
+                if(orderInfo.Symbol() == _Symbol && orderInfo.Magic() == InpMagicNumber)
+                {
+                    trade.OrderDelete(orderInfo.Ticket());
+                    Print("OCO触发：已删除对向挂单 ", orderInfo.Ticket());
+                }
+            }
+        }
+    }
+}
+
+//+------------------------------------------------------------------+
+//| 追踪止损逻辑：保护微小本金的核心                                 |
+//+------------------------------------------------------------------+
+void ManageTrailingStop()
+{
+    for(int i = PositionsTotal() - 1; i >= 0; i--)
+    {
+        if(posInfo.SelectByIndex(i))
+        {
+            if(posInfo.Symbol() == _Symbol && posInfo.Magic() == InpMagicNumber)
+            {
+                double currentPrice = (posInfo.PositionType() == POSITION_TYPE_BUY) ? SymbolInfoDouble(_Symbol, SYMBOL_BID) : SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+                double openPrice = posInfo.PriceOpen();
+                double currentSL = posInfo.StopLoss();
+                
+                if(posInfo.PositionType() == POSITION_TYPE_BUY)
+                {
+                    // 浮盈超过起步点数
+                    if(currentPrice - openPrice > InpTrailingStart * _Point)
+                    {
+                        double newSL = currentPrice - InpTrailingStep * _Point;
+                        if(newSL > currentSL && newSL > openPrice) // 确保SL是往上移，且已经保本
+                        {
+                            trade.PositionModify(posInfo.Ticket(), newSL, posInfo.TakeProfit());
+                        }
+                    }
+                }
+                else if(posInfo.PositionType() == POSITION_TYPE_SELL)
+                {
+                    if(openPrice - currentPrice > InpTrailingStart * _Point)
+                    {
+                        double newSL = currentPrice + InpTrailingStep * _Point;
+                        if(currentSL == 0 || (newSL < currentSL && newSL < openPrice))
+                        {
+                            trade.PositionModify(posInfo.Ticket(), newSL, posInfo.TakeProfit());
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+//+------------------------------------------------------------------+

@@ -1,6 +1,6 @@
 {
-  "addresses_file": "./hyperliquid_addresses.final20.txt",
-  "state_file": "./hyperliquid_monitor_state.json",
+  "addresses_file": "./src/hyper/hyperliquid_addresses.final20.txt",
+  "state_file": "./src/hyper/hyperliquid_monitor_state.json",
   "poll_seconds": 30,
   "fills_lookback_minutes": 720,
   "fill_overlap_seconds": 60,
@@ -17,7 +17,21 @@
   "min_current_value": 500,
   "notify_startup": true,
   "notify_errors": false,
-  "telegram_bot_token": "8645300278:AAGvOM5Dd-ozpB-YvMa-XBLZ3qL_o7sLTF0",
-  "telegram_chat_id": "5009678636",
-  "feishu_webhook": "https://open.feishu.cn/open-apis/bot/v2/hook/062e0042-f2b5-4bf4-a36a-320732bc4f53"
+  "telegram_bot_token": "",
+  "telegram_chat_id": "",
+  "feishu_webhook": "",
+  "address_routes": [
+    {
+      "name": "topic-a",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_a.txt",
+      "telegram_chat_id": "-1003935181671",
+      "telegram_message_thread_id": 101
+    },
+    {
+      "name": "topic-b",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_b.txt",
+      "telegram_chat_id": "-1001234567890",
+      "telegram_message_thread_id": 102
+    }
+  ]
 }

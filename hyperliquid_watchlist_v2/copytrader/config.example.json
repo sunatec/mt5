@@ -2,8 +2,8 @@
   "network": "mainnet",
   "poll_seconds": 2.0,
   "debounce_ms": 800,
-  "targets_file": "/Users/mac/Fan/Dev/mt5/hyperliquid_watchlist_v2/output/hyperliquid_addresses.watchlist.txt",
-  "state_file": "/Users/mac/Fan/Dev/mt5/hyperliquid_watchlist_v2/copytrader/state.json",
+  "targets_file": "./output/hyperliquid_addresses.watchlist.txt",
+  "state_file": "./local/copytrader/state.json",
   "follower": {
     "account_address_env": "HL_ACCOUNT_ADDRESS",
     "secret_key_env": "HL_SECRET_KEY"
@@ -11,6 +11,7 @@
   "execution": {
     "mode": "fixed_notional",
     "fixed_notional_usd": 1000,
+    "min_follow_leverage": 1.0,
     "copy_ratio": 1.0,
     "min_notional_usd": 200,
     "max_notional_usd": 5000,
@@ -24,6 +25,7 @@
       "ETH",
       "SOL"
     ],
+    "excluded_coins": [],
     "min_target_position_change_usd": 1000,
     "ignore_vaults": true,
     "ignore_subaccounts": false

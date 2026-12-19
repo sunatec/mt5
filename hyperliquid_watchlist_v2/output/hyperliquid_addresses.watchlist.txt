@@ -4,4 +4,5 @@
 # max_positions=10 min_score=65 min_fills=20 min_active_days=5
 # min_win_rate=0.50 max_fee_to_volume=0.0025 max_watchlist=30
 # role=user score=87.2 acct=8967514.42 30d_pnl=4296517.25 30d_dd=0.1134 lev=1.68 fills=4241 active_days=18 win_rate=0.6033 source=leaderboard context=rank=73|month_pnl>0|all_time_pnl>0
-0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5
+#0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5
+0xa1b6d8efbcb2fb750a84dbc05649fa4968034f04

@@ -30,18 +30,25 @@ from hyperliquid_watchlist_v2.copytrader.utils import load_state, load_targets, 
 
 
 def run_once(settings: dict[str, object]) -> int:
+    print(
+        f"[HL CopyTrader] run_once start network={settings['network']} "
+        f"mode={settings['execution_mode']} dry_run={settings['dry_run']}",
+        flush=True,
+    )
     info, exchange, _ = import_sdk(settings)
     state = load_state(str(settings["state_file"]))
     targets = load_targets(str(settings["targets_file"]))
     if not targets:
         print("No target addresses found.", file=sys.stderr)
         return 1
+    print(f"[HL CopyTrader] loaded {len(targets)} target(s)", flush=True)
 
     previous_targets = dict(state.get("targets", {}))
     current_snapshots = []
     all_signals = []
 
-    for address in targets:
+    for index, address in enumerate(targets, start=1):
+        print(f"[HL CopyTrader] fetching target {index}/{len(targets)} {address}", flush=True)
         snapshot = account_snapshot(info, address)
         current_snapshots.append(snapshot)
         previous_raw = previous_targets.get(address)
@@ -50,6 +57,10 @@ def run_once(settings: dict[str, object]) -> int:
             all_signals.extend(detect_signals(previous, snapshot, settings))
         previous_targets[address] = snapshot_to_state(snapshot)
 
+    print(
+        f"[HL CopyTrader] fetching follower {settings['follower_account_address']}",
+        flush=True,
+    )
     follower = account_snapshot(info, str(settings["follower_account_address"]))
     allowed_targets = [item for item in current_snapshots if target_allowed(item, settings)]
 
@@ -66,6 +77,8 @@ def run_once(settings: dict[str, object]) -> int:
             send_telegram(text, settings)
         except Exception as exc:
             print(f"Telegram notify failed: {exc}", file=sys.stderr)
+    else:
+        print("[HL CopyTrader]\nNo copy-trade decisions.", flush=True)
 
     actions: list[str] = []
     if not bool(settings["dry_run"]):
@@ -92,6 +105,7 @@ def run_once(settings: dict[str, object]) -> int:
     state["targets"] = previous_targets
     state["updated_at"] = now_iso()
     save_state(str(settings["state_file"]), state)
+    print("[HL CopyTrader] run_once complete", flush=True)
     return 0
 
 

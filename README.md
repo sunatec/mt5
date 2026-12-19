@@ -1,182 +1,210 @@
-# mt5
-https://api.exchange.coinbase.com/products/ZEC-USDC/candles?granularity=3600&start=2026-02-05T16:00:00Z&end=2026-02-18T03:59:59Z
-https://api.exchange.coinbase.com/products/ZEC-USDC/candles?granularity=3600&start=2026-02-18T04:00:00Z&end=2026-02-20T15:59:59Z
+# mt5 工作区说明
 
-https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start=2026-02-25T16:00:00Z&end=2026-02-28T03:59:59Z
-https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start=2026-02-05T16:00:00Z&end=2026-02-18T03:59:59Z
+这个仓库现在分成 5 个主要区域：
 
-## Weibo to Obsidian
+- `src/mq5/`：MT5 的 `.mq5` 源码
+- `src/hyper/`：旧版 Hyperliquid 工具、地址文件、输出、配置
+- `hyperliquid_watchlist_v2/`：新版 watchlist / copytrader 独立方案
+- `src/weibo/`：Weibo 同步到 Obsidian 的脚本、配置和调试文件
+- `scripts/`：临时工具脚本
 
-Files added:
+入口脚本和真实实现都放在对应子目录里，例如：
 
-- `weibo_obsidian_sync.py`
-- `weibo_obsidian_config.example.json`
+- `src/hyper/hyperliquid_smart_money.py`
+- `src/hyper/hyperliquid_monitor.py`
+- `src/hyper/hyperliquid_watchlist_builder.py`
+- `src/weibo/weibo_obsidian_sync.py`
 
-Setup:
+这些脚本可以直接执行，同目录下的 `*_impl.py` 是真实实现。
 
-1. Install Python 3.11+.
-2. Install Playwright:
+## 目录结构
 
-   ```powershell
-   pip install playwright
-   playwright install chromium
-   ```
+### MT5
 
-3. Copy `weibo_obsidian_config.example.json` to `weibo_obsidian_config.json`.
-4. Edit the config values:
-   - `blogger_url`: the mobile blogger page, for example `https://m.weibo.cn/u/<uid>`
-   - `profile_dir`: a local folder used to keep your logged-in browser session
-   - `state_file`: stores processed post IDs for deduplication
-   - `note.vault_root`: your Obsidian vault path
-   - `note.mode`: `fixed` or `daily`
+- `src/mq5/`：EA 和一次性脚本
 
-First login:
+### Hyperliquid 旧版工具
 
-```powershell
-python .\weibo_obsidian_sync.py --login
-```
+- `src/hyper/*_impl.py`：真实实现
+- `src/hyper/`：地址文件、运行结果、状态文件、示例配置、service 文件、笔记快照
 
-This opens a visible browser window. Log into the Weibo account that already
-has permission to view the paid posts. After login succeeds, return to the
-terminal and press Enter. The session is saved under `profile_dir`.
+### Hyperliquid v2
 
-Run one sync:
+- `hyperliquid_watchlist_v2/`：独立的 v2 流程
+- `hyperliquid_watchlist_v2/docs/`：v2 说明文档
+- `hyperliquid_watchlist_v2/local/`：本机专用配置和状态
+- `hyperliquid_watchlist_v2/output/`：v2 输出结果
 
-```powershell
-python .\weibo_obsidian_sync.py
-```
+### Weibo
 
-Sync one specific date:
+- `src/weibo/weibo_obsidian_config.example.json`：示例配置
+- `src/weibo/weibo_obsidian_config.json`：本地实际配置
 
-```powershell
-python .\weibo_obsidian_sync.py --date 2026-04-20
-```
+## Weibo 同步到 Obsidian
 
-Backfill a specific date without using the dedupe state:
+### 作用
 
-```powershell
-python .\weibo_obsidian_sync.py --date 2026-04-20 --ignore-state
-```
+`src/weibo/weibo_obsidian_sync.py` 会复用你已经登录的 Weibo 浏览器会话，抓取可见微博内容，并写入 Obsidian 笔记。
 
-Troubleshoot captured dates:
+主要能力：
+
+- 复用已登录会话
+- 抓取微博列表中的可见内容
+- 按日期回填
+- 把图片保存到 Obsidian 附件目录
+- 把新内容追加到指定 Markdown 文件
+
+### 依赖安装
+
+先安装 Python 3.11+，再安装 Playwright：
 
 ```powershell
-python .\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --debug
+pip install playwright
+playwright install chromium
 ```
 
-What it does:
+### 配置
 
-- reuses your saved Weibo login session
-- opens the target blogger page
-- captures visible feed items from the page's JSON responses
-- optionally fetches each new post again through the same logged-in session to
-  get fuller text
-- optionally opens the post detail page and saves rendered images into your
-  Obsidian attachments folder
-- appends each unseen post to the configured Obsidian markdown note
-
-If a subscribed image only becomes clear after opening it in the viewer, the
-script will now try to click the image and capture the opened viewer first,
-then fall back to the detail page image if that fails.
-
-Task Scheduler example:
+把示例配置复制成正式配置：
 
 ```powershell
-powershell -Command "python D:\Workspace\mt5\weibo_obsidian_sync.py"
+Copy-Item .\src\weibo\weibo_obsidian_config.example.json .\src\weibo\weibo_obsidian_config.json
 ```
 
-Notes:
+需要重点填写这些字段：
 
-- This only works for content your logged-in account can already see in the web
-  session.
-- `--date` only filters posts that are actually loaded during this run. If that
-  day is too old to appear after a few scrolls, increase the scroll settings or
-  extend the script with deeper history paging.
-- `exclude_keywords` can be used to skip posts whose text contains specific
-  keywords before they are written to Obsidian.
-- If the web page cannot see the paid content and only the mobile app can, this
-  script will not be enough.
-- If Weibo changes page APIs or blocks the session, rerun the login flow and
-  check the `blogger_url`.
+- `blogger_url`：微博博主页面，例如 `https://m.weibo.cn/u/<uid>`
+- `profile_dir`：浏览器登录态目录
+- `state_file`：去重状态文件
+- `note.vault_root`：Obsidian 仓库目录
+- `note.mode`：`fixed` 或 `daily`
 
-## Hyperliquid Smart Money Screener
+### 常用命令
 
-Files added:
+首次登录：
 
-- `hyperliquid_smart_money.py`
-- `hyperliquid_addresses.example.txt`
+```powershell
+python .\src\weibo\weibo_obsidian_sync.py --login
+```
 
-What it does:
+执行一次同步：
 
-- queries Hyperliquid official `userRole`, `portfolio`, `clearinghouseState`,
-  and `userFillsByTime` endpoints
-- scores each address on consistency, drawdown, leverage, realized pnl,
-  win rate, and fee burden
-- filters out addresses that fail your account value, drawdown, leverage,
-  or role rules
+```powershell
+python .\src\weibo\weibo_obsidian_sync.py
+```
 
-Quick start:
+同步指定日期：
 
-1. Put candidate addresses into `hyperliquid_addresses.example.txt` or pass
-   them with `--address`.
-2. Run:
+```powershell
+python .\src\weibo\weibo_obsidian_sync.py --date 2026-04-20
+```
 
-   ```powershell
-   & 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_smart_money.py --days 30
-   ```
+忽略状态文件，回填某一天：
 
-Useful options:
+```powershell
+python .\src\weibo\weibo_obsidian_sync.py --date 2026-04-20 --ignore-state
+```
 
-- `--show-all`: print all analyzed addresses, even failed ones
-- `--include-vaults`: keep addresses whose role is `vault`
-- `--include-subaccounts`: keep addresses whose role is `subaccount`
+可视化调试：
+
+```powershell
+python .\src\weibo\weibo_obsidian_sync.py --visible --date 2026-04-20 --ignore-state --debug
+```
+
+### 说明
+
+- 这个脚本只能抓到你当前登录账号本来就能看到的内容
+- 如果目标日期太老，页面没滚到那一天，就不会被抓到
+- 如果 Weibo 改了接口或登录态过期，需要重新执行 `--login`
+
+## Hyperliquid Smart Money 筛选
+
+### 作用
+
+`src/hyper/hyperliquid_smart_money.py` 用 Hyperliquid 官方公开接口筛选地址，输出一批更像“聪明钱”的账户。
+
+主要会读取：
+
+- `userRole`
+- `portfolio`
+- `clearinghouseState`
+- `userFillsByTime`
+
+主要会评估：
+
+- 净值
+- 回撤
+- 杠杆
+- 盈亏
+- 胜率
+- 手续费占成交额比例
+
+### 输入输出
+
+常用输入文件：
+
+- `src/hyper/hyperliquid_addresses.example.txt`
+- `src/hyper/hyperliquid_addresses.official20.txt`
+
+常用输出文件：
+
+- `src/hyper/smart_money.csv`
+- `src/hyper/failed_addresses.csv`
+- `src/hyper/hyperliquid_discovered.txt`
+- `src/hyper/hyperliquid_discovered.csv`
+- `src/hyper/hyperliquid_addresses.final20.txt`
+- `src/hyper/hyperliquid_final20.csv`
+
+### 快速开始
+
+把地址放进：
+
+- `src/hyper/hyperliquid_addresses.example.txt`
+
+然后执行：
+
+```powershell
+python .\src\hyper\hyperliquid_smart_money.py --days 30
+```
+
+### 常用参数
+
+- `--show-all`：显示所有分析结果，包括失败项
+- `--include-vaults`：保留 `vault` 地址
+- `--include-subaccounts`：保留 `subaccount` 地址
 - `--min-account-value 20000`
 - `--max-drawdown 0.18`
 - `--max-leverage 3`
+- `--ignore-leverage-score`：杠杆不参与评分，但仍保留 `--max-leverage` 硬过滤
 - `--max-positions 10`
 - `--pause 1.0`
 - `--max-retries 6`
 - `--retry-backoff 3`
-- `--csv-out smart_money.csv`
-- `--json-out smart_money.json`
-- `--failed-out failed_addresses.csv`
-- `--discover-pool`: auto-build a candidate pool from official vault seeds plus official leaderboard data
-- `--discover-seed-file .\hyperliquid_addresses.official20.txt`
-- `--discover-include-leaders`: add each vault leader address discovered from `vaultDetails`
-- `--discover-include-related-vaults`: add child vault addresses discovered from `vaultDetails`
-- `--discover-limit 20`: limit how many vault seeds are expanded
-- `--discover-leaderboard-limit 50`: pull top N official leaderboard rows into the pool
-- `--discover-out hyperliquid_discovered.txt`
-- `--discover-csv-out hyperliquid_discovered.csv`
-- `--auto-final`: after discovery or normal analysis, keep the top filtered names and write the final shortlist
-- `--auto-final-count 20`
-- `--final-out .\hyperliquid_addresses.final20.txt`
-- `--final-csv-out .\hyperliquid_final20.csv`
 
-Example:
+### 示例：普通筛选--hyperliquid_addresses.example.txt地址评分
 
-```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_smart_money.py `
-  --addresses-file .\hyperliquid_addresses.example.txt `
+python .\src\hyper\hyperliquid_smart_money.py `
+  --addresses-file .\src\hyper\hyperliquid_addresses.example.txt `
   --days 30 `
   --min-account-value 20000 `
   --max-drawdown 0.18 `
   --max-leverage 3 `
+  --ignore-leverage-score `
   --max-positions 10 `
   --pause 1.0 `
   --max-retries 6 `
   --retry-backoff 3 `
   --include-vaults `
-  --csv-out .\smart_money.csv `
-  --failed-out .\failed_addresses.csv
+  --csv-out .\src\hyper\smart_money.csv `
+  --failed-out .\src\hyper\failed_addresses.csv
 ```
 
-Discovery example:
+### 示例：先发现候选池
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_smart_money.py `
+python' .\src\hyper\hyperliquid_smart_money.py `
   --discover-pool `
-  --discover-seed-file .\hyperliquid_addresses.official20.txt `
+  --discover-seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-include-leaders `
   --discover-include-related-vaults `
   --discover-limit 20 `
@@ -185,17 +213,17 @@ Discovery example:
   --pause 1.0 `
   --max-retries 6 `
   --retry-backoff 3 `
-  --discover-out .\hyperliquid_discovered.txt `
-  --discover-csv-out .\hyperliquid_discovered.csv `
-  --failed-out .\hyperliquid_discover_failed.csv
+  --discover-out .\src\hyper\hyperliquid_discovered.txt `
+  --discover-csv-out .\src\hyper\hyperliquid_discovered.csv `
+  --failed-out .\src\hyper\hyperliquid_discover_failed.csv
 ```
 
-One-command final20 example:
+### 示例：一条命令直接产出 final20
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_smart_money.py `
+python .\src\hyper\hyperliquid_smart_money.py `
   --discover-pool `
-  --discover-seed-file .\hyperliquid_addresses.official20.txt `
+  --discover-seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-include-leaders `
   --discover-include-related-vaults `
   --discover-limit 20 `
@@ -204,6 +232,7 @@ One-command final20 example:
   --min-account-value 20000 `
   --max-drawdown 0.18 `
   --max-leverage 3 `
+  --ignore-leverage-score `
   --max-positions 10 `
   --min-score 60 `
   --days 30 `
@@ -212,77 +241,67 @@ One-command final20 example:
   --retry-backoff 3 `
   --auto-final `
   --auto-final-count 20 `
-  --discover-out .\hyperliquid_discovered.txt `
-  --discover-csv-out .\hyperliquid_discovered.csv `
-  --final-out .\hyperliquid_addresses.final20.txt `
-  --final-csv-out .\hyperliquid_final20.csv `
-  --failed-out .\hyperliquid_final20_failed.csv
+  --discover-out .\src\hyper\hyperliquid_discovered.txt `
+  --discover-csv-out .\src\hyper\hyperliquid_discovered.csv `
+  --final-out .\src\hyper\hyperliquid_addresses.final20.txt `
+  --final-csv-out .\src\hyper\hyperliquid_final20.csv `
+  --failed-out .\src\hyper\hyperliquid_final20_failed.csv
 ```
+
+### 参数理解
+
+- `--discover-pool`：先从官方 vault 和 leaderboard 自动发现候选地址
+- `--discover-seed-file`：第一批种子地址文件
+- `--discover-include-leaders`：把 vault leader 地址也加入候选池
+- `--discover-include-related-vaults`：把相关 vault 地址也加入候选池
+- `--discover-limit`：最多扩展多少个种子地址
+- `--discover-leaderboard-limit`：额外抓多少个 leaderboard 地址
+- `--auto-final`：发现候选池后继续自动分析、过滤、输出最终名单
+- `--auto-final-count`：最终名单最多保留多少个地址
+
+### 常见输出文件说明
+
+- `hyperliquid_discovered.txt`：第一层候选池
+- `hyperliquid_discovered.csv`：候选池详细信息
+- `hyperliquid_addresses.final20.txt`：最终地址名单
+- `hyperliquid_final20.csv`：最终评分明细
+- `hyperliquid_final20_failed.csv`：失败地址和失败阶段
 
 ## Hyperliquid Watchlist Builder
 
-Files added:
+### 作用
 
-- `hyperliquid_watchlist_builder.py`
-- `hyperliquid_watchlist_config.example.json`
+`src/hyper/hyperliquid_watchlist_builder.py` 用来生成更适合实时跟踪的 watchlist。
 
-What it does:
+它会：
 
-- discovers candidate addresses from official seed vaults, vault leaders, and
-  official leaderboard rows
-- re-checks each address with official `userRole`, `portfolio`,
-  `clearinghouseState`, and `userFillsByTime`
-- keeps a smaller watchlist that is easier to monitor in real time
-- writes a plain text address file that can be used directly by
-  `hyperliquid_monitor.py`
+- 从 seed vault、vault leader、related vault、leaderboard 发现候选地址
+- 再次调用官方接口做质量筛选
+- 输出更小、更适合监控的地址列表
 
-Quick start:
+### 相关文件
+
+- 入口：`src/hyper/hyperliquid_watchlist_builder.py`
+- 配置：`src/hyper/hyperliquid_watchlist_config.example.json`
+- 默认输出：`src/hyper/hyperliquid_addresses.watchlist.txt`
+
+### 快速开始
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py
+python .\src\hyper\hyperliquid_watchlist_builder.py
 ```
 
-Or with a JSON config:
+使用 JSON 配置：
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py --config .\hyperliquid_watchlist_config.example.json
+python .\src\hyper\hyperliquid_watchlist_builder.py --config .\src\hyper\hyperliquid_watchlist_config.example.json
 ```
 
-Default outputs:
-
-- `hyperliquid_addresses.watchlist.txt`
-
-Optional outputs:
-
-- `--csv-out .\hyperliquid_watchlist.csv`
-- `--json-out .\hyperliquid_watchlist.json`
-- `--failed-out .\hyperliquid_watchlist_failed.csv`
-
-Useful options:
-
-- `--seed-file .\hyperliquid_addresses.official20.txt`
-- `--discover-limit 20`
-- `--discover-leaderboard-limit 80`
-- `--discover-include-related-vaults`
-- `--include-vaults`
-- `--include-subaccounts`
-- `--min-account-value 20000`
-- `--max-drawdown 0.20`
-- `--max-leverage 3`
-- `--max-positions 10`
-- `--min-score 65`
-- `--min-fills 20`
-- `--min-active-days 5`
-- `--min-win-rate 0.50`
-- `--max-fee-to-volume 0.0025`
-- `--max-watchlist 30`
-- `--pause 0.6`
-
-Example:
+### 示例
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_watchlist_builder.py `
-  --seed-file .\hyperliquid_addresses.official20.txt `
+python' .\src\hyper\hyperliquid_watchlist_builder.py `
+  --seed-file .\src\hyper\hyperliquid_addresses.official20.txt `
   --discover-limit 20 `
   --discover-leaderboard-limit 100 `
   --min-account-value 30000 `
@@ -294,130 +313,46 @@ Example:
   --min-active-days 7 `
   --min-win-rate 0.52 `
   --max-watchlist 25 `
-  --watchlist-out .\hyperliquid_addresses.watchlist.txt `
-  --csv-out .\hyperliquid_watchlist.csv `
-  --json-out .\hyperliquid_watchlist.json `
-  --failed-out .\hyperliquid_watchlist_failed.csv
+  --watchlist-out .\src\hyper\hyperliquid_addresses.watchlist.txt `
+  --csv-out .\src\hyper\hyperliquid_watchlist.csv `
+  --json-out .\src\hyper\hyperliquid_watchlist.json `
+  --failed-out .\src\hyper\hyperliquid_watchlist_failed.csv
 ```
 
-Feed the result into the monitor:
+把 watchlist 交给 monitor：
 
 ```powershell
-& 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe' .\hyperliquid_monitor.py `
-  --addresses-file .\hyperliquid_addresses.watchlist.txt `
-  --config .\hyperliquid_monitor_config.example.json
+python .\src\hyper\hyperliquid_monitor.py `
+  --addresses-file .\src\hyper\hyperliquid_addresses.watchlist.txt `
+  --config .\src\hyper\hyperliquid_monitor_config.example.json
 ```
-
-Parameter cheat sheet for the one-command final20 flow:
-
-- `--discover-pool`: 先进入自动发现候选池模式，而不是只分析你手工给的地址
-- `--discover-seed-file .\hyperliquid_addresses.official20.txt`: 把这个文件当成第一批种子地址，通常这里放官方 vault 候选地址
-- `--discover-include-leaders`: 从每个 seed vault 的官方 `vaultDetails` 里，把对应的 leader 地址也加入候选池
-- `--discover-include-related-vaults`: 从每个 seed vault 的官方 `vaultDetails` 里，把关联出来的其他 vault 地址也加入候选池
-- `--discover-limit 20`: 最多只扩展种子文件中的前 20 个地址
-- `--discover-leaderboard-limit 50`: 额外从官方 leaderboard 抓前 50 个地址，并入候选池
-- `--include-vaults`: 正式筛选阶段允许保留 `vault` 类型地址
-- `--min-account-value 20000`: 当前账户净值低于 20000 的地址直接过滤掉
-- `--max-drawdown 0.18`: 近 30 天最大回撤不能超过 18%
-- `--max-leverage 3`: 当前总持仓名义价值不能超过账户净值的 3 倍
-- `--max-positions 10`: 当前同时开的仓位数量不能超过 10 个
-- `--min-score 60`: 综合评分低于 60 的地址不要
-- `--days 30`: 用最近 30 天的数据做交易、收益和活跃度统计
-- `--pause 1.0`: 每次 API 请求之间暂停 1 秒，减少限流
-- `--max-retries 6`: 请求失败或被限流时，最多重试 6 次
-- `--retry-backoff 3`: 重试等待时间按指数递增，基准是 3 秒
-- `--auto-final`: 发现完候选池后，自动继续分析、过滤、打分，并输出最终名单
-- `--auto-final-count 20`: 最终名单最多保留前 20 个地址
-- `--discover-out .\hyperliquid_discovered.txt`: 输出发现阶段得到的候选池文本文件
-- `--discover-csv-out .\hyperliquid_discovered.csv`: 输出发现阶段的详细元数据 CSV，包括来源和 context
-- `--final-out .\hyperliquid_addresses.final20.txt`: 输出最终保留下来的地址文本文件
-- `--final-csv-out .\hyperliquid_final20.csv`: 输出最终名单的详细评分 CSV
-- `--failed-out .\hyperliquid_final20_failed.csv`: 输出失败地址和失败阶段，方便后面补跑
-
-Output files from the one-command flow:
-
-- `hyperliquid_discovered.txt`: first-layer candidate pool
-- `hyperliquid_discovered.csv`: discovered pool with `sources` and `context`
-- `hyperliquid_addresses.final20.txt`: final address shortlist. When it is generated from `--discover-pool --auto-final`, each kept address is preceded by a source annotation comment
-- `hyperliquid_final20.csv`: scored final rows
-- `hyperliquid_final20_failed.csv`: addresses that failed during discovery or scoring
-
-How discovery works:
-
-- Vault side: starts from your seed file, confirms each address with official `userRole`, then expands each vault through official `vaultDetails`
-- Leaderboard side: pulls official rows from `https://stats-data.hyperliquid.xyz/Mainnet/leaderboard`
-- Merge step: deduplicates addresses and records where each address came from in `sources` and `context`
-- Next step: run the normal scoring mode on the discovered pool, instead of manually copying addresses from the website
-
-Discovery source types:
-
-- `seed`: came directly from your seed file
-- `vault_leader`: leader address discovered from a vault's official `vaultDetails`
-- `related_vault`: related vault address discovered from a vault's official `vaultDetails`
-- `official_leaderboard`: address pulled from Hyperliquid's official leaderboard
-
-Metric cheat sheet:
-
-- `current_positions`: 当前一共开着多少个仓。数字越大，说明同时做的币越多，越像分散铺仓或高频组合，不一定适合跟。
-- `month_drawdown`: 近 30 天里，从阶段最高净值往下回撤过多少。比如 `0.18` 就是这 30 天里最大回撤 `18%`。
-- `all_time_drawdown`: 全历史最大回撤。这个更接近页面上常见的 `Max Drawdown`，适合看这个地址长期是不是稳。
-- `all_time_pnl`: 从开始交易到现在，一共赚了多少钱。这个为负，说明长期下来还没真正赚钱。
-- `win_rate`: 有实现盈亏的平仓里，赚钱单占多少。高不一定就好，因为有的人靠小赚大亏也能把胜率做高。
-- `leverage`: 当前总仓位名义价值除以账户净值。比如账户 `10 万`，总仓位 `20 万`，杠杆就是 `2`。你现在用的 `--max-leverage 3`，意思是过滤掉当前仓位超过净值 3 倍的人。
-
-How to read them together:
-
-- 先看 `all_time_pnl` 和 `all_time_drawdown`。长期没赚钱，或者历史最大回撤特别大，通常先淘汰。
-- 再看 `month_drawdown` 和 `month_pnl`。近 30 天还在赚钱、而且回撤不大，说明最近状态还在线。
-- 再看 `current_positions` 和 `leverage`。同时开的仓太多，或者当前杠杆太高，说明风格可能太激进，不适合跟。
-- 最后看 `win_rate`。它只能当辅助参考，不能单独决定去留。
-
-Simple keep / watch / drop rule:
-
-- `keep`: 长期赚钱，近 30 天也赚钱，`month_drawdown` 低，`all_time_drawdown` 不夸张，持仓数量不多，杠杆不高。
-- `watch`: 近 30 天不错，但历史回撤偏大，或者最近空仓、活跃度偏低，需要继续观察。
-- `drop`: 近 30 天亏钱，历史长期不赚钱，当前持仓太多，或者杠杆和回撤明显过大。
-
-Notes:
-
-- `portfolio` pnl is sampled and is useful for screening, not precise accounting.
-- `userFillsByTime` is limited by Hyperliquid to recent fills only, so older or
-  extremely high-frequency accounts may be partially observed.
-- When Hyperliquid rate-limits requests with `429`, increase `--pause`, and use
-  `--max-retries` plus `--retry-backoff` so the script can retry instead of
-  dropping addresses immediately.
-- `--failed-out` writes addresses that could not be analyzed, together with the
-  failing API stage, so you can rerun only the unresolved names later.
-- A practical workflow is: use `--discover-pool` to build the first candidate pool,
-  then feed that output back into the normal scoring mode for stricter filtering.
 
 ## Hyperliquid Monitor
 
-Files added:
+### 作用
 
-- `hyperliquid_monitor.py`
-- `hyperliquid_monitor_config.example.json`
-- `hyperliquid_monitor.service.example`
+`src/hyper/hyperliquid_monitor.py` 会轮询 Hyperliquid 地址列表，把新成交和仓位变化推送到 Telegram / 飞书。
 
-What it does:
+主要行为：
 
-- polls Hyperliquid official `userFillsByTime` and `clearinghouseState`
-- tracks new fills and position changes for your address list
-- sends alerts to Telegram and Feishu
-- keeps a local JSON state file so restart will not resend old history
+- 首次运行只建立基线，不回推历史成交
+- 后续只推送新增成交和仓位变化
+- 每轮都会重新读取地址文件，所以更新 watchlist 后不需要重启服务
 
-Key behavior:
+### 相关文件
 
-- first run only builds a baseline, it does not push historical fills
-- later runs only push new fills and position changes
-- the script reloads the addresses file every cycle, so you can update `final20.txt` without restarting the service
+- 入口：`src/hyper/hyperliquid_monitor.py`
+- 配置：`src/hyper/hyperliquid_monitor_config.example.json`
+- service 模板：`src/hyper/hyperliquid_monitor.service.example`
+- 常用地址文件：`src/hyper/hyperliquid_addresses.final20.txt`
+- 常用状态文件：`src/hyper/hyperliquid_monitor_state.json`
 
-Config file example:
+### 配置示例
 
 ```json
 {
-  "addresses_file": "./hyperliquid_addresses.final20.txt",
-  "state_file": "./hyperliquid_monitor_state.json",
+  "addresses_file": "./src/hyper/hyperliquid_addresses.final20.txt",
+  "state_file": "./src/hyper/hyperliquid_monitor_state.json",
   "poll_seconds": 30,
   "fills_lookback_minutes": 720,
   "fill_overlap_seconds": 60,
@@ -429,61 +364,91 @@ Config file example:
 }
 ```
 
-Important config meanings:
+### 关键配置解释
 
-- `addresses_file`: 监听地址文件，通常直接用 `hyperliquid_addresses.final20.txt`
-- `state_file`: 本地状态文件，记录上次看到的成交和仓位
-- `poll_seconds`: 每隔多少秒轮询一次
-- `fills_lookback_minutes`: 单次补抓成交的最大回看窗口，防止服务短暂中断后完全漏单
-- `fill_overlap_seconds`: 每次抓成交时向前重叠一点时间，避免边界时间漏单
-- `heartbeat_hours`: 每隔多少小时发一次“服务还活着”的心跳消息
-- `telegram_bot_token` / `telegram_chat_id`: Telegram 机器人参数
-- `feishu_webhook`: 飞书群机器人的 webhook
+- `addresses_file`：监听地址文件
+- `state_file`：本地状态文件，用于去重和仓位跟踪
+- `poll_seconds`：轮询间隔
+- `fills_lookback_minutes`：单次补抓成交的最大回看窗口
+- `fill_overlap_seconds`：每次抓成交时向前重叠一点时间，减少边界漏单
+- `heartbeat_hours`：多久发一次心跳消息
+- `telegram_bot_token` / `telegram_chat_id`：Telegram 参数
+- `feishu_webhook`：飞书机器人 webhook
 
-Run once locally:
+### 本地测试一轮
 
 ```powershell
-python .\hyperliquid_monitor.py `
-  --config .\hyperliquid_monitor_config.example.json `
+pytho .\src\hyper\hyperliquid_monitor.py `
+  --config .\src\hyper\hyperliquid_monitor_config.example.json `
   --once `
   --notify-startup
 ```
 
-Ubuntu deployment:
+### Ubuntu 部署
 
-1. Upload these files to the server:
-   - `hyperliquid_monitor.py`
-   - `hyperliquid_smart_money.py`
-   - `hyperliquid_addresses.final20.txt`
-   - `hyperliquid_monitor_config.example.json`
-2. Rename the config:
+1. 上传这些文件（入口脚本依赖同目录的 `*_impl.py`，直接整个目录上传最省事）：
 
-   ```bash
-   cp hyperliquid_monitor_config.example.json hyperliquid_monitor_config.json
-   ```
+- `src/hyper/hyperliquid_monitor.py`
+- `src/hyper/hyperliquid_smart_money.py`
+- `src/hyper/monitor_impl.py`
+- `src/hyper/smart_money_impl.py`
+- `src/hyper/hyperliquid_addresses.final20.txt`
+- `src/hyper/hyperliquid_monitor_config.example.json`
 
-3. Edit `hyperliquid_monitor_config.json` and fill:
-   - `telegram_bot_token`
-   - `telegram_chat_id`
-   - `feishu_webhook`
+2. 复制配置：
 
-4. Test one cycle:
+```bash
+cp src/hyper/hyperliquid_monitor_config.example.json hyperliquid_monitor_config.json
+```
 
-   ```bash
-   python3 hyperliquid_monitor.py --config ./hyperliquid_monitor_config.json --once --notify-startup
-   ```
+3. 编辑 `hyperliquid_monitor_config.json`，填入：
 
-5. Install as systemd service:
+- `telegram_bot_token`
+- `telegram_chat_id`
+- `feishu_webhook`
 
-   ```bash
-   sudo cp hyperliquid_monitor.service.example /etc/systemd/system/hyperliquid-monitor.service
-   sudo systemctl daemon-reload
-   sudo systemctl enable hyperliquid-monitor
-   sudo systemctl start hyperliquid-monitor
-   sudo systemctl status hyperliquid-monitor
-   ```
+如果要把不同地址文件发到同一个 Telegram 群组里的不同话题，可以改用 `address_routes`：
 
-Useful service commands:
+```json
+{
+  "telegram_bot_token": "<token>",
+  "state_file": "./src/hyper/hyperliquid_monitor_state.json",
+  "address_routes": [
+    {
+      "name": "topic-a",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_a.txt",
+      "telegram_chat_id": "-1001234567890",
+      "telegram_message_thread_id": 101
+    },
+    {
+      "name": "topic-b",
+      "addresses_file": "./src/hyper/hyperliquid_addresses.watchlist_b.txt",
+      "telegram_chat_id": "-1001234567890",
+      "telegram_message_thread_id": 102
+    }
+  ]
+}
+```
+
+`telegram_message_thread_id` 就是 Telegram 群组话题的 topic id。每个 `addresses_file` 会独立轮询，并把通知发到对应的话题。
+
+4. 测试一轮：
+
+```bash
+python3 hyperliquid_monitor.py --config ./hyperliquid_monitor_config.json --once --notify-startup
+```
+
+5. 安装 systemd 服务：
+
+```bash
+sudo cp src/hyper/hyperliquid_monitor.service.example /etc/systemd/system/hyperliquid-monitor.service
+sudo systemctl daemon-reload
+sudo systemctl enable hyperliquid-monitor
+sudo systemctl start hyperliquid-monitor
+sudo systemctl status hyperliquid-monitor
+```
+
+常用服务命令：
 
 ```bash
 sudo journalctl -u hyperliquid-monitor -f
@@ -491,33 +456,39 @@ sudo systemctl restart hyperliquid-monitor
 sudo systemctl stop hyperliquid-monitor
 ```
 
-Direct command on Ubuntu:
+### 直接命令方式
 
 ```bash
 python3 hyperliquid_monitor.py \
-  --addresses-file ./hyperliquid_addresses.final20.txt \
-  --state-file ./hyperliquid_monitor_state.json \
+  --addresses-file ./src/hyper/hyperliquid_addresses.final20.txt \
+  --state-file ./src/hyper/hyperliquid_monitor_state.json \
   --poll-seconds 30 \
   --telegram-bot-token "<token>" \
   --telegram-chat-id "<chat_id>" \
   --feishu-webhook "<webhook>"
 ```
 
-Optional switches:
+### 可选参数
 
-- `--notify-errors`: 请求报错时也推送消息
-- `--no-fill-alerts`: 只看仓位变化，不看成交
-- `--no-position-alerts`: 只看成交，不看仓位变化
-- `--once`: 只跑一轮，适合测试
+- `--notify-errors`：请求报错时也推送通知
+- `--no-fill-alerts`：不看成交，只看仓位变化
+- `--no-position-alerts`：不看仓位变化，只看成交
+- `--once`：只跑一轮，适合测试
 
-Telegram message flow:
+## 其他说明
 
-- bot token 用于调用 Telegram Bot API
-- chat id 表示消息发到哪个私聊 / 群
-- 如果只配 Telegram，不配飞书，也可以正常工作
+### `find_hyperliquid_address.py`
 
-Feishu message flow:
+根目录这个脚本只是兼容入口，真实脚本在：
 
-- 在飞书群里添加自定义机器人
-- 把机器人 webhook 填到 `feishu_webhook`
-- 如果只配飞书，不配 Telegram，也可以正常工作
+- `scripts/find_hyperliquid_address.py`
+
+### Python 解释器
+
+当前这个工作区里，直接 `python` 命令不一定可用。已经验证可用的解释器路径是：
+
+```powershell
+C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe
+```
+
+如果你发现 `python .\xxx.py` 跑不起来，优先改用上面的完整路径。

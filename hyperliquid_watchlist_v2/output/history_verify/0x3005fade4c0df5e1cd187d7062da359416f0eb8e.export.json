@@ -1,0 +1,32 @@
+{
+  "address": "0x3005fade4c0df5e1cd187d7062da359416f0eb8e",
+  "role": "vault",
+  "lookback_days": 30,
+  "fills_count": 30,
+  "actions_count": 30,
+  "portfolio": {
+    "week": {
+      "account_value": 680193.119049,
+      "pnl": 1350.477483,
+      "drawdown": 0.08569145411409947
+    },
+    "month": {
+      "account_value": 680193.119049,
+      "pnl": 99243.382546,
+      "drawdown": 0.10437691430574313
+    },
+    "all_time": {
+      "account_value": 680193.119049,
+      "pnl": 595762.969049,
+      "drawdown": 0.4896287550555111
+    }
+  },
+  "realized_pnl_sum": 93085.193145,
+  "fees_sum": 71.50125899999999,
+  "net_realized_pnl_sum": 93013.691886,
+  "notes": [
+    "actions are inferred from sequential fills, not directly provided by Hyperliquid",
+    "userFillsByTime only covers recent fills and may be truncated for high-frequency accounts",
+    "portfolio pnl is a sampled curve and should not be treated as exact ledger accounting"
+  ]
+}

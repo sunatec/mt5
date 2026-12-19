@@ -1,0 +1,14 @@
+# 每行一个地址，去掉 # 即可生效
+# 
+# 地址来源：
+#   1. HyperStats  (https://hyperstats.info)  — 浏览器打开复制排行榜地址
+#   2. HypurrScan  (https://hypurrscan.io)    — 聪明钱地址
+#   3. Dedge       (https://dedge.io)         — 跟单排行榜
+#   4. Hyperliquid 前端交易记录
+#   5. Telegram 频道搜索 "Hyperliquid whale alerts"
+#   6. 全自动: python hl_scanner/main.py run --apikey YOUR_ARBISCAN_KEY
+#
+# 0x 地址格式: 0x + 40 位十六进制字符，每行一个
+#
+# 在此处粘贴真实地址（去掉行首的 #）:
+# 0x1234567890abcdef1234567890abcdef12345678
