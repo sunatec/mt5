@@ -626,10 +626,15 @@ void ManageOpenPosition()
       CloseOurPosition("周五强平");
       return;
    }
-   if(exitMin >= 0 && MinuteOfDay(now) >= exitMin)
+   if(exitMin >= 0)
    {
-      CloseOurPosition("日内定时平仓 " + InpExitTime);
-      return;
+      datetime openTime = PositionSelectByTicket(t) ? (datetime)PositionGetInteger(POSITION_TIME) : 0;
+      bool crossedDay = (openTime > 0 && DayStartOf(now) > DayStartOf(openTime));
+      if(crossedDay || MinuteOfDay(now) >= exitMin)
+      {
+         CloseOurPosition(crossedDay ? ("跨日过期补平(原定时 " + InpExitTime + ")") : ("日内定时平仓 " + InpExitTime));
+         return;
+      }
    }
 
    if(InpBE_R <= 0.0 && InpTrail_R <= 0.0) return;
